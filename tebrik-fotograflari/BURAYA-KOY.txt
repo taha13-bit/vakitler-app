@@ -1,0 +1,17 @@
+TEBRIK KARTI FOTOGRAFLARI
+=========================
+Bu klasore indirdigin fotograflari su isimlerle koy (en az 1, en fazla 3 tane her biri icin):
+
+  ramazan1.jpg  ramazan2.jpg  ramazan3.jpg          -> Ramazan (fener, iftar sofrasi, gece camisi)
+  kadir1.jpg    kadir2.jpg    kadir3.jpg            -> Kadir Gecesi (yildizli gece, isikli cami)
+  kandil1.jpg   kandil2.jpg   kandil3.jpg           -> Kandil (mum, kandil, fener isigi)
+  ramazanBayrami1.jpg ...                           -> Ramazan Bayrami (bayram sofrasi, lokum, cami)
+  kurbanBayrami1.jpg ...                            -> Kurban Bayrami (cami, gun dogumu, Kabe uzaktan)
+  cuma1.jpg     cuma2.jpg     cuma3.jpg             -> Cuma (cami, minare, gun isigi)
+  hicri1.jpg    hicri2.jpg    hicri3.jpg            -> Hicri Yilbasi (hilal, gece gokyuzu)
+
+KURALLAR
+- Sadece unsplash.com (yaninda "Free" yazanlar, "Unsplash+" olanlar DEGIL) veya pexels.com'dan indir.
+- Icinde yazi, logo veya filigran olan fotograflari alma.
+- Mumkunse insan yuzu olmasin.
+- Dik (portre) fotograflar daha guzel durur ama yatay da olur, ben kirparim.
