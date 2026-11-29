@@ -40,11 +40,26 @@ workflows:
           npx cap sync ios
       - name: Set up code signing
         script: |
+          set -e
+          # Anahtari temizle (Windows satir sonlari / bosluk sorunlarini duzeltir)
+          python3 - <<'PY'
+          import os, re, textwrap
+          raw = os.environ.get("CERTIFICATE_PRIVATE_KEY", "")
+          m = re.search(r"-----BEGIN ([A-Z ]+)-----(.*?)-----END \1-----", raw, re.S)
+          if not m:
+              raise SystemExit("CERTIFICATE_PRIVATE_KEY bulunamadi veya bicimi hatali")
+          kind, body = m.group(1), re.sub(r"\s+", "", m.group(2))
+          pem = "-----BEGIN %s-----\n%s\n-----END %s-----\n" % (kind, "\n".join(textwrap.wrap(body, 64)), kind)
+          open("/tmp/cert_key.pem", "w").write(pem)
+          print("Anahtar bicimi:", kind, "uzunluk:", len(body))
+          PY
+          openssl rsa -in /tmp/cert_key.pem -check -noout
           keychain initialize
-          app-store-connect fetch-signing-files "com.vakitler.app" --type IOS_APP_STORE --create
-          app-store-connect fetch-signing-files "com.vakitler.app.widget" --type IOS_APP_STORE --create
+          app-store-connect fetch-signing-files "com.vakitler.app" --type IOS_APP_STORE --certificate-key @file:/tmp/cert_key.pem --create
+          app-store-connect fetch-signing-files "com.vakitler.app.widget" --type IOS_APP_STORE --certificate-key @file:/tmp/cert_key.pem --create
           keychain add-certificates
           xcode-project use-profiles
+          rm -f /tmp/cert_key.pem
       - name: Increment build number
         script: |
           LATEST=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" 2>/dev/null || echo 0)
