@@ -2701,7 +2701,8 @@ const translations = {
     hencOffline:"Hadis Ansiklopedisi için internet gerekiyor. Açtığın hadisler telefonuna kaydedilir, sonra internetsiz de açılır.",
     arabicOnlyNote:"Bu kitap Arapça aslıyla sunulur. Türkçe açıklamalı hadisler için Hadis Ansiklopedisi'ni aç.",
     libraryIntro3:"Konulara göre açıklamalı hadisler ve büyük hadis kitaplarının Arapça asılları.",
-    hadithSourceNote2:"Çeviriler ve açıklamalar HadeethEnc.com'dan (Rowwad Tercüme Merkezi) olduğu gibi alınır. Tam kitapların Arapça metinleri açık hadis veritabanından gelir."
+    hadithSourceNote2:"Çeviriler ve açıklamalar HadeethEnc.com'dan (Rowwad Tercüme Merkezi) olduğu gibi alınır. Tam kitapların Arapça metinleri açık hadis veritabanından gelir.",
+    creditAdhan:"Ezan sesi"
   },
   en: {
     appName:'Vakitler',
@@ -3076,7 +3077,8 @@ const translations = {
     hencOffline:"The Hadith Encyclopedia needs an internet connection. Hadiths you open are saved for offline reading.",
     arabicOnlyNote:"This collection is shown in the original Arabic. For translated hadiths with explanations, open the Hadith Encyclopedia.",
     libraryIntro3:"Hadiths by topic with explanations, plus the major collections in the original Arabic.",
-    hadithSourceNote2:"Translations and explanations are taken unchanged from HadeethEnc.com (Rowwad Translation Center). Arabic texts of the full collections come from an open hadith database."
+    hadithSourceNote2:"Translations and explanations are taken unchanged from HadeethEnc.com (Rowwad Translation Center). Arabic texts of the full collections come from an open hadith database.",
+    creditAdhan:"Adhan sound"
   },
   ar: {
     appName:'Vakitler',
@@ -3451,7 +3453,8 @@ const translations = {
     hencOffline:"تحتاج الموسوعة إلى اتصال بالإنترنت، وتُحفظ الأحاديث التي تفتحها للقراءة دون اتصال.",
     arabicOnlyNote:"",
     libraryIntro3:"أحاديث مشروحة حسب الموضوع، وكتب الحديث الكبرى بنصها العربي.",
-    hadithSourceNote2:"النصوص العربية للكتب الكاملة من قاعدة بيانات حديثية مفتوحة، والشروح من HadeethEnc.com."
+    hadithSourceNote2:"النصوص العربية للكتب الكاملة من قاعدة بيانات حديثية مفتوحة، والشروح من HadeethEnc.com.",
+    creditAdhan:"صوت الأذان"
   },
   de: {
     appName:"Vakitler",
@@ -4004,7 +4007,8 @@ const translations = {
     hencOffline:"Die Hadith-Enzyklopädie braucht eine Internetverbindung. Geöffnete Hadithe bleiben offline verfügbar.",
     arabicOnlyNote:"Diese Sammlung wird im arabischen Original gezeigt. Übersetzte Hadithe mit Erläuterungen findest du in der Hadith-Enzyklopädie.",
     libraryIntro3:"Hadithe nach Themen mit Erläuterungen und die großen Sammlungen im arabischen Original.",
-    hadithSourceNote2:"Übersetzungen und Erläuterungen stammen unverändert von HadeethEnc.com (Rowwad-Übersetzungszentrum). Die arabischen Texte der Sammlungen stammen aus einer offenen Hadith-Datenbank."
+    hadithSourceNote2:"Übersetzungen und Erläuterungen stammen unverändert von HadeethEnc.com (Rowwad-Übersetzungszentrum). Die arabischen Texte der Sammlungen stammen aus einer offenen Hadith-Datenbank.",
+    creditAdhan:"Adhan-Ton"
   },
   fr: {
     appName:"Vakitler",
@@ -4557,7 +4561,8 @@ const translations = {
     hencOffline:"L’encyclopédie nécessite une connexion Internet. Les hadiths ouverts restent disponibles hors ligne.",
     arabicOnlyNote:"Ce recueil est présenté en arabe. Pour des hadiths traduits et expliqués, ouvrez l’Encyclopédie des hadiths.",
     libraryIntro3:"Des hadiths par thème avec explications, et les grands recueils en arabe.",
-    hadithSourceNote2:"Les traductions et explications proviennent sans modification de HadeethEnc.com (centre Rowwad). Les textes arabes des recueils viennent d’une base de hadiths ouverte."
+    hadithSourceNote2:"Les traductions et explications proviennent sans modification de HadeethEnc.com (centre Rowwad). Les textes arabes des recueils viennent d’une base de hadiths ouverte.",
+    creditAdhan:"Son de l’adhan"
   }
 };
 let appLang = (function(){
@@ -6245,6 +6250,7 @@ function renderAbout(body){
     <ul class="ab-credits">
       <li><b>${escHtml(t('creditTimes'))}</b><span>Diyanet İşleri Başkanlığı (EzanVakti), Aladhan</span></li>
       <li><b>${escHtml(t('creditQuran'))}</b><span>King Fahd Complex (Hafs) · ${escHtml(QURAN_TR_SOURCE[quranTrCode()]||'QuranEnc.com')}</span></li>
+      <li><b>${escHtml(t('creditAdhan'))}</b><span>bagustris · Freesound (CC0)</span></li>
       <li><b>${escHtml(t('creditHadith'))}</b><span>HadeethEnc.com (Rowwad) · fawazahmed0/hadith-api</span></li>
       <li><b>${escHtml(t('creditAudio'))}</b><span>islamic.network</span></li>
       <li><b>${escHtml(t('creditMaps'))}</b><span>OpenStreetMap, Natural Earth, Leaflet</span></li>
