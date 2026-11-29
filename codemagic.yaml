@@ -45,9 +45,17 @@ workflows:
           python3 - <<'PY'
           import os, re, textwrap
           raw = os.environ.get("CERTIFICATE_PRIVATE_KEY", "")
-          m = re.search(r"-----BEGIN ([A-Z ]+)-----(.*?)-----END \1-----", raw, re.S)
+          pat = r"-----BEGIN ([A-Z ]+)-----(.*?)-----END \1-----"
+          m = re.search(pat, raw, re.S)
           if not m:
-              raise SystemExit("CERTIFICATE_PRIVATE_KEY bulunamadi veya bicimi hatali")
+              import base64
+              try:
+                  dec = base64.b64decode(re.sub(r"\s+", "", raw)).decode("utf-8", "ignore")
+                  m = re.search(pat, dec, re.S)
+              except Exception:
+                  m = None
+          if not m:
+              raise SystemExit("Anahtar okunamadi. Kayitli deger uzunlugu: %d karakter" % len(raw))
           kind, body = m.group(1), re.sub(r"\s+", "", m.group(2))
           pem = "-----BEGIN %s-----\n%s\n-----END %s-----\n" % (kind, "\n".join(textwrap.wrap(body, 64)), kind)
           open("/tmp/cert_key.pem", "w").write(pem)
