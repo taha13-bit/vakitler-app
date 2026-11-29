@@ -6707,7 +6707,6 @@ function openReading(idx){
   document.getElementById('readMeta').textContent=s[2]+' · '+ayetUnit(s[3])+' · '+t(placeKey);
   updateReadNote();
   renderReadTools(); applyQScale();
-  if(appLang==='tr' && showOkunus) loadQuranEdition('tr_okunus').then(()=>{ if(currentSure===idx) renderAyahList(); }).catch(()=>{});
   renderAyahList(true); updateBmBtn(); showScreen('reading');
   ensureSurah(idx);
 }
@@ -6729,7 +6728,7 @@ function renderAyahList(scrollToCurrent){
     return;
   }
   const bism = (idx!==0 && idx!==8) ? `<div class="bismillah" dir="rtl" lang="ar">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</div>` : '';
-  const ok = (appLang==='tr' && showOkunus) ? cachedSurah('tr_okunus', idx) : null;
+  const ok = null; // transliteration removed (no licensed source yet)
   const notes = quranNotes[quranTrCode()] || null;
   const trHtml = tr => escHtml(tr).replace(/\[(\d+)\]/g,'<sup class="fn-ref">$1</sup>');
   wrap.innerHTML = bism + txt.map(([ar,tr],i)=>{
@@ -6798,7 +6797,7 @@ function lsGetSafe(k,d){ try{ const v=localStorage.getItem(k); return v==null?d:
 function lsSetSafe(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
 let reciterId = (function(){ let r=lsGetSafe('vakitler_reciter','ar.abdurrahmaansudais'); if(r==='ar.abdulbasitmurattal') r='ar.abdulsamad'; if(r==='ar.minshawi') r='Minshawy_Murattal_128kbps'; return RECITERS.some(x=>(x[0]||x[3])===r) ? r : 'ar.abdurrahmaansudais'; })();
 let qScale = parseFloat(lsGetSafe('vakitler_qscale','1')) || 1;
-let showOkunus = lsGetSafe('vakitler_okunus','0')==='1';
+let showOkunus = false;
 function applyQScale(){ document.documentElement.style.setProperty('--qs', qScale); }
 function qFont(d){ qScale=Math.max(0.8, Math.min(1.7, Math.round((qScale+d)*10)/10)); lsSetSafe('vakitler_qscale', qScale); applyQScale(); }
 function setReciter(id){ reciterId=id; lsSetSafe('vakitler_reciter', id); if(recitePlaying){ const cur=readProgress[currentSure]||1; stopRecitation(); recitePlaying=true; setListenBtn(); playAyah(cur); } }
@@ -6811,7 +6810,6 @@ function toggleOkunus(){
 function renderReadTools(){
   const w=document.getElementById('readTools'); if(!w) return;
   w.innerHTML = `<button type="button" class="rt-btn" onclick="qFont(-0.1)" aria-label="A-">A−</button><button type="button" class="rt-btn big" onclick="qFont(0.1)" aria-label="A+">A+</button>
-    ${appLang==='tr'?`<button type="button" class="rt-btn${showOkunus?' on':''}" id="okunusBtn" onclick="toggleOkunus()">${escHtml(t('okunusBtn'))}</button>`:''}
     <label class="rt-sel">${svgIcon('speaker')}<select onchange="setReciter(this.value)" aria-label="${escHtml(t('reciterLbl'))}">${['kaaba','madina','other'].map(gp=>`<optgroup label="${escHtml(t('recGroup_'+gp))}">${RECITERS.filter(r=>r[2]===gp).map(r=>{ const id=r[0]||r[3]; return `<option value="${id}"${id===reciterId?' selected':''}>${escHtml(r[1])}</option>`; }).join('')}</optgroup>`).join('')}</select></label>`;
 }
 // full-text search in the translation (or the Arabic when the app is in Arabic)
