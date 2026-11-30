@@ -7093,7 +7093,8 @@ function setQiblaView(v){
 }
 function renderQiblaMap(){
   const el=document.getElementById('qMap'); if(!el) return;
-  if(typeof L==='undefined'){ el.innerHTML=`<div class="empty">${escHtml(t('mapUnavailable'))}</div>`; return; }
+  const L = window.L; // Leaflet (a top-level helper elsewhere is also called L)
+  if(!L || typeof L.map!=='function'){ el.innerHTML=`<div class="empty">${escHtml(t('mapUnavailable'))}</div>`; return; }
   if(!qMap){
     // offline world map (Natural Earth, public domain) — no tile server, works without internet
     qMap=L.map(el,{ zoomControl:false, attributionControl:false, minZoom:1, maxZoom:7, zoomSnap:0.25 });
