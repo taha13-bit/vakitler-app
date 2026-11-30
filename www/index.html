@@ -2264,8 +2264,6 @@ function autoMethodKey(){
 }
 function effectiveMethodKey(){ return calcMethodPref==='auto' ? autoMethodKey() : calcMethodPref; }
 function effectiveSchool(){
-  if(asrPref==='hanafi') return 1;
-  if(asrPref==='std') return 0;
   return HANAFI_COUNTRIES.has((userLoc && userLoc.cc) || '') ? 1 : 0;
 }
 let calcMethod = 'diyanet'; // effective key, recomputed from preference + location
@@ -2806,7 +2804,9 @@ const translations = {
     hutbeIntro:"Diyanet İşleri Başkanlığı'nın bu haftaki Cuma hutbesini resmî sitesinden okuyabilirsin.",
     mosqueSlow:"Cami listesi şu an yüklenemedi. Biraz sonra tekrar dene ya da haritada ara.",
     tryAgain:"Tekrar dene",
-    searchInMaps:"Haritada camileri ara"
+    searchInMaps:"Haritada camileri ara",
+    libraryIntroTr:"Konulara göre açıklamalı hadisler; Buhârî, Müslim ve diğer kaynaklardan seçilmiş, uzman heyetin çevirisiyle.",
+    hadithSourceNoteTr:"Çeviriler ve açıklamalar HadeethEnc.com'dan (Rowwad Tercüme Merkezi) olduğu gibi alınır."
   },
   en: {
     appName:'Noorday',
@@ -3204,7 +3204,9 @@ const translations = {
     hutbeIntro:"Read this week's Friday sermon from the Presidency of Religious Affairs on its official website.",
     mosqueSlow:"The mosque list couldn't load right now. Try again in a moment or search in Maps.",
     tryAgain:"Try again",
-    searchInMaps:"Search mosques in Maps"
+    searchInMaps:"Search mosques in Maps",
+    libraryIntroTr:"Hadiths by topic with explanations, selected from al-Bukhari, Muslim and other sources, translated by a team of specialists.",
+    hadithSourceNoteTr:"Translations and explanations are taken as published by HadeethEnc.com (Rowwad Translation Center)."
   },
   ar: {
     appName:'Noorday',
@@ -3602,7 +3604,9 @@ const translations = {
     hutbeIntro:"اقرأ خطبة الجمعة لهذا الأسبوع من رئاسة الشؤون الدينية على موقعها الرسمي.",
     mosqueSlow:"تعذّر تحميل قائمة المساجد الآن. حاول بعد قليل أو ابحث في الخرائط.",
     tryAgain:"حاول مجددًا",
-    searchInMaps:"ابحث عن المساجد في الخرائط"
+    searchInMaps:"ابحث عن المساجد في الخرائط",
+    libraryIntroTr:"",
+    hadithSourceNoteTr:""
   },
   de: {
     appName:"Noorday",
@@ -4178,7 +4182,9 @@ const translations = {
     hutbeIntro:"Lies die Freitagspredigt dieser Woche des Präsidiums für Religionsangelegenheiten auf der offiziellen Website.",
     mosqueSlow:"Die Moscheeliste konnte gerade nicht geladen werden. Versuche es gleich noch einmal oder suche in Karten.",
     tryAgain:"Erneut versuchen",
-    searchInMaps:"Moscheen in Karten suchen"
+    searchInMaps:"Moscheen in Karten suchen",
+    libraryIntroTr:"Hadithe nach Themen mit Erläuterungen, ausgewählt aus al-Buchari, Muslim und weiteren Quellen, übersetzt von einem Fachteam.",
+    hadithSourceNoteTr:"Übersetzungen und Erläuterungen werden unverändert von HadeethEnc.com (Rowwad-Übersetzungszentrum) übernommen."
   },
   fr: {
     appName:"Noorday",
@@ -4754,7 +4760,9 @@ const translations = {
     hutbeIntro:"Lisez le sermon du vendredi de cette semaine de la Présidence des affaires religieuses sur son site officiel.",
     mosqueSlow:"La liste des mosquées n’a pas pu se charger. Réessayez dans un instant ou cherchez dans Plans.",
     tryAgain:"Réessayer",
-    searchInMaps:"Chercher des mosquées dans Plans"
+    searchInMaps:"Chercher des mosquées dans Plans",
+    libraryIntroTr:"Des hadiths par thème avec explications, choisis dans al-Boukhari, Mouslim et d’autres sources, traduits par une équipe de spécialistes.",
+    hadithSourceNoteTr:"Les traductions et explications proviennent telles quelles de HadeethEnc.com (Centre de traduction Rowwad)."
   }
 };
 let appLang = (function(){
@@ -6127,7 +6135,9 @@ function cleanHadithText(s){
 }
 function hadithBookName(cid, sec){ return appLang==='tr' ? sec[1] : sec[2]; }
 function renderLibrary(body){
-  body.innerHTML = `<div class="hl-intro">${escHtml(t('libraryIntro3'))}</div>` + HCOLL.map(c=>{
+  // collections we only have in Arabic are shown to Arabic readers only; everyone else gets the translated encyclopedia
+  const cols = HCOLL.filter(c=>!c.arabicOnly || appLang==='ar');
+  body.innerHTML = `<div class="hl-intro">${escHtml(t(appLang==='ar'?'libraryIntro3':'libraryIntroTr'))}</div>` + cols.map(c=>{
     if(c.remote) return `<button type="button" class="hl-card hl-feature" onclick="openSub('hcol_henc', t('hencName'), ()=>openSub('kutuphane', t('menu_kutuphane')))">
       <span class="hl-ic">${svgIcon('scroll')}</span>
       <span class="hl-tx"><b>${escHtml(t('hencName'))}</b><small>${escHtml(t('hencBy'))}</small><em>${escHtml(t('hencCount'))}</em></span>
@@ -6138,7 +6148,7 @@ function renderLibrary(body){
       <span class="hl-tx"><b>${escHtml(L(c.name))}</b><small>${escHtml(L(c.by))}</small>
       <em>${escHtml(t('hadithCountLbl').replace('%N%', c.total.toLocaleString(appLang==='ar'?'ar':appLang)))}${books>1?' · '+escHtml(t('bookCountLbl').replace('%N%',books)):''}</em></span>
       <span class="hl-chev">›</span></button>`;
-  }).join('') + `<div class="disclaimer">${escHtml(t('hadithSourceNote2'))}</div>`;
+  }).join('') + `<div class="disclaimer">${escHtml(t(appLang==='ar'?'hadithSourceNote2':'hadithSourceNoteTr'))}</div>`;
 }
 function renderCollection(cid, body){
   const c=HCOLL.find(x=>x.id===cid); if(!c) return;
@@ -6454,7 +6464,7 @@ function renderAbout(body){
       </svg>
       <div class="ab-id"><div class="ab-icon">${svgIcon('sunHorizon')}</div><h3>Noorday</h3><span>${escHtml(t('versionLabel'))} 1.0 · ${escHtml(t('aboutTagline'))}</span></div>
     </section>
-    <div class="ab-stats">${ABOUT_STATS.map(([n,k])=>`<div><b>${n}</b><small>${escHtml(t(k))}</small></div>`).join('')}</div>
+    <div class="ab-stats">${ABOUT_STATS.map(([n,k])=>[k==='statHadith' && appLang!=='ar' ? '2.500+' : n, k]).map(([n,k])=>`<div><b>${n}</b><small>${escHtml(t(k))}</small></div>`).join('')}</div>
     <p class="ab-text">${escHtml(t('aboutText'))}</p>
     <div class="ab-acts">
       <button type="button" class="btn primary" onclick="openSub('degerlendir', t('menu_rate'), ()=>openSub('hakkinda', t('settings_about'), ()=>showScreen('menu')))">${svgIcon('star4')}<span>${escHtml(t('menu_rate'))}</span></button>
@@ -8311,7 +8321,6 @@ const SUB_RENDERERS = {
         <div class="list-row" onclick="setHomeHere()"><div class="ic4" data-icon="house"></div><div class="lt">${t('homeLocTitle')}<div class="ls">${t('homeLocSub')}</div></div><div class="ls" id="homeRowSub" style="margin-right:6px;">${escHtml(homeLoc?homeLoc.name:'—')}</div></div>
         <div class="list-row" onclick="openLangModal()"><div class="ic4" data-icon="translate"></div><div class="lt">${t('settings_language')}</div><div class="ls" style="margin-right:6px;">${curLangLabel}</div><div class="chevr">›</div></div>
         <div class="list-row" onclick="openMethodModal()"><div class="ic4" data-icon="mosque"></div><div class="lt">${t('settings_calcmethod')}<div class="ls">${curMethodLabel}</div></div><div class="chevr">›</div></div>
-        <div class="list-row" onclick="openAsrModal()"><div class="ic4" data-icon="p_ikindi"></div><div class="lt">${t('settings_asr')}<div class="ls">${curAsrLabel}</div></div><div class="chevr">›</div></div>
       </div></div>
       <div class="grp"><div class="gh">${t('settings_privacy')}</div><div class="list-card">
         <div class="list-row" onclick="openSub('gizlilik','${t('settings_privacy_policy')}', ()=>openSub('ayarlar','${t('settings_title')}'))"><div class="ic4" data-icon="lock"></div><div class="lt">${t('settings_privacy_policy')}</div><div class="chevr">›</div></div>
