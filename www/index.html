@@ -2798,7 +2798,11 @@ const translations = {
     melodyAllSub:"Seçtiğin melodi bütün vakitlerde çalar. Dokununca dinlersin.",
     qiblaYourHeading:"Telefonun yönü",
     qiblaTurnRight:"%N%° sağa dön",
-    qiblaTurnLeft:"%N%° sola dön"
+    qiblaTurnLeft:"%N%° sola dön",
+    notifStatusTitle:"Kurulu bildirimler",
+    notifStatusLine:"%N% bildirim hazır · Sıradaki: %NEXT%",
+    notifStatusNone:"Kurulu bildirim yok — yenilemek için dokun",
+    notifRebuilt:"Bildirimler yeniden kuruldu"
   },
   en: {
     appName:'Noorday',
@@ -3188,7 +3192,11 @@ const translations = {
     melodyAllSub:"The melody you pick plays for every prayer. Tap to listen.",
     qiblaYourHeading:"Your heading",
     qiblaTurnRight:"turn %N%° right",
-    qiblaTurnLeft:"turn %N%° left"
+    qiblaTurnLeft:"turn %N%° left",
+    notifStatusTitle:"Scheduled notifications",
+    notifStatusLine:"%N% ready · Next: %NEXT%",
+    notifStatusNone:"Nothing scheduled — tap to rebuild",
+    notifRebuilt:"Notifications rebuilt"
   },
   ar: {
     appName:'Noorday',
@@ -3578,7 +3586,11 @@ const translations = {
     melodyAllSub:"النغمة التي تختارها تُستخدم لكل الصلوات. اضغط للاستماع.",
     qiblaYourHeading:"اتجاه هاتفك",
     qiblaTurnRight:"استدر %N%° يمينًا",
-    qiblaTurnLeft:"استدر %N%° يسارًا"
+    qiblaTurnLeft:"استدر %N%° يسارًا",
+    notifStatusTitle:"الإشعارات المجدولة",
+    notifStatusLine:"%N% جاهزة · التالي: %NEXT%",
+    notifStatusNone:"لا توجد إشعارات مجدولة — اضغط لإعادة الإنشاء",
+    notifRebuilt:"تمت إعادة إنشاء الإشعارات"
   },
   de: {
     appName:"Noorday",
@@ -4146,7 +4158,11 @@ const translations = {
     melodyAllSub:"Die gewählte Melodie spielt bei jedem Gebet. Tippen zum Anhören.",
     qiblaYourHeading:"Deine Richtung",
     qiblaTurnRight:"%N%° nach rechts drehen",
-    qiblaTurnLeft:"%N%° nach links drehen"
+    qiblaTurnLeft:"%N%° nach links drehen",
+    notifStatusTitle:"Geplante Benachrichtigungen",
+    notifStatusLine:"%N% bereit · Nächste: %NEXT%",
+    notifStatusNone:"Nichts geplant – zum Neuaufbau tippen",
+    notifRebuilt:"Benachrichtigungen neu geplant"
   },
   fr: {
     appName:"Noorday",
@@ -4714,7 +4730,11 @@ const translations = {
     melodyAllSub:"La mélodie choisie est jouée pour chaque prière. Touchez pour écouter.",
     qiblaYourHeading:"Votre direction",
     qiblaTurnRight:"tournez de %N%° à droite",
-    qiblaTurnLeft:"tournez de %N%° à gauche"
+    qiblaTurnLeft:"tournez de %N%° à gauche",
+    notifStatusTitle:"Notifications programmées",
+    notifStatusLine:"%N% prêtes · Prochaine : %NEXT%",
+    notifStatusNone:"Rien de programmé — touchez pour reconstruire",
+    notifRebuilt:"Notifications reprogrammées"
   }
 };
 let appLang = (function(){
@@ -5463,7 +5483,8 @@ function locWallToDate(y, mo, d, h, mi){
 async function monthTimings(y, mo){
   const key = 'vakitler_cal2_'+[y,mo,(+userLoc.lat).toFixed(3),(+userLoc.lng).toFixed(3),calcMethod,effectiveSchool(),locTz()].join('_');
   try{ const c = localStorage.getItem(key); if(c) return JSON.parse(c); }catch(e){}
-  const res = await fetch(`https://api.aladhan.com/v1/calendar/${y}/${mo}?${aladhanQuery(userLoc.lat,userLoc.lng)}`);
+  const ac = (typeof AbortController!=='undefined') ? new AbortController() : null; const to = ac ? setTimeout(()=>ac.abort(), 5000) : null;
+  let res; try{ res = await fetch(`https://api.aladhan.com/v1/calendar/${y}/${mo}?${aladhanQuery(userLoc.lat,userLoc.lng)}`, ac?{signal:ac.signal}:{}); } finally { if(to) clearTimeout(to); }
   if(!res.ok) throw new Error('http');
   const j = await res.json(); if(!Array.isArray(j.data)) throw new Error('bad');
   const out = {};
@@ -5530,16 +5551,17 @@ async function scheduleNotifications(force){
     if(!perm || perm.display!=='granted'){ nativeNotifActive=false; return; }
     const sig = [userLoc.lat, userLoc.lng, calcMethod, effectiveSchool(), locTz(), appLang, alarmsMasterOn, sahurReminderOn, excusedMode, JSON.stringify(notifPrefs), locDateKey()].join('|');
     if(!force && sig===notifLastSig && Date.now()-notifLastAt < 6*3600000) return;
-    // clear what we scheduled before
-    const pending = await LN.getPending();
-    if(pending && pending.notifications && pending.notifications.length){
-      const old = pending.notifications.filter(n=>n.id!==999).map(n=>({id:n.id})); // 999 = test notification
-      if(old.length) await LN.cancel({ notifications: old });
-    }
-    notifLastSig = sig; notifLastAt = Date.now();
-    if(!alarmsMasterOn){ nativeNotifActive=false; return; }
+    // drop old requests that are no longer wanted; requests with the same id are simply replaced by schedule()
+    const swap = async (newList)=>{
+      const keep = new Set(newList.map(n=>n.id)); keep.add(999); // 999 = test notification
+      if(newList.length) await LN.schedule({ notifications: newList }); // add/replace first, so there is never a gap
+      let pending=null; try{ pending = await LN.getPending(); }catch(e){}
+      const stale = ((pending && pending.notifications) || []).filter(n=>!keep.has(n.id)).map(n=>({id:n.id}));
+      if(stale.length){ try{ await LN.cancel({ notifications: stale }); }catch(e){} }
+    };
+    if(!alarmsMasterOn){ await swap([]); notifLastSig = sig; notifLastAt = Date.now(); nativeNotifActive=false; return; }
     const keys = excusedMode ? [] : FARDH.filter(k=>notifPrefs[k] && notifPrefs[k].on);
-    if(!keys.length){ nativeNotifActive=false; return; }
+    if(!keys.length){ await swap([]); notifLastSig = sig; notifLastAt = Date.now(); nativeNotifActive=false; return; }
     const perDay = keys.reduce((a,k)=>a + 1 + (notifPrefs[k].offset>0 ? 1 : 0), 0) + (sahurReminderOn ? 1 : 0);
     const nDays = Math.max(1, Math.min(NOTIF_MAX_DAYS, Math.floor(NOTIF_BUDGET/perDay)));
     const days = await upcomingDays(nDays);
@@ -5582,8 +5604,11 @@ async function scheduleNotifications(force){
       });
     }catch(e){}
     await registerNotifActions();
-    if(list.length) await LN.schedule({ notifications: list.slice(0, NOTIF_BUDGET + 4) });
+    list.sort((a,b)=>a.schedule.at - b.schedule.at); // iOS keeps at most 64: make sure the soonest are the ones kept
+    await swap(list.slice(0, NOTIF_BUDGET + 2));
+    notifLastSig = sig; notifLastAt = Date.now();
     nativeNotifActive = list.length>0;
+    try{ renderNotifStatus(); }catch(e){}
   }catch(e){ nativeNotifActive=false; }
 }
 /* ---- "Kıldım" button on the prayer notification ---- */
@@ -5610,6 +5635,20 @@ async function registerNotifActions(){
       if(ev.actionId==='tesbihat'){ setTimeout(()=>openSub('tesbihat', t('menu_tesbihat'), ()=>showScreen('vakitler')), 300); }
     });
   }
+}
+async function renderNotifStatus(){
+  const el=document.getElementById('notifStatus'); if(!el) return;
+  const LN=getLN(); if(!LN){ el.textContent=t('notifTestApp'); return; }
+  try{
+    const perm=await LN.checkPermissions(); if(!perm || perm.display!=='granted'){ el.textContent=t('notifTestNoPerm'); return; }
+    const p=await LN.getPending(); const arr=((p && p.notifications)||[]).filter(n=>n.id!==999);
+    const at=n=>{ const s=n.schedule && n.schedule.at; return s ? new Date(s).getTime() : Infinity; };
+    arr.sort((a,b)=>at(a)-at(b));
+    if(!arr.length){ el.textContent=t('notifStatusNone'); return; }
+    const n=arr[0], d=new Date(at(n));
+    const when = isFinite(d) ? (dateKey(d)===dateKey(new Date()) ? t('todayWord') : d.getDate()+' '+((MONTHS_BY_LANG[appLang]||MONTHS_BY_LANG.tr)[d.getMonth()]))+' '+pad2(d.getHours())+':'+pad2(d.getMinutes()) : '';
+    el.textContent = t('notifStatusLine').replace('%N%', arr.length).replace('%NEXT%', (n.title||'')+(when?' · '+when:''));
+  }catch(e){ el.textContent='—'; }
 }
 async function sendTestNotif(){
   const LN = getLN(); if(!LN){ showToast(t('notifTestApp')); return; }
@@ -8279,6 +8318,7 @@ const SUB_RENDERERS = {
       <div class="alarm-master"><div class="switch on" id="alarmMasterSwitch" onclick="toggleAlarmsMaster()"><i></i></div><div><b id="alarmMasterTitle">${t('alarmsAllTitle')}</b><span id="alarmMasterSub"></span></div></div>
       <div class="grp" style="margin-top:0;"><div class="gh">${t('melodyAllTitle')}</div><div class="list-card mel-card"><div class="mel-chips" id="melChips"></div><div class="ls mel-note">${t('melodyAllSub')}</div></div></div>
       <div class="grp"><div class="gh">${t('alarmsPerVakit')}</div><div class="list-card" id="alarmList"></div></div>
+      <div class="grp"><div class="list-card"><div class="list-row" onclick="scheduleNotifications(true).then(()=>{ renderNotifStatus(); showToast(t('notifRebuilt')); })"><div class="ic4" data-icon="bell"></div><div class="lt">${t('notifStatusTitle')}<div class="ls" id="notifStatus">…</div></div><div class="chevr">↻</div></div></div></div>
       <div class="grp"><div class="list-card"><div class="list-row" onclick="sendTestNotif()"><div class="ic4" data-icon="send"></div><div class="lt">${t('notifTestRow')}<div class="ls">${t('notifTestSub')}</div></div><div class="chevr">›</div></div></div></div>
       <div class="grp"><div class="gh">${t('excusedTitle')}</div><div class="list-card"><div class="list-row" onclick="toggleExcused()"><div class="ic4" data-icon="moonPlain"></div><div class="lt">${t('excusedMode')}<div class="ls">${t('excusedModeSub')}</div></div><div class="switch${excusedMode?' on':''}" id="excSwitch"><i></i></div></div></div></div>
       <div class="grp"><div class="gh">${t('ramadanTitle')}</div><div class="list-card"><div class="list-row" onclick="sahurReminderOn=!sahurReminderOn; document.getElementById('sahurSwitch').classList.toggle('on', sahurReminderOn); scheduleNotificationsSoon(true);"><div class="ic4" data-icon="moon"></div><div class="lt">${t('sahurReminder')}<div class="ls">${t('sahurReminderSub')}</div></div><div class="switch${sahurReminderOn?' on':''}" id="sahurSwitch"><i></i></div></div></div></div>
@@ -8287,6 +8327,7 @@ const SUB_RENDERERS = {
     document.getElementById('alarmMasterSub').textContent = alarmsMasterOn? t('alarmsAllOn'):t('alarmsAllOff');
     renderMelChips();
     renderAlarmList('alarmList');
+    renderNotifStatus();
   },
   oruc(body){
     body.innerHTML = `<div id="orucBody"></div>`;
