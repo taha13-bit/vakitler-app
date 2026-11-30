@@ -1048,6 +1048,73 @@
   .tab .lbl{ font-size:10.5px; font-weight:500; }
   .tab.active{ color:var(--primary); font-weight:500; }
   .tab.active .lbl{ font-weight:600; }
+  /* ================= HOME v2: hero card + round shortcuts + boxed tab bar ================= */
+  .home-top{ display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px 18px 12px; }
+  .home-top .sky-loc{ color:var(--ink); font:600 19px/1.2 var(--font-ui); max-width:58%; padding:4px 0; }
+  .home-top .sky-loc .ico{ width:19px; height:19px; color:var(--primary); opacity:1; }
+  .home-top .sky-loc .caret{ color:var(--muted); }
+  .home-top .sky-date{ color:var(--muted); font-size:12.5px; line-height:1.4; padding-top:0; }
+  html[dir="rtl"] .home-top .sky-date{ text-align:left; }
+  .hero-card{ height:auto; margin:0 12px; border-radius:26px; padding-bottom:12px; box-shadow:0 16px 34px -20px rgba(10,22,70,.65); isolation:isolate; }
+  .hero-card::after{ border-radius:26px; }
+  .hero-card .sky-main{ padding:22px 16px 4px; text-align:center; }
+  .hero-card .sky-greet{ display:none; }
+  .hero-card .sky-next{ font-size:15px; font-weight:500; color:rgba(255,255,255,.9); }
+  .hero-card .sky-count{ font-size:66px; font-weight:600; letter-spacing:.01em; line-height:1.05; margin:6px 0 2px; }
+  .hero-card .sky-count small{ font-size:26px; font-weight:500; opacity:.8; margin-left:2px; }
+  .hero-card .sky-sub{ font-size:13px; color:rgba(255,255,255,.78); }
+  .hero-card .kerahat-pill{ margin-top:8px; }
+  .hero-times{ position:relative; z-index:2; display:grid; grid-template-columns:repeat(6,1fr); gap:2px; margin:14px 10px 0; padding:6px; border-radius:18px; background:rgba(8,14,40,.26); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); }
+  .ht{ display:flex; flex-direction:column; align-items:center; gap:3px; padding:8px 0 7px; border-radius:13px; color:rgba(255,255,255,.9); min-width:0; }
+  .ht span{ font-size:11.5px; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
+  .ht b{ font-size:clamp(13px,4.1vw,16px); font-weight:600; font-variant-numeric:tabular-nums; letter-spacing:-.01em; }
+  .ht.past{ color:rgba(255,255,255,.55); }
+  .ht.on{ background:#fff; color:#1B2C66; box-shadow:0 6px 14px -8px rgba(0,0,0,.5); }
+  html[dir="rtl"] .ht b{ direction:ltr; unicode-bidi:isolate; }
+  /* round shortcuts with a coloured ring */
+  .quick{ grid-template-columns:repeat(5,1fr); gap:2px; margin:18px 8px 2px; }
+  .qk{ gap:7px; font:500 12px/1.25 var(--font-ui); color:var(--ink); }
+  .qk-ic{ width:min(60px,15vw); height:min(60px,15vw); border-radius:50%; border:2.5px solid transparent; color:var(--primary);
+    background:linear-gradient(var(--tint),var(--tint)) padding-box, conic-gradient(from 200deg,#E9A23B,#D8573F,#8E4FD0,#2F5BC8,#1A9C86,#E9A23B) border-box;
+    box-shadow:inset 0 0 0 3px var(--surface); }
+  .qk-ic svg{ width:26px; height:26px; }
+  .qk:active .qk-ic{ transform:scale(.95); }
+  /* today's prayers as five tap targets */
+  .day-sheet{ margin:16px 12px 0; border-radius:20px; box-shadow:0 0 0 1px var(--line); }
+  .ds-head{ display:flex; justify-content:space-between; align-items:baseline; padding:14px 16px 2px; }
+  .ds-head b{ font-size:15px; font-weight:600; color:var(--ink); }
+  .ds-head span{ font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .day-sheet .vakit-list{ display:grid; grid-template-columns:repeat(5,1fr); gap:6px; padding:10px 10px 12px; }
+  .day-sheet .vakit{ flex-direction:column; justify-content:center; gap:6px; padding:10px 2px 9px; border-radius:14px; background:var(--bg); border-top:0 !important; }
+  .day-sheet .vakit.nofardh, .day-sheet .vk-time, .day-sheet .vk-left{ display:none; }
+  .day-sheet .vakit .vk-ic{ width:22px; height:22px; }
+  .day-sheet .vakit .vk-name{ flex:none; font-size:12px; text-align:center; }
+  .day-sheet .vakit .vk-check{ margin:0; }
+  .day-sheet .vakit.next{ background:var(--tint); }
+  .day-sheet .vakit.next::before{ display:none; }
+  /* hijri calendar card */
+  .hijri-card{ display:flex; align-items:center; gap:14px; width:calc(100% - 24px); margin:16px 12px 0; padding:16px; border:0; border-radius:20px; cursor:pointer; text-align:start; font:inherit; color:#fff;
+    background:radial-gradient(1.2px 1.2px at 18% 22%, rgba(255,255,255,.8), transparent), radial-gradient(1px 1px at 72% 18%, rgba(255,255,255,.7), transparent), radial-gradient(1.4px 1.4px at 86% 70%, rgba(255,255,255,.6), transparent), radial-gradient(1px 1px at 40% 82%, rgba(255,255,255,.6), transparent), linear-gradient(135deg,#0D1838,#26336B);
+    box-shadow:0 14px 30px -20px rgba(10,22,70,.7); }
+  .hj-moon{ width:66px; height:66px; flex:none; border-radius:50%; display:flex; align-items:center; justify-content:center; background:radial-gradient(circle at 50% 45%, rgba(255,255,255,.10), rgba(255,255,255,0) 70%); }
+  .hj-moon svg{ width:58px; height:58px; }
+  .hj-txt{ flex:1; min-width:0; display:flex; flex-direction:column; gap:3px; }
+  .hj-txt small{ font-size:12px; color:rgba(255,255,255,.7); }
+  .hj-txt b{ font-size:16px; font-weight:600; }
+  .hj-txt span{ font-size:13px; color:rgba(255,255,255,.88); line-height:1.35; }
+  .hj-days{ display:flex; flex-direction:column; align-items:center; min-width:58px; }
+  .hj-days b{ font-size:28px; font-weight:700; color:#F2D28C; line-height:1; font-variant-numeric:tabular-nums; }
+  .hj-days b.w{ font-size:15px; text-align:center; }
+  .hj-days small{ font-size:11px; color:rgba(255,255,255,.75); margin-top:4px; text-align:center; }
+  /* card headers: icon in a circle, clear title */
+  .verse-kind{ gap:10px; font-size:16px; font-weight:600; color:var(--ink); }
+  .verse-kind .ico{ width:40px; height:40px; padding:9px; box-sizing:border-box; border-radius:50%; background:var(--tint); color:var(--primary); }
+  /* boxed tab bar */
+  .tabbar{ background:var(--bg); box-shadow:none; gap:7px; padding:8px 10px 14px; }
+  .tab{ background:var(--surface); border-radius:15px; padding:8px 0 7px; box-shadow:0 0 0 1px var(--line), 0 6px 12px -10px rgba(10,20,50,.4); color:var(--ink2); }
+  .tab .ticon{ width:22px; height:22px; }
+  .tab .lbl{ font-size:10.5px; }
+  .tab.active{ background:var(--tint); color:var(--primary); box-shadow:0 0 0 1.5px var(--primary); }
 </style>
 <style>/* Leaflet 1.9.4 (BSD-2-Clause) */
 /* required styles */
@@ -1813,7 +1880,11 @@ svg.leaflet-image-layer.leaflet-interactive path {
 
     <!-- ================= VAKITLER ================= -->
     <div class="screen" id="screen-vakitler">
-      <section class="sky" id="sky">
+      <div class="home-top">
+        <button class="sky-loc" id="locPill" onclick="openCityModal()" type="button">İstanbul</button>
+        <div class="sky-date"><span id="datePill"></span><span id="hicriTxt"></span></div>
+      </div>
+      <section class="sky hero-card" id="sky">
         <svg class="sky-art" id="skyArt" viewBox="0 0 390 340" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
           <defs>
             <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
@@ -1833,10 +1904,6 @@ svg.leaflet-image-layer.leaflet-interactive path {
           <g id="moonDisc" opacity="0"></g>
           <line x1="0" y1="300" x2="390" y2="300" stroke="rgba(255,255,255,.22)" stroke-width="1"/>
         </svg>
-        <div class="sky-top">
-          <button class="sky-loc" id="locPill" onclick="openCityModal()" type="button">İstanbul</button>
-          <div class="sky-date"><span id="datePill"></span><span id="hicriTxt"></span></div>
-        </div>
         <div class="sky-main">
           <div class="sky-greet" id="greetTime"></div>
           <div class="sky-next" id="nextName">—</div>
@@ -1844,16 +1911,18 @@ svg.leaflet-image-layer.leaflet-interactive path {
           <div class="sky-sub" id="nextSub"></div>
           <button type="button" class="kerahat-pill" id="kerahatPill" hidden onclick="showToast(t('kerahatInfo'))"></button>
         </div>
+        <div class="hero-times" id="heroTimes" role="list"></div>
       </section>
 
+      <nav class="quick" id="quickRow" aria-label="shortcuts"></nav>
       <section class="day-sheet">
+        <div class="ds-head"><b data-i18n="prayedTodayTitle">Bugün kıldıklarım</b><span id="prayedCount"></span></div>
         <div class="vakit-list" id="vakitRows" role="list"></div>
         <div class="night-line" id="nightLine"></div>
         <div class="kerahat-line" id="kerahatLine"></div>
         <div class="src-line" id="srcTag"></div>
       </section>
 
-      <nav class="quick" id="quickRow" aria-label="shortcuts"></nav>
       <button type="button" class="travel-card" id="travelCard" hidden onclick="showToast(t('travelInfo'))"></button>
       <section class="goals" id="goalsCard"></section>
 
@@ -1875,6 +1944,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
         <div class="group" id="dailyRows"></div>
       </section>
 
+      <button type="button" class="hijri-card" id="hijriCard" onclick="openSub('dinigunler', t('menu_dinigunler'), ()=>showScreen('vakitler'))"></button>
       <section class="block">
         <div class="block-row"><h2 class="block-h" data-i18n="thisWeek">Bu hafta</h2><button type="button" class="block-link" onclick="openSub('istatistik', t('menu_istatistik'), ()=>showScreen('vakitler'))"><span id="weekCount"></span><span class="ico" data-icon="chevR"></span></button></div>
         <div class="week">
@@ -2677,9 +2747,9 @@ const translations = {
     copyImgFailed:"Bu cihaz resmi panoya almadı. Paylaş düğmesini kullan.",
     greetHow2:"Paylaş'a basıp WhatsApp'ı seçersen resim ve yazı birlikte gider. İstersen kopyalayıp sohbete kendin de yapıştırabilirsin.",
     notifTestRow:"Deneme bildirimi gönder",
-    notifTestSub:"10 saniye sonra ezan sesiyle bir bildirim gelir",
+    notifTestSub:"10 saniye sonra vakit melodisiyle bir bildirim gelir",
     notifTestTitle:"Deneme bildirimi",
-    notifTestBody:"Bunu görüyorsan ezan bildirimleri çalışıyor.",
+    notifTestBody:"Deneme · Vakit girince bildirim böyle görünecek.",
     notifTestSent:"10 saniye içinde bildirim gelecek. Ana ekrana dönüp bekleyebilirsin.",
     notifTestNoPerm:"Bildirim izni kapalı. Ayarlar > Vakitler > Bildirimler'den aç.",
     notifTestApp:"Deneme bildirimi sadece telefondaki uygulamada çalışır.",
@@ -2702,7 +2772,16 @@ const translations = {
     arabicOnlyNote:"Bu kitap Arapça aslıyla sunulur. Türkçe açıklamalı hadisler için Hadis Ansiklopedisi'ni aç.",
     libraryIntro3:"Konulara göre açıklamalı hadisler ve büyük hadis kitaplarının Arapça asılları.",
     hadithSourceNote2:"Çeviriler ve açıklamalar HadeethEnc.com'dan (Rowwad Tercüme Merkezi) olduğu gibi alınır. Tam kitapların Arapça metinleri açık hadis veritabanından gelir.",
-    creditAdhan:"Ezan sesi"
+    creditAdhan:"Vakit melodisi",
+    prayedTodayTitle:"Bugün kıldıklarım",
+    hijriCardTitle:"Hicri takvim",
+    hijriDaysLeft:"gün kaldı",
+    creditMelodySrc:"Vakitler için özgün beste",
+    melodyLabel:"Melodi:",
+    mel_1:"Huzur",
+    mel_2:"Ney",
+    mel_3:"Seher",
+    mel_4:"Sade"
   },
   en: {
     appName:'Vakitler',
@@ -3053,9 +3132,9 @@ const translations = {
     copyImgFailed:"This device didn't copy the image. Use the Share button.",
     greetHow2:"Tap Share and pick WhatsApp to send the picture and text together. Or copy them and paste into the chat yourself.",
     notifTestRow:"Send a test notification",
-    notifTestSub:"A notification with the adhan sound arrives in 10 seconds",
+    notifTestSub:"A notification with the prayer chime arrives in 10 seconds",
     notifTestTitle:"Test notification",
-    notifTestBody:"If you can see this, prayer notifications work.",
+    notifTestBody:"Test · This is how the prayer-time notification will look.",
     notifTestSent:"A notification will arrive within 10 seconds. You can go to the home screen and wait.",
     notifTestNoPerm:"Notifications are off. Turn them on in Settings > Vakitler > Notifications.",
     notifTestApp:"The test notification works only in the phone app.",
@@ -3078,7 +3157,16 @@ const translations = {
     arabicOnlyNote:"This collection is shown in the original Arabic. For translated hadiths with explanations, open the Hadith Encyclopedia.",
     libraryIntro3:"Hadiths by topic with explanations, plus the major collections in the original Arabic.",
     hadithSourceNote2:"Translations and explanations are taken unchanged from HadeethEnc.com (Rowwad Translation Center). Arabic texts of the full collections come from an open hadith database.",
-    creditAdhan:"Adhan sound"
+    creditAdhan:"Prayer chime",
+    prayedTodayTitle:"Prayed today",
+    hijriCardTitle:"Hijri calendar",
+    hijriDaysLeft:"days left",
+    creditMelodySrc:"Original composition for Vakitler",
+    melodyLabel:"Melody:",
+    mel_1:"Serenity",
+    mel_2:"Ney flute",
+    mel_3:"Dawn harp",
+    mel_4:"Simple chimes"
   },
   ar: {
     appName:'Vakitler',
@@ -3429,9 +3517,9 @@ const translations = {
     copyImgFailed:"لم يتمكن الجهاز من نسخ الصورة. استخدم زر المشاركة.",
     greetHow2:"اضغط مشاركة واختر واتساب لإرسال الصورة والنص معًا، أو انسخهما والصقهما في المحادثة بنفسك.",
     notifTestRow:"إرسال إشعار تجريبي",
-    notifTestSub:"يصل إشعار بصوت الأذان بعد ١٠ ثوانٍ",
+    notifTestSub:"يصل إشعار بنغمة الوقت بعد ١٠ ثوانٍ",
     notifTestTitle:"إشعار تجريبي",
-    notifTestBody:"إذا رأيت هذا فإشعارات الأذان تعمل.",
+    notifTestBody:"تجربة · هكذا سيظهر إشعار دخول الوقت.",
     notifTestSent:"سيصل الإشعار خلال ١٠ ثوانٍ. يمكنك العودة إلى الشاشة الرئيسية والانتظار.",
     notifTestNoPerm:"الإشعارات متوقفة. فعّلها من الإعدادات > Vakitler > الإشعارات.",
     notifTestApp:"الإشعار التجريبي يعمل فقط في تطبيق الهاتف.",
@@ -3454,7 +3542,16 @@ const translations = {
     arabicOnlyNote:"",
     libraryIntro3:"أحاديث مشروحة حسب الموضوع، وكتب الحديث الكبرى بنصها العربي.",
     hadithSourceNote2:"النصوص العربية للكتب الكاملة من قاعدة بيانات حديثية مفتوحة، والشروح من HadeethEnc.com.",
-    creditAdhan:"صوت الأذان"
+    creditAdhan:"نغمة الوقت",
+    prayedTodayTitle:"صلواتي اليوم",
+    hijriCardTitle:"التقويم الهجري",
+    hijriDaysLeft:"يومًا متبقية",
+    creditMelodySrc:"تأليف أصلي لتطبيق Vakitler",
+    melodyLabel:"النغمة:",
+    mel_1:"سكينة",
+    mel_2:"ناي",
+    mel_3:"سَحَر",
+    mel_4:"أجراس بسيطة"
   },
   de: {
     appName:"Vakitler",
@@ -3983,9 +4080,9 @@ const translations = {
     copyImgFailed:"Das Bild konnte nicht kopiert werden. Nutze den Teilen-Knopf.",
     greetHow2:"Tippe auf Teilen und wähle WhatsApp, dann gehen Bild und Text zusammen. Oder kopiere sie und füge sie selbst im Chat ein.",
     notifTestRow:"Testbenachrichtigung senden",
-    notifTestSub:"In 10 Sekunden kommt eine Benachrichtigung mit Adhan-Ton",
+    notifTestSub:"In 10 Sekunden kommt eine Benachrichtigung mit der Gebetsmelodie",
     notifTestTitle:"Testbenachrichtigung",
-    notifTestBody:"Wenn du das siehst, funktionieren die Gebetsbenachrichtigungen.",
+    notifTestBody:"Test · So sieht die Benachrichtigung zur Gebetszeit aus.",
     notifTestSent:"In 10 Sekunden kommt die Benachrichtigung. Du kannst zum Home-Bildschirm wechseln.",
     notifTestNoPerm:"Benachrichtigungen sind aus. Aktiviere sie unter Einstellungen > Vakitler > Mitteilungen.",
     notifTestApp:"Die Testbenachrichtigung funktioniert nur in der App auf dem Handy.",
@@ -4008,7 +4105,16 @@ const translations = {
     arabicOnlyNote:"Diese Sammlung wird im arabischen Original gezeigt. Übersetzte Hadithe mit Erläuterungen findest du in der Hadith-Enzyklopädie.",
     libraryIntro3:"Hadithe nach Themen mit Erläuterungen und die großen Sammlungen im arabischen Original.",
     hadithSourceNote2:"Übersetzungen und Erläuterungen stammen unverändert von HadeethEnc.com (Rowwad-Übersetzungszentrum). Die arabischen Texte der Sammlungen stammen aus einer offenen Hadith-Datenbank.",
-    creditAdhan:"Adhan-Ton"
+    creditAdhan:"Gebetsmelodie",
+    prayedTodayTitle:"Heute gebetet",
+    hijriCardTitle:"Hidschri-Kalender",
+    hijriDaysLeft:"Tage noch",
+    creditMelodySrc:"Eigene Komposition für Vakitler",
+    melodyLabel:"Melodie:",
+    mel_1:"Ruhe",
+    mel_2:"Ney-Flöte",
+    mel_3:"Morgenharfe",
+    mel_4:"Schlichte Glocken"
   },
   fr: {
     appName:"Vakitler",
@@ -4537,9 +4643,9 @@ const translations = {
     copyImgFailed:"L’image n’a pas pu être copiée. Utilisez le bouton Partager.",
     greetHow2:"Touchez Partager puis WhatsApp pour envoyer l’image et le texte ensemble, ou copiez-les et collez-les vous-même.",
     notifTestRow:"Envoyer une notification test",
-    notifTestSub:"Une notification avec l’adhan arrive dans 10 secondes",
+    notifTestSub:"Une notification avec la mélodie de prière arrive dans 10 secondes",
     notifTestTitle:"Notification test",
-    notifTestBody:"Si vous voyez ceci, les notifications de prière fonctionnent.",
+    notifTestBody:"Test · Voici à quoi ressemblera la notification de l’heure de prière.",
     notifTestSent:"La notification arrive dans 10 secondes. Vous pouvez revenir à l’écran d’accueil.",
     notifTestNoPerm:"Les notifications sont désactivées. Activez-les dans Réglages > Vakitler > Notifications.",
     notifTestApp:"La notification test ne fonctionne que dans l’app sur le téléphone.",
@@ -4562,7 +4668,16 @@ const translations = {
     arabicOnlyNote:"Ce recueil est présenté en arabe. Pour des hadiths traduits et expliqués, ouvrez l’Encyclopédie des hadiths.",
     libraryIntro3:"Des hadiths par thème avec explications, et les grands recueils en arabe.",
     hadithSourceNote2:"Les traductions et explications proviennent sans modification de HadeethEnc.com (centre Rowwad). Les textes arabes des recueils viennent d’une base de hadiths ouverte.",
-    creditAdhan:"Son de l’adhan"
+    creditAdhan:"Mélodie de prière",
+    prayedTodayTitle:"Prières du jour",
+    hijriCardTitle:"Calendrier hégirien",
+    hijriDaysLeft:"jours restants",
+    creditMelodySrc:"Composition originale pour Vakitler",
+    melodyLabel:"Mélodie :",
+    mel_1:"Sérénité",
+    mel_2:"Flûte ney",
+    mel_3:"Harpe de l’aube",
+    mel_4:"Carillon simple"
   }
 };
 let appLang = (function(){
@@ -5407,7 +5522,7 @@ async function scheduleNotifications(force){
         const name = t('vakit_'+k);
         const pref = notifPrefs[k];
         if(at.getTime() > now + 5000){
-          const snd = pref.sound==='ezan' ? { sound:'vakit.wav' } : pref.sound==='sessiz' ? { sound:'sessiz.wav' } : {};
+          const snd = pref.sound==='ezan' ? { sound:melodyFile(pref) } : pref.sound==='sessiz' ? { sound:'sessiz.wav' } : {};
           list.push({ ...snd, id: 1000 + di*20 + ki*2, title: t('toastTimeIn').replace('%NAME%', name), body: place ? t('notifBodyAt').replace('%PLACE%', place).replace('%TIME%', fmt(tm)) : fmt(tm),
             schedule:{ at, allowWhileIdle:true }, threadIdentifier:'vakit', actionTypeId:'VAKIT', extra:{k, dk: dateKey(at)} });
         }
@@ -5463,7 +5578,10 @@ async function sendTestNotif(){
   const LN = getLN(); if(!LN){ showToast(t('notifTestApp')); return; }
   if(!(await ensureNotifPermission())){ showToast(t('notifTestNoPerm')); return; }
   try{
-    await LN.schedule({ notifications:[{ id:999, title:t('notifTestTitle'), body:t('notifTestBody'), sound:'vakit.wav',
+    let tTitle=t('notifTestTitle'), tSound='vakit.wav';
+    try{ const nk=currentNextKey(nowMinutes()); const nv=vakitData.find(v=>v.key===nk); if(nv) tTitle=t('toastTimeIn').replace('%NAME%', nv.name);
+      const pk = notifPrefs[nk] ? nk : 'imsak'; tSound = notifPrefs[pk] && notifPrefs[pk].sound==='bildirim' ? undefined : melodyFile(notifPrefs[pk]); }catch(e){}
+    await LN.schedule({ notifications:[{ id:999, title:tTitle, body:t('notifTestBody'), ...(tSound?{sound:tSound}:{}),
       schedule:{ at:new Date(Date.now()+10000), allowWhileIdle:true }, threadIdentifier:'vakit' }] });
     showToast(t('notifTestSent'));
   }catch(e){ showToast(t('notifTestNoPerm')); }
@@ -6250,7 +6368,7 @@ function renderAbout(body){
     <ul class="ab-credits">
       <li><b>${escHtml(t('creditTimes'))}</b><span>Diyanet İşleri Başkanlığı (EzanVakti), Aladhan</span></li>
       <li><b>${escHtml(t('creditQuran'))}</b><span>King Fahd Complex (Hafs) · ${escHtml(QURAN_TR_SOURCE[quranTrCode()]||'QuranEnc.com')}</span></li>
-      <li><b>${escHtml(t('creditAdhan'))}</b><span>bagustris · Freesound (CC0)</span></li>
+      <li><b>${escHtml(t('creditAdhan'))}</b><span>${escHtml(t('creditMelodySrc'))}</span></li>
       <li><b>${escHtml(t('creditHadith'))}</b><span>HadeethEnc.com (Rowwad) · fawazahmed0/hadith-api</span></li>
       <li><b>${escHtml(t('creditAudio'))}</b><span>islamic.network</span></li>
       <li><b>${escHtml(t('creditMaps'))}</b><span>OpenStreetMap, Natural Earth, Leaflet</span></li>
@@ -6362,7 +6480,7 @@ function renderVakitler(skipRefetch){
       const row=document.createElement('div');
       const isNext=v.key===nextKey; const isDone=v.fardh && todaySt[v.key];
       const isPast=!wrapped && i<nextIdx;
-      row.className='vakit'+(isNext?' next':'')+(isPast?' past':'');
+      row.className='vakit'+(isNext?' next':'')+(isPast?' past':'')+(v.fardh?'':' nofardh');
       row.setAttribute('role','listitem');
       row.innerHTML = `<span class="vk-ic" data-icon="p_${v.key}"></span>
         <span class="vk-name">${escHtml(v.name)}${isNext?`<span class="vk-left" id="vkLeft"></span>`:''}</span>
@@ -6372,6 +6490,11 @@ function renderVakitler(skipRefetch){
       wrap.appendChild(row);
     });
     hydrateIcons(wrap);
+    // hero: the day's six times in one row, the coming one lit
+    const ht=document.getElementById('heroTimes');
+    if(ht) ht.innerHTML = vakitData.map((v,i)=>`<div class="ht${v.key===nextKey?' on':''}${(!wrapped && i<nextIdx)?' past':''}" role="listitem"><span>${escHtml(v.name)}</span><b>${fmt(v.t)}</b></div>`).join('');
+    const pc=document.getElementById('prayedCount'); if(pc) pc.textContent = FARDH.filter(k=>todaySt[k]).length+' / 5';
+    try{ renderHijriCard(); }catch(e){}
   }
   const nextV=vakitData[nextIdx];
   let remSec = Math.round((nextV.t.total - nm)*60); if(remSec<0) remSec += 86400;
@@ -6379,7 +6502,7 @@ function renderVakitler(skipRefetch){
   const countTxt = hh>0 ? `${hh}:${pad2(mm)}:${pad2(ss)}` : `${mm}:${pad2(ss)}`;
   const nameForLabel = appLang==='tr' ? (TR_DATIVE[nextV.key] || nextV.name) : nextV.name;
   document.getElementById('nextName').textContent = t('timeToNext').replace('%NAME%', nameForLabel);
-  document.getElementById('ringTime').textContent = countTxt;
+  document.getElementById('ringTime').innerHTML = hh>0 ? `${hh}:${pad2(mm)}<small>:${pad2(ss)}</small>` : `${mm}<small>:${pad2(ss)}</small>`;
   document.getElementById('nextSub').textContent = t('vakitLabel')+' '+fmt(nextV.t);
   const left=document.getElementById('vkLeft'); if(left) left.textContent = t('inTime').replace('%T%', hh>0 ? `${hh} ${t('hourShort')} ${mm} ${t('minShort')}` : `${mm} ${t('minShort')}`);
   document.getElementById('hicriTxt').textContent=hicriToday();
@@ -6466,13 +6589,27 @@ function renderSky(nm){
   lastSkyTop = fr.top;
   syncStatusBar();
 }
+function renderHijriCard(){
+  const el=document.getElementById('hijriCard'); if(!el) return;
+  const base=locToday(); const months=MONTHS_BY_LANG[appLang]||MONTHS_BY_LANG.tr;
+  const ev=(upcomingReligiousEvents(400)||[])[0];
+  let right='', line='';
+  if(ev){
+    const days=Math.round((ev.date-base)/86400000);
+    line = `${escHtml(cleanEvName(ev.key))} · ${ev.date.getDate()} ${escHtml(months[ev.date.getMonth()])}${ev.official?'':' ('+escHtml(t('approx'))+')'}`;
+    right = days===0 ? `<span class="hj-days"><b class="w">${escHtml(t(ev.kandil?'tonight':'todayWord'))}</b></span>`
+                     : `<span class="hj-days"><b>${days}</b><small>${escHtml(t('hijriDaysLeft'))}</small></span>`;
+  }
+  el.innerHTML = `<span class="hj-moon"><svg viewBox="-40 -40 80 80" aria-hidden="true">${moonSvg(moonPhase(new Date()), 30)}</svg></span>
+    <span class="hj-txt"><small>${escHtml(t('hijriCardTitle'))}</small><b>${escHtml(hicriToday())}</b>${line?`<span>${line}</span>`:''}</span>${right}`;
+}
 function syncStatusBar(){
   const sb=document.getElementById('statusbar'); if(!sb) return;
   const home=document.getElementById('screen-vakitler').classList.contains('active');
-  sb.style.background = home && lastSkyTop ? lastSkyTop : '';
+  sb.style.background = '';
   try{
     const SB = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.StatusBar;
-    if(SB && SB.setStyle){ const want = (home || darkMode) ? 'DARK' : 'LIGHT'; if(syncStatusBar._last!==want){ syncStatusBar._last=want; SB.setStyle({style:want}); } }
+    if(SB && SB.setStyle){ const want = darkMode ? 'DARK' : 'LIGHT'; if(syncStatusBar._last!==want){ syncStatusBar._last=want; SB.setStyle({style:want}); } }
   }catch(e){}
 }
 function checkChimes(vd){
@@ -6492,16 +6629,17 @@ function checkChimes(vd){
     }
     const fireKey=dateKey(now)+'-'+v.key;
     if(v.t.total===hhmm && !firedToday.has(fireKey)){
-      firedToday.add(fireKey); playChime(pref.sound); if(navigator.vibrate) navigator.vibrate([80,50,80,50,80]);
+      firedToday.add(fireKey); playChime(pref.sound, pref.mel); if(navigator.vibrate) navigator.vibrate([80,50,80,50,80]);
       showToast(t('toastTimeIn').replace('%NAME%',v.name));
     }
   });
 }
-function playChime(sound){
+function playChime(sound, mel){
   sound = sound || 'ezan';
   if(sound==='sessiz'){ if(navigator.vibrate) navigator.vibrate([90,60,90,60,90]); return; }
   if(sound==='ezan'){
-    try{ if(!playChime._a) playChime._a=new Audio('sounds/vakit.wav'); playChime._a.currentTime=0; const p=playChime._a.play(); if(p&&p.catch) p.catch(()=>{}); return; }catch(e){}
+    try{ const f='sounds/'+(MELODY_FILES[mel||1]||'vakit.wav'); playChime._b=playChime._b||{}; if(playChime._cur && playChime._cur!==playChime._b[f]){ try{ playChime._cur.pause(); }catch(e){} }
+      const a = playChime._b[f] || (playChime._b[f]=new Audio(f)); playChime._cur=a; a.currentTime=0; const p=a.play(); if(p&&p.catch) p.catch(()=>{}); return; }catch(e){}
   }
   try{
     const ctx=new (window.AudioContext||window.webkitAudioContext)();
@@ -8511,6 +8649,8 @@ function renderOrucTakibi(body){
 const ALARM_NAMES=new Proxy({}, { get:(o,k)=>t('vakit_'+String(k)) });
 const ALARM_ICONS={imsak:'p_imsak',ogle:'p_ogle',ikindi:'p_ikindi',aksam:'p_aksam',yatsi:'p_yatsi'};
 const SOUND_OPTS_KEYS=[['ezan','soundEzan'],['bildirim','soundNotif'],['sessiz','soundSilent']];
+const MELODY_FILES={1:'vakit.wav',2:'melodi2.wav',3:'melodi3.wav',4:'melodi4.wav'};
+function melodyFile(pref){ return MELODY_FILES[(pref && pref.mel) || 1] || 'vakit.wav'; }
 function renderNotifList(){ renderAlarmList('notifList'); } // legacy alias, used by old settings row if present
 function renderAlarmList(targetId){
   const wrap=document.getElementById(targetId||'alarmList'); if(!wrap) return;
@@ -8528,6 +8668,9 @@ function renderAlarmList(targetId){
       <div class="alarm-detail" data-detail="${k}">
         ${SOUND_OPTS_KEYS.map(o=>`<div class="alarm-sound-chip ${pref.sound===o[0]?'on':''}" data-sound="${k}|${o[0]}">${t(o[1])}</div>`).join('')}
       </div>
+      ${pref.sound==='ezan'?`<div class="alarm-offset"><span>${t('melodyLabel')}</span><select data-mel="${k}">
+        ${[1,2,3,4].map(m=>`<option value="${m}" ${(pref.mel||1)===m?'selected':''}>${t('mel_'+m)}</option>`).join('')}
+      </select></div>`:''}
       <div class="alarm-offset"><span>${t('preReminder')}</span><select data-offset="${k}">
         ${[0,5,10,15,20].map(m=>`<option value="${m}" ${pref.offset===m?'selected':''}>${m===0?t('offWord'):t('minutesBefore').replace('%N%',m)}</option>`).join('')}
       </select></div>
@@ -8536,9 +8679,10 @@ function renderAlarmList(targetId){
     wrap.appendChild(row);
   });
   wrap.querySelectorAll('[data-sw]').forEach(el=>el.onclick=()=>{ const k=el.dataset.sw; notifPrefs[k].on=!notifPrefs[k].on; if(navigator.vibrate) navigator.vibrate(15); renderAlarmList(targetId); scheduleNotificationsSoon(true); });
-  wrap.querySelectorAll('[data-sound]').forEach(el=>el.onclick=()=>{ const [k,s]=el.dataset.sound.split('|'); notifPrefs[k].sound=s; renderAlarmList(targetId); playChime(s); scheduleNotificationsSoon(true); });
+  wrap.querySelectorAll('[data-sound]').forEach(el=>el.onclick=()=>{ const [k,s]=el.dataset.sound.split('|'); notifPrefs[k].sound=s; renderAlarmList(targetId); playChime(s, notifPrefs[k].mel); scheduleNotificationsSoon(true); });
+  wrap.querySelectorAll('[data-mel]').forEach(el=>el.onchange=()=>{ const k=el.dataset.mel; notifPrefs[k].mel=parseInt(el.value)||1; renderAlarmList(targetId); playChime('ezan', notifPrefs[k].mel); scheduleNotificationsSoon(true); });
   wrap.querySelectorAll('[data-offset]').forEach(el=>el.onchange=()=>{ const k=el.dataset.offset; notifPrefs[k].offset=parseInt(el.value); renderAlarmList(targetId); scheduleNotificationsSoon(true); });
-  wrap.querySelectorAll('[data-test]').forEach(el=>el.onclick=()=>{ const k=el.dataset.test; playChime(notifPrefs[k].sound); showToast(t('alarmPlaying').replace('%NAME%', ALARM_NAMES[k])); });
+  wrap.querySelectorAll('[data-test]').forEach(el=>el.onclick=()=>{ const k=el.dataset.test; playChime(notifPrefs[k].sound, notifPrefs[k].mel); showToast(t('alarmPlaying').replace('%NAME%', ALARM_NAMES[k])); });
 }
 function toggleAlarmsMaster(){
   alarmsMasterOn=!alarmsMasterOn;
