@@ -1115,6 +1115,7 @@
   .tab .ticon{ width:22px; height:22px; }
   .tab .lbl{ font-size:10.5px; }
   .tab.active{ background:var(--tint); color:var(--primary); box-shadow:0 0 0 1.5px var(--primary); }
+  .kdeg-sub{ font-size:13.5px; color:var(--ink2); margin-top:2px; font-variant-numeric:tabular-nums; }
 
   .mel-card{ padding:12px; }
   .mel-chips{ display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
@@ -2019,7 +2020,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       <div class="kloc-card"><div class="ic2"><span data-icon="pin"></span></div><div><b data-i18n="qiblaLocUsing">Konumun kullanılıyor</b><span id="kLocName">İstanbul (varsayılan)</span></div><div class="btn2" onclick="openCityModal()" data-i18n="changeLocation">Konumu değiştir</div></div>
       <div class="kdeg">
         <div class="kdeg-row">
-          <div><div class="lab" data-i18n="qiblaDirectionLabel">Kıble yönü</div><div class="deg"><span id="kDeg">--°</span></div></div>
+          <div><div class="lab" id="kDegLab">Kıble yönü</div><div class="deg"><span id="kDeg">--°</span></div><div class="kdeg-sub" id="kDegSub" hidden></div></div>
           <div class="sensor-pill" id="sensorPill"><span class="dot"></span><span id="sensorTxt" data-i18n="sensorOff">Sensör kapalı</span></div>
         </div>
       </div>
@@ -2791,7 +2792,10 @@ const translations = {
     mel_3:"Seher",
     mel_4:"Sade",
     melodyAllTitle:"Vakit melodisi",
-    melodyAllSub:"Seçtiğin melodi bütün vakitlerde çalar. Dokununca dinlersin."
+    melodyAllSub:"Seçtiğin melodi bütün vakitlerde çalar. Dokununca dinlersin.",
+    qiblaYourHeading:"Telefonun yönü",
+    qiblaTurnRight:"%N%° sağa dön",
+    qiblaTurnLeft:"%N%° sola dön"
   },
   en: {
     appName:'Noorday',
@@ -3178,7 +3182,10 @@ const translations = {
     mel_3:"Dawn harp",
     mel_4:"Simple chimes",
     melodyAllTitle:"Prayer-time melody",
-    melodyAllSub:"The melody you pick plays for every prayer. Tap to listen."
+    melodyAllSub:"The melody you pick plays for every prayer. Tap to listen.",
+    qiblaYourHeading:"Your heading",
+    qiblaTurnRight:"turn %N%° right",
+    qiblaTurnLeft:"turn %N%° left"
   },
   ar: {
     appName:'Noorday',
@@ -3565,7 +3572,10 @@ const translations = {
     mel_3:"سَحَر",
     mel_4:"أجراس بسيطة",
     melodyAllTitle:"نغمة الوقت",
-    melodyAllSub:"النغمة التي تختارها تُستخدم لكل الصلوات. اضغط للاستماع."
+    melodyAllSub:"النغمة التي تختارها تُستخدم لكل الصلوات. اضغط للاستماع.",
+    qiblaYourHeading:"اتجاه هاتفك",
+    qiblaTurnRight:"استدر %N%° يمينًا",
+    qiblaTurnLeft:"استدر %N%° يسارًا"
   },
   de: {
     appName:"Noorday",
@@ -4130,7 +4140,10 @@ const translations = {
     mel_3:"Morgenharfe",
     mel_4:"Schlichte Glocken",
     melodyAllTitle:"Gebetsmelodie",
-    melodyAllSub:"Die gewählte Melodie spielt bei jedem Gebet. Tippen zum Anhören."
+    melodyAllSub:"Die gewählte Melodie spielt bei jedem Gebet. Tippen zum Anhören.",
+    qiblaYourHeading:"Deine Richtung",
+    qiblaTurnRight:"%N%° nach rechts drehen",
+    qiblaTurnLeft:"%N%° nach links drehen"
   },
   fr: {
     appName:"Noorday",
@@ -4695,7 +4708,10 @@ const translations = {
     mel_3:"Harpe de l’aube",
     mel_4:"Carillon simple",
     melodyAllTitle:"Mélodie de prière",
-    melodyAllSub:"La mélodie choisie est jouée pour chaque prière. Touchez pour écouter."
+    melodyAllSub:"La mélodie choisie est jouée pour chaque prière. Touchez pour écouter.",
+    qiblaYourHeading:"Votre direction",
+    qiblaTurnRight:"tournez de %N%° à droite",
+    qiblaTurnLeft:"tournez de %N%° à gauche"
   }
 };
 let appLang = (function(){
@@ -7104,7 +7120,6 @@ function renderQiblaMap(){
 
 function renderQibla(){
   qBearing=qiblaBearing(userLoc.lat,userLoc.lng,KAABA.lat,KAABA.lng);
-  document.getElementById('kDeg').textContent=Math.round(qBearing)+'°';
   document.getElementById('kDegAlt').textContent=Math.round(qBearing)+'°';
   document.getElementById('kDist').textContent=Math.round(haversineKm(userLoc.lat,userLoc.lng,KAABA.lat,KAABA.lng)).toLocaleString('tr-TR')+' km';
   document.getElementById('kLocName').textContent=locDisplayName();
@@ -7125,6 +7140,16 @@ function updateCompassVisual(){
   document.getElementById('compassFace').style.transform=`rotate(${faceAngle}deg)`;
   document.getElementById('qNeedle').style.transform=`rotate(${needleAngle}deg)`;
   const rawDiff=((qBearing-heading)%360+360)%360; const diff=Math.min(rawDiff,360-rawDiff);
+  // live reading: while the sensor runs, the big number follows the phone; the Qibla bearing sits underneath
+  const live = compassEnabled && deviceHeading!=null;
+  const degEl=document.getElementById('kDeg'), labEl=document.getElementById('kDegLab'), subEl=document.getElementById('kDegSub');
+  if(degEl){
+    const txt = (live ? Math.round(heading)%360 : Math.round(qBearing)) + '°';
+    if(degEl.textContent!==txt) degEl.textContent=txt;
+    const lab = live ? t('qiblaYourHeading') : t('qiblaDirectionLabel'); if(labEl && labEl.textContent!==lab) labEl.textContent=lab;
+    if(subEl){ subEl.hidden=!live; if(live){ const turn = diff<5 ? t('qiblaAligned') : t(rawDiff<=180?'qiblaTurnRight':'qiblaTurnLeft').replace('%N%', Math.round(diff));
+      const st = t('qiblaDirectionLabel')+' '+Math.round(qBearing)+'° · '+turn; if(subEl.textContent!==st) subEl.textContent=st; } }
+  }
   const alignedNow = compassEnabled && diff<5;
   if(alignedNow && !lastAlignedState){ qiblaHaptic(); }
   lastAlignedState = alignedNow;
