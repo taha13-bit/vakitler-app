@@ -1118,6 +1118,12 @@
   .tab .ticon{ width:22px; height:22px; }
   .tab .lbl{ font-size:10.5px; }
   .tab.active{ background:var(--tint); color:var(--primary); box-shadow:0 0 0 1.5px var(--primary); }
+  .henc-item .hl-tx{ display:flex; flex-direction:column; gap:6px; }
+  .henc-ar{ font-family:var(--font-quran); font-size:19px; line-height:1.9; color:var(--ink2); text-align:right; }
+  .henc-src-line{ font-size:12.5px; color:var(--primary); }
+  .henc-src-line:empty{ display:none; }
+  .henc-ar-full{ font-family:var(--font-quran); font-size:23px; line-height:2; text-align:right; margin:4px 0 12px; color:var(--ink); }
+  .henc-srcline b{ font-weight:600; }
   .kdeg-sub{ font-size:13.5px; color:var(--ink2); margin-top:2px; font-variant-numeric:tabular-nums; }
 
   .mel-card{ padding:12px; }
@@ -2806,7 +2812,8 @@ const translations = {
     tryAgain:"Tekrar dene",
     searchInMaps:"Haritada camileri ara",
     libraryIntroTr:"Konulara göre açıklamalı hadisler; Buhârî, Müslim ve diğer kaynaklardan seçilmiş, uzman heyetin çevirisiyle.",
-    hadithSourceNoteTr:"Çeviriler ve açıklamalar HadeethEnc.com'dan (Rowwad Tercüme Merkezi) olduğu gibi alınır."
+    hadithSourceNoteTr:"Çeviriler ve açıklamalar HadeethEnc.com'dan (Rowwad Tercüme Merkezi) olduğu gibi alınır.",
+    sourceWord:"Kaynak"
   },
   en: {
     appName:'Noorday',
@@ -3206,7 +3213,8 @@ const translations = {
     tryAgain:"Try again",
     searchInMaps:"Search mosques in Maps",
     libraryIntroTr:"Hadiths by topic with explanations, selected from al-Bukhari, Muslim and other sources, translated by a team of specialists.",
-    hadithSourceNoteTr:"Translations and explanations are taken as published by HadeethEnc.com (Rowwad Translation Center)."
+    hadithSourceNoteTr:"Translations and explanations are taken as published by HadeethEnc.com (Rowwad Translation Center).",
+    sourceWord:"Source"
   },
   ar: {
     appName:'Noorday',
@@ -3606,7 +3614,8 @@ const translations = {
     tryAgain:"حاول مجددًا",
     searchInMaps:"ابحث عن المساجد في الخرائط",
     libraryIntroTr:"",
-    hadithSourceNoteTr:""
+    hadithSourceNoteTr:"",
+    sourceWord:"المصدر"
   },
   de: {
     appName:"Noorday",
@@ -4184,7 +4193,8 @@ const translations = {
     tryAgain:"Erneut versuchen",
     searchInMaps:"Moscheen in Karten suchen",
     libraryIntroTr:"Hadithe nach Themen mit Erläuterungen, ausgewählt aus al-Buchari, Muslim und weiteren Quellen, übersetzt von einem Fachteam.",
-    hadithSourceNoteTr:"Übersetzungen und Erläuterungen werden unverändert von HadeethEnc.com (Rowwad-Übersetzungszentrum) übernommen."
+    hadithSourceNoteTr:"Übersetzungen und Erläuterungen werden unverändert von HadeethEnc.com (Rowwad-Übersetzungszentrum) übernommen.",
+    sourceWord:"Quelle"
   },
   fr: {
     appName:"Noorday",
@@ -4762,7 +4772,8 @@ const translations = {
     tryAgain:"Réessayer",
     searchInMaps:"Chercher des mosquées dans Plans",
     libraryIntroTr:"Des hadiths par thème avec explications, choisis dans al-Boukhari, Mouslim et d’autres sources, traduits par une équipe de spécialistes.",
-    hadithSourceNoteTr:"Les traductions et explications proviennent telles quelles de HadeethEnc.com (Centre de traduction Rowwad)."
+    hadithSourceNoteTr:"Les traductions et explications proviennent telles quelles de HadeethEnc.com (Centre de traduction Rowwad).",
+    sourceWord:"Source"
   }
 };
 let appLang = (function(){
@@ -6300,10 +6311,30 @@ async function hencLoadMore(){
   if(!r || !Array.isArray(r.data)) r = await hencGet(`hadeeths/list/?language=en&category_id=${st.cat}&page=${page}&per_page=30`);
   st.page=page; st.last=+((r.meta&&r.meta.last_page)||page);
   st.items.push(...r.data);
+  // the Arabic wording of each hadith, shown under its translation
+  if(l!=='ar'){
+    const ra = await hencGet(`hadeeths/list/?language=ar&category_id=${st.cat}&page=${page}&per_page=30`).catch(()=>null);
+    if(ra && Array.isArray(ra.data)){ st.ar = st.ar || {}; ra.data.forEach(x=>{ st.ar[x.id]=x.title; }); }
+  }
+  st.src = st.src || {};
   const box=document.getElementById('hencItems'); if(!box) return;
-  box.innerHTML = st.items.map(h=>`<button type="button" class="hl-book henc-item" onclick="openHenc(${+h.id})"><span class="hl-tx"><b>${escHtml(h.title)}</b></span><span class="hl-chev">›</span></button>`).join('');
+  box.innerHTML = st.items.map(h=>`<button type="button" class="hl-book henc-item" onclick="openHenc(${+h.id})"><span class="hl-tx">
+      <b>${escHtml(h.title)}</b>
+      ${st.ar && st.ar[h.id] ? `<span class="henc-ar" dir="rtl" lang="ar">${escHtml(st.ar[h.id])}</span>` : ''}
+      <small class="henc-src-line" id="hsrc_${+h.id}">${st.src[h.id] ? escHtml(st.src[h.id]) : ''}</small>
+    </span><span class="hl-chev">›</span></button>`).join('');
+  hencFillSources(st.items.map(h=>+h.id).filter(id=>!st.src[id]));
   const mw=document.getElementById('hencMoreWrap');
   if(mw) mw.innerHTML = st.page<st.last ? `<button type="button" class="btn ghost henc-more" onclick="this.disabled=true; hencLoadMore()">${escHtml(t('hencMore'))}</button>` : '';
+}
+// who narrated / recorded it (e.g. "Buhârî ve Müslim rivayet etmiştir · Sahih"), fetched a few at a time
+async function hencFillSources(ids){
+  const st=hencListState; if(!st) return; const l=hencLang(); let i=0;
+  const worker = async ()=>{ while(i<ids.length){ const id=ids[i++];
+    try{ let h=await hencGet(`hadeeths/one/?language=${l}&id=${id}`).catch(()=>null); if(!h || !h.attribution) h=await hencGet(`hadeeths/one/?language=en&id=${id}`);
+      const line=[h.attribution, h.grade].filter(Boolean).join(' · '); if(hencListState!==st) return; st.src[id]=line;
+      const el=document.getElementById('hsrc_'+id); if(el) el.textContent=line; }catch(e){} } };
+  await Promise.all([worker(),worker(),worker(),worker()]);
 }
 function openHenc(hid){
   const cur=currentSubId, curTitle=(document.getElementById('subTitle')||{}).textContent||'', curBack=subBackAction;
@@ -6321,11 +6352,11 @@ async function renderHencHadith(hid){
   w.innerHTML = `<article class="reader henc-reader">
       <h3 class="henc-title" ${isAr?'dir="rtl" lang="ar"':''}>${escHtml(h.title||'')}</h3>
       ${fellBack?`<p class="reader-note">${escHtml(t('hencEnglish'))}</p>`:''}
+      ${!isAr && h.hadeeth_ar ? `<p class="reader-ar henc-ar-full" dir="rtl" lang="ar">${escHtml(h.hadeeth_ar)}</p>` : ''}
       <p class="reader-tx" ${isAr?'dir="rtl" lang="ar"':''}>${escHtml(h.hadeeth||'')}</p>
-      <div class="reader-foot"><span>${escHtml([h.grade, h.attribution].filter(Boolean).join(' · '))}</span><span class="verse-acts">
+      <div class="reader-foot"><span class="henc-srcline"><b>${escHtml(t('sourceWord'))}:</b> ${escHtml([h.attribution, h.grade].filter(Boolean).join(' · '))}</span><span class="verse-acts">
         <button class="icon-btn" type="button" aria-label="share" onclick="shareHenc()">${svgIcon('share')}</button>
         <button class="icon-btn" type="button" aria-label="copy" onclick="copyText(hencText())">${svgIcon('copy')}</button></span></div>
-      ${!isAr && h.hadeeth_ar ? `<details class="henc-sec"><summary>${escHtml(t('hencArabic'))}</summary><p class="reader-ar" dir="rtl" lang="ar">${escHtml(h.hadeeth_ar)}</p></details>` : ''}
       ${h.explanation ? `<details class="henc-sec" open><summary>${escHtml(t('hencExplain'))}</summary><p ${isAr?'dir="rtl" lang="ar"':''}>${escHtml(h.explanation)}</p></details>` : ''}
       ${hints.length ? `<details class="henc-sec"><summary>${escHtml(t('hencBenefits'))}</summary><ul ${isAr?'dir="rtl" lang="ar"':''}>${hints.map(x=>`<li>${escHtml(x)}</li>`).join('')}</ul></details>` : ''}
       <p class="henc-src">${escHtml(t('hencSource'))} · <a href="https://hadeethenc.com/${fellBack?'en':l}/browse/hadith/${hid}" target="_blank" rel="noopener">hadeethenc.com</a></p>
