@@ -5,7 +5,7 @@ workflows:
     instance_type: mac_mini_m2
     environment:
       node: latest
-      xcode: 27.3
+      xcode: 27.2
     scripts:
       - name: Install npm dependencies
         script: |
@@ -28,7 +28,7 @@ workflows:
       groups:
         - appstore_credentials
       node: latest
-      xcode: 27.3
+      xcode: 27.2
       vars:
         APP_STORE_APPLE_ID: 6840728147
     scripts:
