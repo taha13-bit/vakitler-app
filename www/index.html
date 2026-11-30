@@ -1115,6 +1115,14 @@
   .tab .ticon{ width:22px; height:22px; }
   .tab .lbl{ font-size:10.5px; }
   .tab.active{ background:var(--tint); color:var(--primary); box-shadow:0 0 0 1.5px var(--primary); }
+
+  .mel-card{ padding:12px; }
+  .mel-chips{ display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
+  .mel-chip{ display:flex; align-items:center; gap:8px; padding:12px; border:0; border-radius:14px; background:var(--bg); color:var(--ink); font:500 14.5px var(--font-ui); cursor:pointer; text-align:start; }
+  .mel-chip svg{ width:18px; height:18px; color:var(--muted); flex:none; }
+  .mel-chip.on{ background:var(--primary); color:#fff; }
+  .mel-chip.on svg{ color:#fff; }
+  .mel-note{ margin:10px 4px 0; font-size:12px; color:var(--muted); }
 </style>
 <style>/* Leaflet 1.9.4 (BSD-2-Clause) */
 /* required styles */
@@ -2781,7 +2789,9 @@ const translations = {
     mel_1:"Huzur",
     mel_2:"Ney",
     mel_3:"Seher",
-    mel_4:"Sade"
+    mel_4:"Sade",
+    melodyAllTitle:"Vakit melodisi",
+    melodyAllSub:"Seçtiğin melodi bütün vakitlerde çalar. Dokununca dinlersin."
   },
   en: {
     appName:'Vakitler',
@@ -3166,7 +3176,9 @@ const translations = {
     mel_1:"Serenity",
     mel_2:"Ney flute",
     mel_3:"Dawn harp",
-    mel_4:"Simple chimes"
+    mel_4:"Simple chimes",
+    melodyAllTitle:"Prayer-time melody",
+    melodyAllSub:"The melody you pick plays for every prayer. Tap to listen."
   },
   ar: {
     appName:'Vakitler',
@@ -3551,7 +3563,9 @@ const translations = {
     mel_1:"سكينة",
     mel_2:"ناي",
     mel_3:"سَحَر",
-    mel_4:"أجراس بسيطة"
+    mel_4:"أجراس بسيطة",
+    melodyAllTitle:"نغمة الوقت",
+    melodyAllSub:"النغمة التي تختارها تُستخدم لكل الصلوات. اضغط للاستماع."
   },
   de: {
     appName:"Vakitler",
@@ -4114,7 +4128,9 @@ const translations = {
     mel_1:"Ruhe",
     mel_2:"Ney-Flöte",
     mel_3:"Morgenharfe",
-    mel_4:"Schlichte Glocken"
+    mel_4:"Schlichte Glocken",
+    melodyAllTitle:"Gebetsmelodie",
+    melodyAllSub:"Die gewählte Melodie spielt bei jedem Gebet. Tippen zum Anhören."
   },
   fr: {
     appName:"Vakitler",
@@ -4677,7 +4693,9 @@ const translations = {
     mel_1:"Sérénité",
     mel_2:"Flûte ney",
     mel_3:"Harpe de l’aube",
-    mel_4:"Carillon simple"
+    mel_4:"Carillon simple",
+    melodyAllTitle:"Mélodie de prière",
+    melodyAllSub:"La mélodie choisie est jouée pour chaque prière. Touchez pour écouter."
   }
 };
 let appLang = (function(){
@@ -8230,13 +8248,15 @@ const SUB_RENDERERS = {
   alarmlar(body){
     body.innerHTML = `
       <div class="alarm-master"><div class="switch on" id="alarmMasterSwitch" onclick="toggleAlarmsMaster()"><i></i></div><div><b id="alarmMasterTitle">${t('alarmsAllTitle')}</b><span id="alarmMasterSub"></span></div></div>
-      <div class="grp" style="margin-top:0;"><div class="gh">${t('alarmsPerVakit')}</div><div class="list-card" id="alarmList"></div></div>
+      <div class="grp" style="margin-top:0;"><div class="gh">${t('melodyAllTitle')}</div><div class="list-card mel-card"><div class="mel-chips" id="melChips"></div><div class="ls mel-note">${t('melodyAllSub')}</div></div></div>
+      <div class="grp"><div class="gh">${t('alarmsPerVakit')}</div><div class="list-card" id="alarmList"></div></div>
       <div class="grp"><div class="list-card"><div class="list-row" onclick="sendTestNotif()"><div class="ic4" data-icon="send"></div><div class="lt">${t('notifTestRow')}<div class="ls">${t('notifTestSub')}</div></div><div class="chevr">›</div></div></div></div>
       <div class="grp"><div class="gh">${t('excusedTitle')}</div><div class="list-card"><div class="list-row" onclick="toggleExcused()"><div class="ic4" data-icon="moonPlain"></div><div class="lt">${t('excusedMode')}<div class="ls">${t('excusedModeSub')}</div></div><div class="switch${excusedMode?' on':''}" id="excSwitch"><i></i></div></div></div></div>
       <div class="grp"><div class="gh">${t('ramadanTitle')}</div><div class="list-card"><div class="list-row" onclick="sahurReminderOn=!sahurReminderOn; document.getElementById('sahurSwitch').classList.toggle('on', sahurReminderOn); scheduleNotificationsSoon(true);"><div class="ic4" data-icon="moon"></div><div class="lt">${t('sahurReminder')}<div class="ls">${t('sahurReminderSub')}</div></div><div class="switch${sahurReminderOn?' on':''}" id="sahurSwitch"><i></i></div></div></div></div>
       <div class="disclaimer">${t('alarmsDisclaimer')}</div>`;
     document.getElementById('alarmMasterSwitch').classList.toggle('on', alarmsMasterOn);
     document.getElementById('alarmMasterSub').textContent = alarmsMasterOn? t('alarmsAllOn'):t('alarmsAllOff');
+    renderMelChips();
     renderAlarmList('alarmList');
   },
   oruc(body){
@@ -8651,6 +8671,12 @@ const ALARM_ICONS={imsak:'p_imsak',ogle:'p_ogle',ikindi:'p_ikindi',aksam:'p_aksa
 const SOUND_OPTS_KEYS=[['ezan','soundEzan'],['bildirim','soundNotif'],['sessiz','soundSilent']];
 const MELODY_FILES={1:'vakit.wav',2:'melodi2.wav',3:'melodi3.wav',4:'melodi4.wav'};
 function melodyFile(pref){ return MELODY_FILES[(pref && pref.mel) || 1] || 'vakit.wav'; }
+function currentMelody(){ return (notifPrefs.imsak && notifPrefs.imsak.mel) || 1; }
+function renderMelChips(){
+  const w=document.getElementById('melChips'); if(!w) return; const cur=currentMelody();
+  w.innerHTML=[1,2,3,4].map(m=>`<button type="button" class="mel-chip${m===cur?' on':''}" data-melall="${m}">${svgIcon(m===cur?'check':'speaker')}<span>${escHtml(t('mel_'+m))}</span></button>`).join('');
+  w.querySelectorAll('[data-melall]').forEach(el=>el.onclick=()=>{ const m=parseInt(el.dataset.melall)||1; FARDH.forEach(k=>{ if(notifPrefs[k]) notifPrefs[k].mel=m; }); renderMelChips(); playChime('ezan', m); scheduleNotificationsSoon(true); });
+}
 function renderNotifList(){ renderAlarmList('notifList'); } // legacy alias, used by old settings row if present
 function renderAlarmList(targetId){
   const wrap=document.getElementById(targetId||'alarmList'); if(!wrap) return;
@@ -8668,9 +8694,6 @@ function renderAlarmList(targetId){
       <div class="alarm-detail" data-detail="${k}">
         ${SOUND_OPTS_KEYS.map(o=>`<div class="alarm-sound-chip ${pref.sound===o[0]?'on':''}" data-sound="${k}|${o[0]}">${t(o[1])}</div>`).join('')}
       </div>
-      ${pref.sound==='ezan'?`<div class="alarm-offset"><span>${t('melodyLabel')}</span><select data-mel="${k}">
-        ${[1,2,3,4].map(m=>`<option value="${m}" ${(pref.mel||1)===m?'selected':''}>${t('mel_'+m)}</option>`).join('')}
-      </select></div>`:''}
       <div class="alarm-offset"><span>${t('preReminder')}</span><select data-offset="${k}">
         ${[0,5,10,15,20].map(m=>`<option value="${m}" ${pref.offset===m?'selected':''}>${m===0?t('offWord'):t('minutesBefore').replace('%N%',m)}</option>`).join('')}
       </select></div>
@@ -8680,7 +8703,7 @@ function renderAlarmList(targetId){
   });
   wrap.querySelectorAll('[data-sw]').forEach(el=>el.onclick=()=>{ const k=el.dataset.sw; notifPrefs[k].on=!notifPrefs[k].on; if(navigator.vibrate) navigator.vibrate(15); renderAlarmList(targetId); scheduleNotificationsSoon(true); });
   wrap.querySelectorAll('[data-sound]').forEach(el=>el.onclick=()=>{ const [k,s]=el.dataset.sound.split('|'); notifPrefs[k].sound=s; renderAlarmList(targetId); playChime(s, notifPrefs[k].mel); scheduleNotificationsSoon(true); });
-  wrap.querySelectorAll('[data-mel]').forEach(el=>el.onchange=()=>{ const k=el.dataset.mel; notifPrefs[k].mel=parseInt(el.value)||1; renderAlarmList(targetId); playChime('ezan', notifPrefs[k].mel); scheduleNotificationsSoon(true); });
+
   wrap.querySelectorAll('[data-offset]').forEach(el=>el.onchange=()=>{ const k=el.dataset.offset; notifPrefs[k].offset=parseInt(el.value); renderAlarmList(targetId); scheduleNotificationsSoon(true); });
   wrap.querySelectorAll('[data-test]').forEach(el=>el.onclick=()=>{ const k=el.dataset.test; playChime(notifPrefs[k].sound, notifPrefs[k].mel); showToast(t('alarmPlaying').replace('%NAME%', ALARM_NAMES[k])); });
 }
