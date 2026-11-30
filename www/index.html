@@ -1865,7 +1865,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       <div class="consent-links"><span onclick="onbShowLegal('gizlilik', t('onb5_privacy'))" data-i18n="onb5_privacy">Gizlilik Politikası</span><span onclick="onbShowLegal('sartlar', t('onb5_terms'))" data-i18n="onb5_terms">Kullanım Şartları</span></div>
       <div class="consent-check" onclick="toggleConsent()"><div class="cb" id="consentCb"></div><span data-i18n="onb5_consent">Uygulamayı kullanarak <b>Gizlilik Politikası</b>'nı ve <b>Kullanım Şartları</b>'nı okuduğumu ve kabul ettiğimi onaylıyorum.</span></div>
       <button class="obtn p" id="consentBtn" onclick="onbFinish()" disabled data-i18n="onb5_btn">Kabul Et ve Devam Et</button>
-      <div class="ostatus">Noorday · Sürüm 2.4.0</div>
+      <div class="ostatus">Noorday · Sürüm 1.0</div>
     </div>
 
     <!-- STEP 6 — celebration / ready -->
@@ -2492,7 +2492,7 @@ const translations = {
     alarmsAllOn:"Tüm ezan alarmları açık",
     alarmsAllOff:"Tüm ezan alarmları kapalı",
     alarmsPerVakit:"Vakit bazlı ayarlar",
-    alarmsDisclaimer:"Her vakit için ayrı ses seçebilir, vaktinden birkaç dakika önce ön hatırlatma açabilirsin. Uygulama kapalıyken de bildirim gelir ve seçtiğin ses çalar.",
+    alarmsDisclaimer:"Her vakit için bildirim türünü ve ön hatırlatmayı ayarlayabilirsin. Uygulama kapalıyken de vakit girince bildirim gelir ve seçtiğin melodi çalar.",
     alarmOf:"%NAME% alarmı",
     alarmBeforeAndAt:"%N% dk önce + vakit girince",
     alarmAt:"Vakit girince",
@@ -2802,7 +2802,8 @@ const translations = {
     notifStatusTitle:"Kurulu bildirimler",
     notifStatusLine:"%N% bildirim hazır · Sıradaki: %NEXT%",
     notifStatusNone:"Kurulu bildirim yok — yenilemek için dokun",
-    notifRebuilt:"Bildirimler yeniden kuruldu"
+    notifRebuilt:"Bildirimler yeniden kuruldu",
+    hutbeIntro:"Diyanet İşleri Başkanlığı'nın bu haftaki Cuma hutbesini resmî sitesinden okuyabilirsin."
   },
   en: {
     appName:'Noorday',
@@ -3196,7 +3197,8 @@ const translations = {
     notifStatusTitle:"Scheduled notifications",
     notifStatusLine:"%N% ready · Next: %NEXT%",
     notifStatusNone:"Nothing scheduled — tap to rebuild",
-    notifRebuilt:"Notifications rebuilt"
+    notifRebuilt:"Notifications rebuilt",
+    hutbeIntro:"Read this week's Friday sermon from the Presidency of Religious Affairs on its official website."
   },
   ar: {
     appName:'Noorday',
@@ -3590,7 +3592,8 @@ const translations = {
     notifStatusTitle:"الإشعارات المجدولة",
     notifStatusLine:"%N% جاهزة · التالي: %NEXT%",
     notifStatusNone:"لا توجد إشعارات مجدولة — اضغط لإعادة الإنشاء",
-    notifRebuilt:"تمت إعادة إنشاء الإشعارات"
+    notifRebuilt:"تمت إعادة إنشاء الإشعارات",
+    hutbeIntro:"اقرأ خطبة الجمعة لهذا الأسبوع من رئاسة الشؤون الدينية على موقعها الرسمي."
   },
   de: {
     appName:"Noorday",
@@ -4162,7 +4165,8 @@ const translations = {
     notifStatusTitle:"Geplante Benachrichtigungen",
     notifStatusLine:"%N% bereit · Nächste: %NEXT%",
     notifStatusNone:"Nichts geplant – zum Neuaufbau tippen",
-    notifRebuilt:"Benachrichtigungen neu geplant"
+    notifRebuilt:"Benachrichtigungen neu geplant",
+    hutbeIntro:"Lies die Freitagspredigt dieser Woche des Präsidiums für Religionsangelegenheiten auf der offiziellen Website."
   },
   fr: {
     appName:"Noorday",
@@ -4734,7 +4738,8 @@ const translations = {
     notifStatusTitle:"Notifications programmées",
     notifStatusLine:"%N% prêtes · Prochaine : %NEXT%",
     notifStatusNone:"Rien de programmé — touchez pour reconstruire",
-    notifRebuilt:"Notifications reprogrammées"
+    notifRebuilt:"Notifications reprogrammées",
+    hutbeIntro:"Lisez le sermon du vendredi de cette semaine de la Présidence des affaires religieuses sur son site officiel."
   }
 };
 let appLang = (function(){
@@ -6419,7 +6424,7 @@ function renderLegalPage(kind, body){
     <div class="lg-sum">${sum.map(([ic,tx])=>`<div class="lg-chip"><span>${svgIcon(ic)}</span><b>${escHtml(tx)}</b></div>`).join('')}</div>
     <ol class="lg-steps">${items.map(([ic,h,p],i)=>`<li><details${i===0?' open':''}><summary><span class="lg-n">${svgIcon(ic)}</span><b>${escHtml(h)}</b><i class="lg-car">${svgIcon('chevR')}</i></summary><p>${escHtml(p)}</p></details></li>`).join('')}</ol>`;
 }
-const ABOUT_STATS = [ ['117','statCountries'], ['5','statLangs'], ['6.236','statAyahs'], ['15.000+','statHadith'] ];
+const ABOUT_STATS = [ ['225','statCountries'], ['5','statLangs'], ['6.236','statAyahs'], ['15.000+','statHadith'] ];
 function renderAbout(body){
   const back = ()=>openSub('hakkinda', t('settings_about'), ()=>showScreen('menu'));
   body.innerHTML = `<section class="ab-hero">
@@ -6432,7 +6437,7 @@ function renderAbout(body){
         <circle cx="250" cy="74" r="40" fill="url(#abs)"/><circle cx="250" cy="74" r="13" fill="#FFF3D6"/>
         <path d="M0 200 L0 182 Q40 170 70 182 L70 160 Q80 140 90 160 L90 182 Q120 165 150 176 L150 150 A22 22 0 0 1 194 150 L194 176 Q230 164 262 180 L262 158 Q270 140 278 158 L278 182 Q320 170 360 184 L360 200 Z" fill="#0B1433" opacity=".9"/>
       </svg>
-      <div class="ab-id"><div class="ab-icon">${svgIcon('sunHorizon')}</div><h3>Noorday</h3><span>${escHtml(t('versionLabel'))} 3.6 · ${escHtml(t('aboutTagline'))}</span></div>
+      <div class="ab-id"><div class="ab-icon">${svgIcon('sunHorizon')}</div><h3>Noorday</h3><span>${escHtml(t('versionLabel'))} 1.0 · ${escHtml(t('aboutTagline'))}</span></div>
     </section>
     <div class="ab-stats">${ABOUT_STATS.map(([n,k])=>`<div><b>${n}</b><small>${escHtml(t(k))}</small></div>`).join('')}</div>
     <p class="ab-text">${escHtml(t('aboutText'))}</p>
@@ -6474,7 +6479,7 @@ async function submitRating(){
   const note=((document.getElementById('rateNote')||{}).value||'').trim();
   showToast(t('rateThanks'));
   try{ const R = window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() && window.Capacitor.Plugins && window.Capacitor.Plugins.InAppReview; if(R && R.requestReview) await R.requestReview(); }catch(e){}
-  if(note){ const url=`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('[Noorday] '+myRating+'/5')}&body=${encodeURIComponent(note+'\n\n—\nNoorday 3.6 · '+appLang)}`; setTimeout(()=>{ window.location.href=url; }, 600); }
+  if(note){ const url=`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('[Noorday] '+myRating+'/5')}&body=${encodeURIComponent(note+'\n\n—\nNoorday 1.0 · '+appLang)}`; setTimeout(()=>{ window.location.href=url; }, 600); }
 }
 
 /* =========================================================
@@ -8259,9 +8264,7 @@ const SUB_RENDERERS = {
       <div class="lab">${t('menu_hutbe')}</div>
       <div class="foot"><span class="ref">${t('hutbeSource')}</span></div>
     </div>
-    <div class="simple-list">
-      <div class="info-item"><div class="it">${t('hutbeWhyTitle')}</div><div class="id2">${t('hutbeWhyBody')}</div></div>
-    </div>
+    <p class="screen-intro" style="margin-top:14px">${t('hutbeIntro')}</p>
     <div class="perm-btn" onclick="window.open('https://www.turkiye.gov.tr/diyanet-isleri-cuma-ve-bayram-hutbeleri','_blank')">${t('hutbeOpen')}</div>
     <div class="disclaimer">${t('hutbeCopyright')}</div>`;
   },
@@ -8272,7 +8275,7 @@ const SUB_RENDERERS = {
   asistan(body){
     const FAQ=[1,2,3,4,5].map(i=>[t('faq'+i+'q'), t('faq'+i+'a')]);
     body.innerHTML = `<div class="simple-list">${FAQ.map(f=>`<div class="qa-item"><div class="dua-head" onclick="this.nextElementSibling.classList.toggle('open')"><div class="ic5">${svgIcon('question')}</div><b>${f[0]}</b><span class="chevr">›</span></div><div class="dua-body"><p>${f[1]}</p></div></div>`).join('')}</div>
-    <div class="disclaimer">${t('faqNote')}</div>`;
+`;
   },
   ayarlar(body){
     const curLangLabel = (LANG_LIST.find(l=>l[0]===appLang)||LANG_LIST[0])[1];
@@ -8302,7 +8305,7 @@ const SUB_RENDERERS = {
         <div class="list-row" onclick="replayOnboarding()"><div class="ic4" data-icon="sparkle"></div><div class="lt">${t('replayIntro')}<div class="ls">${t('replayIntroSub')}</div></div><div class="chev">›</div></div>
         <div class="list-row" id="wipeRow" onclick="wipeMyData(this)"><div class="ic4" data-icon="trash"></div><div class="lt danger">${t('wipeData')}<div class="ls">${t('wipeDataSub')}</div></div></div>
       </div></div>
-      <div class="disclaimer">Noorday · ${t('versionLabel')} 3.0.0</div>`;
+      <div class="disclaimer">Noorday · ${t('versionLabel')} 1.0</div>`;
     document.getElementById('themeSwitch').classList.toggle('on', darkMode);
   },
   istatistik(body){ renderStats(body); },
@@ -8318,8 +8321,6 @@ const SUB_RENDERERS = {
       <div class="alarm-master"><div class="switch on" id="alarmMasterSwitch" onclick="toggleAlarmsMaster()"><i></i></div><div><b id="alarmMasterTitle">${t('alarmsAllTitle')}</b><span id="alarmMasterSub"></span></div></div>
       <div class="grp" style="margin-top:0;"><div class="gh">${t('melodyAllTitle')}</div><div class="list-card mel-card"><div class="mel-chips" id="melChips"></div><div class="ls mel-note">${t('melodyAllSub')}</div></div></div>
       <div class="grp"><div class="gh">${t('alarmsPerVakit')}</div><div class="list-card" id="alarmList"></div></div>
-      <div class="grp"><div class="list-card"><div class="list-row" onclick="scheduleNotifications(true).then(()=>{ renderNotifStatus(); showToast(t('notifRebuilt')); })"><div class="ic4" data-icon="bell"></div><div class="lt">${t('notifStatusTitle')}<div class="ls" id="notifStatus">…</div></div><div class="chevr">↻</div></div></div></div>
-      <div class="grp"><div class="list-card"><div class="list-row" onclick="sendTestNotif()"><div class="ic4" data-icon="send"></div><div class="lt">${t('notifTestRow')}<div class="ls">${t('notifTestSub')}</div></div><div class="chevr">›</div></div></div></div>
       <div class="grp"><div class="gh">${t('excusedTitle')}</div><div class="list-card"><div class="list-row" onclick="toggleExcused()"><div class="ic4" data-icon="moonPlain"></div><div class="lt">${t('excusedMode')}<div class="ls">${t('excusedModeSub')}</div></div><div class="switch${excusedMode?' on':''}" id="excSwitch"><i></i></div></div></div></div>
       <div class="grp"><div class="gh">${t('ramadanTitle')}</div><div class="list-card"><div class="list-row" onclick="sahurReminderOn=!sahurReminderOn; document.getElementById('sahurSwitch').classList.toggle('on', sahurReminderOn); scheduleNotificationsSoon(true);"><div class="ic4" data-icon="moon"></div><div class="lt">${t('sahurReminder')}<div class="ls">${t('sahurReminderSub')}</div></div><div class="switch${sahurReminderOn?' on':''}" id="sahurSwitch"><i></i></div></div></div></div>
       <div class="disclaimer">${t('alarmsDisclaimer')}</div>`;
@@ -8327,7 +8328,6 @@ const SUB_RENDERERS = {
     document.getElementById('alarmMasterSub').textContent = alarmsMasterOn? t('alarmsAllOn'):t('alarmsAllOff');
     renderMelChips();
     renderAlarmList('alarmList');
-    renderNotifStatus();
   },
   oruc(body){
     body.innerHTML = `<div id="orucBody"></div>`;
@@ -8427,7 +8427,7 @@ const SUPPORT_EMAIL = 'tahacanyoney@gmail.com';
 function sendDestek(){
   const subj=(document.getElementById('dk_subj').value||'').trim(), m=(document.getElementById('dk_msg').value||'').trim();
   if(!m){ showToast(t('dkEmptyMsg')); return; }
-  const info = `\n\n—\nNoorday 3.0.0 · ${appLang} · ${userLoc.name||''}`;
+  const info = `\n\n—\nNoorday 1.0 · ${appLang} · ${userLoc.name||''}`;
   const url = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('[Noorday] '+(subj||t('dkSubject')))}&body=${encodeURIComponent(m+info)}`;
   window.location.href = url; // opens the Mail app
 }
