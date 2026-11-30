@@ -78,6 +78,9 @@
   html.app-fs .statusbar > *{ display:none; }
   html.app-fs .tabbar{ padding-bottom:calc(10px + env(safe-area-inset-bottom, 0px) + var(--ad-h, 0px)); }
   html.app-fs .toast{ top:calc(env(safe-area-inset-top, 20px) + 6px); }
+  /* a hidden toast must sit fully off-screen; on phones with a tall notch it used to peek out under the status bar */
+  .toast:not(.show){ transform:translateY(calc(-100% - 120px)); opacity:0; visibility:hidden; transition:transform .3s ease, opacity .2s ease, visibility 0s linear .3s; }
+  .toast.show{ visibility:visible; opacity:1; transition:transform .3s ease, opacity .2s ease; }
   html.app-fs .onb{ padding-top:calc(36px + env(safe-area-inset-top, 0px)); padding-bottom:calc(26px + env(safe-area-inset-bottom, 0px)); }
   .screen.active{opacity:1;pointer-events:auto;transform:translateY(0);}
   .section-title{font-family:var(--font-ui); font-size:20px; font-weight:600; color:var(--green-dark); margin:0 0 12px;}
