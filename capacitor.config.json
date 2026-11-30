@@ -1,6 +1,6 @@
 {
   "appId": "com.vakitler.app",
-  "appName": "Vakitler",
+  "appName": "Noorday",
   "webDir": "www",
   "plugins": {
     "LocalNotifications": {

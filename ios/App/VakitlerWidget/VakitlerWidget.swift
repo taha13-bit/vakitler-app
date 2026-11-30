@@ -129,7 +129,7 @@ struct SmallView: View {
     let entry: VakitEntry
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(entry.payload?.loc ?? "Vakitler")
+            Text(entry.payload?.loc ?? "Noorday")
                 .font(.caption2.weight(.medium))
                 .foregroundColor(soft)
                 .lineLimit(1)
@@ -148,7 +148,7 @@ struct SmallView: View {
                     .font(.caption.weight(.medium))
                     .foregroundColor(accent)
             } else {
-                Text(entry.payload?.openApp ?? "Vakitler")
+                Text(entry.payload?.openApp ?? "Noorday")
                     .font(.footnote)
                     .foregroundColor(ink)
             }
@@ -203,7 +203,7 @@ struct RectangularView: View {
                     .font(.caption2)
                     .lineLimit(1)
             } else {
-                Text("Vakitler").font(.headline)
+                Text("Noorday").font(.headline)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -216,7 +216,7 @@ struct InlineView: View {
         if let n = entry.next {
             Text("\(n.name) \(n.date, style: .time)")
         } else {
-            Text("Vakitler")
+            Text("Noorday")
         }
     }
 }
@@ -259,7 +259,7 @@ struct VakitlerWidget: Widget {
         StaticConfiguration(kind: kind, provider: Provider()) { entry in
             VakitlerWidgetView(entry: entry)
         }
-        .configurationDisplayName("Vakitler")
+        .configurationDisplayName("Noorday")
         .description(widgetDescription())
         .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular, .accessoryInline])
     }

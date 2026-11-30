@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Vakitler</title>
+<title>Noorday</title>
 <script>
   // Full-screen layout on real phones / inside the native app; keep the phone mock-up only for desktop preview
   (function(){
@@ -1797,13 +1797,13 @@ svg.leaflet-image-layer.leaflet-interactive path {
 
   <!-- ================= ONBOARDING ================= -->
   <div class="onb" id="onboarding">
-    <div class="onb-brand">Vakitler</div>
+    <div class="onb-brand">Noorday</div>
 
     <!-- STEP 1 — welcome + language picker -->
     <div class="onb-step active" id="onbStep1">
       <div class="onb-dots"><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div>
       <div class="onb-logo"><span data-icon="sunHorizon"></span></div>
-      <h2 data-i18n="onb1_title">Vakitler'e hoş geldin</h2>
+      <h2 data-i18n="onb1_title">Noorday'e hoş geldin</h2>
       <p data-i18n="onb1_body">Namaz vakitleri, kıble yönü ve Kur'an okumaların için sade ve güvenilir bir yoldaş. Başlamadan önce birkaç adımı hızlıca tamamlayalım.</p>
       <div class="lang-picker" id="onbLangPicker" style="display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-bottom:18px; max-width:300px;">
         <div class="lang-chip" data-lang="tr" onclick="onbSetLang('tr')">Türkçe</div>
@@ -1861,7 +1861,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       <div class="consent-links"><span onclick="onbShowLegal('gizlilik', t('onb5_privacy'))" data-i18n="onb5_privacy">Gizlilik Politikası</span><span onclick="onbShowLegal('sartlar', t('onb5_terms'))" data-i18n="onb5_terms">Kullanım Şartları</span></div>
       <div class="consent-check" onclick="toggleConsent()"><div class="cb" id="consentCb"></div><span data-i18n="onb5_consent">Uygulamayı kullanarak <b>Gizlilik Politikası</b>'nı ve <b>Kullanım Şartları</b>'nı okuduğumu ve kabul ettiğimi onaylıyorum.</span></div>
       <button class="obtn p" id="consentBtn" onclick="onbFinish()" disabled data-i18n="onb5_btn">Kabul Et ve Devam Et</button>
-      <div class="ostatus">Vakitler · Sürüm 2.4.0</div>
+      <div class="ostatus">Noorday · Sürüm 2.4.0</div>
     </div>
 
     <!-- STEP 6 — celebration / ready -->
@@ -2408,13 +2408,13 @@ function setAsrPref(v){
 ========================================================= */
 const translations = {
   tr: {
-    appName:'Vakitler',
+    appName:'Noorday',
     tab_vakitler:'Vakitler', tab_kible:'Kıble', tab_kuran:"Kur'an", tab_menu:'Menü', tab_imsakiye:'İmsakiye',
     vakit_imsak:'İmsak', vakit_gunes:'Güneş', vakit_ogle:'Öğle', vakit_ikindi:'İkindi', vakit_aksam:'Akşam', vakit_yatsi:'Yatsı',
     nextVakit:'Sıradaki vakit', srcCalculating:'Cihazda hesaplanıyor…', srcOnline:'Kaynak: Aladhan API', srcOffline:'Kaynak: cihazda yaklaşık hesaplama (çevrimdışı)',
     approx:'yaklaşık', toastMinLeft:'%NAME% vaktine %MIN% dakika kaldı', toastTimeIn:'%NAME% vakti girdi', vakitLabel:'Vakit', minShort:'dk', heroNextLabel:'Sıradaki namaz', heroRemainingLabel:'KALAN', todaysTimesTitle:'Bugünün vakitleri', reminderTitle:'Vakit Hatırlatıcısı', reminderSub:'Vakit girince nazik bir bildirim al', reminderOnTitle:'Hatırlatıcı açık ✓', reminderOnSub:'%NAME% için hatırlatıcı açık',
     disclaimerMethod:'Vakitler; mümkünse %METHOD% yöntemiyle (Aladhan API) çevrimiçi hesaplanır, bağlantı yoksa cihazda yaklaşık olarak hesaplanır. Hicri tarih yaklaşıktır.',
-    onb1_title:"Vakitler'e hoş geldin", onb1_body:'Namaz vakitleri, kıble yönü ve Kur\'an okumaların için sade ve güvenilir bir yoldaş. Başlamadan önce birkaç adımı hızlıca tamamlayalım.', onb1_btn:'Devam Et',
+    onb1_title:"Noorday'e hoş geldin", onb1_body:'Namaz vakitleri, kıble yönü ve Kur\'an okumaların için sade ve güvenilir bir yoldaş. Başlamadan önce birkaç adımı hızlıca tamamlayalım.', onb1_btn:'Devam Et',
     onb_lang_label:'Dil / Language / اللغة',
     onb2_title:'Sana nasıl seslenelim?', onb2_body:'İsmini, uygulamayı senin için biraz daha kişisel hale getirmek için soruyoruz. Dilersen boş bırakıp geçebilirsin.', onb2_ph:'Adın (isteğe bağlı)', onb2_btn:'Devam Et', onb2_skip:'Şimdi değil',
     onb3_title:'Ezan vaktini kaçırma', onb3_body:"Vakit girdiğinde nazik bir bildirimle haberdar olman için bildirim izni istememiz gerekiyor. İstediğin zaman Ayarlar'dan değiştirebilirsin.", onb3_visual_b:'Bildirimlere izin ver', onb3_visual_s:'Sadece namaz vakitleri ve önemli hatırlatmalar için kullanılır', onb3_btn:'Bildirime İzin Ver', onb3_skip:'Şimdi değil',
@@ -2464,8 +2464,8 @@ const translations = {
     greetFriday:"Hayırlı Cumalar",
     greetSalam:"Selamün aleyküm",
     greetSalamName:"Selamün aleyküm, %NAME%",
-    welcomeSpoken:"Vakitler'e hoş geldin.",
-    welcomeSpokenNamed:"Hoş geldin %NAME%. Vakitler artık hazır.",
+    welcomeSpoken:"Noorday'e hoş geldin.",
+    welcomeSpokenNamed:"Hoş geldin %NAME%. Noorday artık hazır.",
     countrySearchPh:"Ülke veya şehir ara…",
     stateSearchPh:"İl / eyalet veya ilçe ara…",
     districtSearchPh:"İlçe / şehir ara…",
@@ -2526,7 +2526,7 @@ const translations = {
     dkSend:"E-posta ile gönder",
     dkNote:"Gönder’e dokunduğunda e-posta uygulaman hazır bir mesajla açılır.",
     dkEmptyMsg:"Lütfen bir mesaj yaz",
-    aboutText:"Vakitler; namaz vakitlerini, kıble yönünü, Kur’an okumalarını ve günlük ibadet hatırlatmalarını sade ve hızlı bir deneyimde bir araya getirir. Vakitler bulunduğun ülkenin resmî hesaplama yöntemiyle hesaplanır. Uygulama ücretsizdir ve reklamlarla desteklenir; Kur’an okurken reklam gösterilmez.",
+    aboutText:"Noorday; namaz vakitlerini, kıble yönünü, Kur’an okumalarını ve günlük ibadet hatırlatmalarını sade ve hızlı bir deneyimde bir araya getirir. Vakitler bulunduğun ülkenin resmî hesaplama yöntemiyle hesaplanır. Uygulama ücretsizdir ve reklamlarla desteklenir; Kur’an okurken reklam gösterilmez.",
     aboutApp:"Uygulama",
     aboutShare:"Arkadaşlarınla paylaş",
     aboutRate:"Bizi değerlendir",
@@ -2554,7 +2554,7 @@ const translations = {
     copyBtn:"Kopyala",
     copied:"Kopyalandı 📋",
     copyFailed:"Kopyalanamadı",
-    shareText:"Namaz vakitleri, kıble yönü ve Kur’an için sade bir uygulama: Vakitler",
+    shareText:"Namaz vakitleri, kıble yönü ve Kur’an için sade bir uygulama: Noorday",
     shareCopied:"Bağlantı kopyalandı, artık paylaşabilirsin 📋",
     rateThanks:"Teşekkürler! ⭐",
     noRemindersYet:"Henüz hatırlatma yok",
@@ -2587,7 +2587,7 @@ const translations = {
     nightMidnight:"Gece yarısı",
     nightLastThird:"Gecenin son üçte biri",
     notifBodyAt:"%PLACE% · %TIME%",
-    notifDeniedToast:"Bildirim izni kapalı. Ayarlar > Vakitler > Bildirimler'den açabilirsin.",
+    notifDeniedToast:"Bildirim izni kapalı. Ayarlar > Noorday > Bildirimler'den açabilirsin.",
     readNoteBundled:"Arapça metin: Kral Fahd Kur'an Kompleksi (Hafs). Meal: %SRC%. İnternetsiz çalışır.",
     readNoteBundledAr:"Arapça metin: Kral Fahd Kur'an Kompleksi (Hafs).",
     stopBtn:"Durdur",
@@ -2730,7 +2730,7 @@ const translations = {
     creditHadith:"Hadis",
     creditAudio:"Tilavet",
     creditMaps:"Harita",
-    rateTitle:"Vakitler'i nasıl buldun?",
+    rateTitle:"Noorday'i nasıl buldun?",
     rateSub:"Puanın uygulamayı daha çok kişiye ulaştırmamıza yardım eder.",
     rate1:"Hiç beğenmedim",
     rate2:"Pek beğenmedim",
@@ -2759,7 +2759,7 @@ const translations = {
     notifTestTitle:"Deneme bildirimi",
     notifTestBody:"Deneme · Vakit girince bildirim böyle görünecek.",
     notifTestSent:"10 saniye içinde bildirim gelecek. Ana ekrana dönüp bekleyebilirsin.",
-    notifTestNoPerm:"Bildirim izni kapalı. Ayarlar > Vakitler > Bildirimler'den aç.",
+    notifTestNoPerm:"Bildirim izni kapalı. Ayarlar > Noorday > Bildirimler'den aç.",
     notifTestApp:"Deneme bildirimi sadece telefondaki uygulamada çalışır.",
     footnote:"Dipnot",
     duasIntro2:"Kur'an-ı Kerim'deki dualar, Arapça asılları ve Rowwad Tercüme Merkezi mealiyle (QuranEnc.com).",
@@ -2784,7 +2784,7 @@ const translations = {
     prayedTodayTitle:"Bugün kıldıklarım",
     hijriCardTitle:"Hicri takvim",
     hijriDaysLeft:"gün kaldı",
-    creditMelodySrc:"Vakitler için özgün beste",
+    creditMelodySrc:"Noorday için özgün beste",
     melodyLabel:"Melodi:",
     mel_1:"Huzur",
     mel_2:"Ney",
@@ -2794,13 +2794,13 @@ const translations = {
     melodyAllSub:"Seçtiğin melodi bütün vakitlerde çalar. Dokununca dinlersin."
   },
   en: {
-    appName:'Vakitler',
+    appName:'Noorday',
     tab_vakitler:'Times', tab_kible:'Qibla', tab_kuran:"Qur'an", tab_menu:'Menu', tab_imsakiye:'Prayer Calendar',
     vakit_imsak:'Fajr', vakit_gunes:'Sunrise', vakit_ogle:'Dhuhr', vakit_ikindi:'Asr', vakit_aksam:'Maghrib', vakit_yatsi:'Isha',
     nextVakit:'Next prayer', srcCalculating:'Calculating on device…', srcOnline:'Source: Aladhan API', srcOffline:'Source: offline on-device estimate',
     approx:'approx.', toastMinLeft:'%MIN% minutes until %NAME%', toastTimeIn:'It is now time for %NAME%', vakitLabel:'Time', minShort:'min', heroNextLabel:'Next prayer', heroRemainingLabel:'LEFT', todaysTimesTitle:"Today's prayer times", reminderTitle:'Prayer Reminder', reminderSub:'Get a gentle alert when a prayer time begins', reminderOnTitle:'Reminder on ✓', reminderOnSub:'Reminder on for %NAME%',
-    disclaimerMethod:'Vakitler calculates prayer times online using the %METHOD% method (Aladhan API) when possible, and falls back to an on-device estimate when offline. The Hijri date is approximate.',
-    onb1_title:'Welcome to Vakitler', onb1_body:'A simple, reliable companion for prayer times, Qibla direction and Qur\'an reading. Let\'s quickly finish a few steps before we start.', onb1_btn:'Continue',
+    disclaimerMethod:'Noorday calculates prayer times online using the %METHOD% method (Aladhan API) when possible, and falls back to an on-device estimate when offline. The Hijri date is approximate.',
+    onb1_title:'Welcome to Noorday', onb1_body:'A simple, reliable companion for prayer times, Qibla direction and Qur\'an reading. Let\'s quickly finish a few steps before we start.', onb1_btn:'Continue',
     onb_lang_label:'Dil / Language / اللغة',
     onb2_title:'What should we call you?', onb2_body:"We ask for your name just to make the app feel a little more personal. You can leave it blank and skip.", onb2_ph:'Your name (optional)', onb2_btn:'Continue', onb2_skip:'Not now',
     onb3_title:"Don't miss the call to prayer", onb3_body:'We need notification permission so we can gently let you know when a prayer time begins. You can change this anytime in Settings.', onb3_visual_b:'Allow notifications', onb3_visual_s:'Used only for prayer times and important reminders', onb3_btn:'Allow Notifications', onb3_skip:'Not now',
@@ -2850,8 +2850,8 @@ const translations = {
     greetFriday:"Jumu‘ah Mubarak",
     greetSalam:"Assalamu alaikum",
     greetSalamName:"Assalamu alaikum, %NAME%",
-    welcomeSpoken:"Welcome to Vakitler.",
-    welcomeSpokenNamed:"Welcome, %NAME%. Vakitler is ready.",
+    welcomeSpoken:"Welcome to Noorday.",
+    welcomeSpokenNamed:"Welcome, %NAME%. Noorday is ready.",
     countrySearchPh:"Search country or city…",
     stateSearchPh:"Search province, state or city…",
     districtSearchPh:"Search district or city…",
@@ -2912,7 +2912,7 @@ const translations = {
     dkSend:"Send by e-mail",
     dkNote:"Tapping Send opens your mail app with the message ready.",
     dkEmptyMsg:"Please write a message",
-    aboutText:"Vakitler brings prayer times, the Qibla direction, Qur’an reading and daily worship reminders together in a simple, fast experience. Times follow the official calculation method of your country. The app is free and supported by ads; no ads are shown while reading the Qur’an.",
+    aboutText:"Noorday brings prayer times, the Qibla direction, Qur’an reading and daily worship reminders together in a simple, fast experience. Times follow the official calculation method of your country. The app is free and supported by ads; no ads are shown while reading the Qur’an.",
     aboutApp:"App",
     aboutShare:"Share with friends",
     aboutRate:"Rate us",
@@ -2940,7 +2940,7 @@ const translations = {
     copyBtn:"Copy",
     copied:"Copied 📋",
     copyFailed:"Couldn't copy",
-    shareText:"A simple app for prayer times, Qibla and Qur’an: Vakitler",
+    shareText:"A simple app for prayer times, Qibla and Qur’an: Noorday",
     shareCopied:"Link copied — ready to share 📋",
     rateThanks:"Thank you! ⭐",
     noRemindersYet:"No reminders yet",
@@ -2974,7 +2974,7 @@ const translations = {
     nightMidnight:"Midnight",
     nightLastThird:"Last third of the night",
     notifBodyAt:"%PLACE% · %TIME%",
-    notifDeniedToast:"Notifications are off. Turn them on in Settings > Vakitler > Notifications.",
+    notifDeniedToast:"Notifications are off. Turn them on in Settings > Noorday > Notifications.",
     readNoteBundled:"Arabic text: King Fahd Complex (Hafs). Translation: %SRC%. Works offline.",
     readNoteBundledAr:"Arabic text: King Fahd Complex (Hafs).",
     stopBtn:"Stop",
@@ -3117,7 +3117,7 @@ const translations = {
     creditHadith:"Hadith",
     creditAudio:"Recitation",
     creditMaps:"Maps",
-    rateTitle:"How do you like Vakitler?",
+    rateTitle:"How do you like Noorday?",
     rateSub:"Your rating helps us reach more people.",
     rate1:"Didn't like it",
     rate2:"Not great",
@@ -3146,7 +3146,7 @@ const translations = {
     notifTestTitle:"Test notification",
     notifTestBody:"Test · This is how the prayer-time notification will look.",
     notifTestSent:"A notification will arrive within 10 seconds. You can go to the home screen and wait.",
-    notifTestNoPerm:"Notifications are off. Turn them on in Settings > Vakitler > Notifications.",
+    notifTestNoPerm:"Notifications are off. Turn them on in Settings > Noorday > Notifications.",
     notifTestApp:"The test notification works only in the phone app.",
     footnote:"Footnote",
     duasIntro2:"Supplications from the Qur'an, with the Arabic text and the Saheeh International translation (QuranEnc.com).",
@@ -3171,7 +3171,7 @@ const translations = {
     prayedTodayTitle:"Prayed today",
     hijriCardTitle:"Hijri calendar",
     hijriDaysLeft:"days left",
-    creditMelodySrc:"Original composition for Vakitler",
+    creditMelodySrc:"Original composition for Noorday",
     melodyLabel:"Melody:",
     mel_1:"Serenity",
     mel_2:"Ney flute",
@@ -3181,13 +3181,13 @@ const translations = {
     melodyAllSub:"The melody you pick plays for every prayer. Tap to listen."
   },
   ar: {
-    appName:'Vakitler',
+    appName:'Noorday',
     tab_vakitler:'المواقيت', tab_kible:'القبلة', tab_kuran:'القرآن', tab_menu:'القائمة', tab_imsakiye:'تقويم الصلاة',
     vakit_imsak:'الفجر', vakit_gunes:'الشروق', vakit_ogle:'الظهر', vakit_ikindi:'العصر', vakit_aksam:'المغرب', vakit_yatsi:'العشاء',
     nextVakit:'الصلاة القادمة', srcCalculating:'يتم الحساب على الجهاز…', srcOnline:'المصدر: Aladhan API', srcOffline:'المصدر: حساب تقريبي على الجهاز (دون اتصال)',
     approx:'تقريبي', toastMinLeft:'باقي %MIN% دقيقة على %NAME%', toastTimeIn:'حان الآن وقت %NAME%', vakitLabel:'الوقت', minShort:'د', heroNextLabel:'الصلاة القادمة', heroRemainingLabel:'متبقٍ', todaysTimesTitle:'مواقيت اليوم', reminderTitle:'تذكير الصلاة', reminderSub:'احصل على تنبيه لطيف عند دخول وقت الصلاة', reminderOnTitle:'التذكير مفعّل ✓', reminderOnSub:'التذكير مفعّل لـ %NAME%',
-    disclaimerMethod:'يحسب Vakitler مواقيت الصلاة عبر الإنترنت باستخدام طريقة %METHOD% (Aladhan API) عند الإمكان، ويعتمد على تقدير محلي عند عدم توفر الاتصال. التاريخ الهجري تقريبي.',
-    onb1_title:'مرحبًا بك في Vakitler', onb1_body:'رفيق بسيط وموثوق لمواقيت الصلاة، اتجاه القبلة وقراءة القرآن. لنكمل بضع خطوات سريعة قبل البدء.', onb1_btn:'متابعة',
+    disclaimerMethod:'يحسب Noorday مواقيت الصلاة عبر الإنترنت باستخدام طريقة %METHOD% (Aladhan API) عند الإمكان، ويعتمد على تقدير محلي عند عدم توفر الاتصال. التاريخ الهجري تقريبي.',
+    onb1_title:'مرحبًا بك في Noorday', onb1_body:'رفيق بسيط وموثوق لمواقيت الصلاة، اتجاه القبلة وقراءة القرآن. لنكمل بضع خطوات سريعة قبل البدء.', onb1_btn:'متابعة',
     onb_lang_label:'Dil / Language / اللغة',
     onb2_title:'كيف ننادي عليك؟', onb2_body:'نسألك عن اسمك فقط لجعل التطبيق أكثر شخصية بالنسبة لك. يمكنك تركه فارغًا والتخطي.', onb2_ph:'اسمك (اختياري)', onb2_btn:'متابعة', onb2_skip:'ليس الآن',
     onb3_title:'لا تفوّت وقت الأذان', onb3_body:'نحتاج إلى إذن الإشعارات لنخبرك بلطف عند حلول وقت الصلاة. يمكنك تغيير ذلك في أي وقت من الإعدادات.', onb3_visual_b:'السماح بالإشعارات', onb3_visual_s:'تُستخدم فقط لمواقيت الصلاة والتذكيرات المهمة', onb3_btn:'السماح بالإشعارات', onb3_skip:'ليس الآن',
@@ -3327,7 +3327,7 @@ const translations = {
     copyBtn:"نسخ",
     copied:"تم النسخ 📋",
     copyFailed:"تعذّر النسخ",
-    shareText:"تطبيق بسيط لمواقيت الصلاة والقبلة والقرآن: Vakitler",
+    shareText:"تطبيق بسيط لمواقيت الصلاة والقبلة والقرآن: Noorday",
     shareCopied:"تم نسخ الرابط — جاهز للمشاركة 📋",
     rateThanks:"شكرًا لك! ⭐",
     noRemindersYet:"لا توجد تذكيرات بعد",
@@ -3361,7 +3361,7 @@ const translations = {
     nightMidnight:"منتصف الليل",
     nightLastThird:"الثلث الأخير من الليل",
     notifBodyAt:"%PLACE% · %TIME%",
-    notifDeniedToast:"الإشعارات متوقفة. فعّلها من الإعدادات > Vakitler > الإشعارات.",
+    notifDeniedToast:"الإشعارات متوقفة. فعّلها من الإعدادات > Noorday > الإشعارات.",
     readNoteBundled:"النص: مجمع الملك فهد لطباعة المصحف الشريف (رواية حفص). يعمل دون اتصال.",
     readNoteBundledAr:"النص: مجمع الملك فهد لطباعة المصحف الشريف (رواية حفص). يعمل دون اتصال.",
     stopBtn:"إيقاف",
@@ -3504,7 +3504,7 @@ const translations = {
     creditHadith:"الحديث",
     creditAudio:"التلاوة",
     creditMaps:"الخرائط",
-    rateTitle:"ما رأيك في Vakitler؟",
+    rateTitle:"ما رأيك في Noorday؟",
     rateSub:"تقييمك يساعدنا على الوصول إلى المزيد من الناس.",
     rate1:"لم يعجبني",
     rate2:"ليس جيدًا",
@@ -3533,7 +3533,7 @@ const translations = {
     notifTestTitle:"إشعار تجريبي",
     notifTestBody:"تجربة · هكذا سيظهر إشعار دخول الوقت.",
     notifTestSent:"سيصل الإشعار خلال ١٠ ثوانٍ. يمكنك العودة إلى الشاشة الرئيسية والانتظار.",
-    notifTestNoPerm:"الإشعارات متوقفة. فعّلها من الإعدادات > Vakitler > الإشعارات.",
+    notifTestNoPerm:"الإشعارات متوقفة. فعّلها من الإعدادات > Noorday > الإشعارات.",
     notifTestApp:"الإشعار التجريبي يعمل فقط في تطبيق الهاتف.",
     footnote:"حاشية",
     duasIntro2:"أدعية من القرآن الكريم.",
@@ -3558,7 +3558,7 @@ const translations = {
     prayedTodayTitle:"صلواتي اليوم",
     hijriCardTitle:"التقويم الهجري",
     hijriDaysLeft:"يومًا متبقية",
-    creditMelodySrc:"تأليف أصلي لتطبيق Vakitler",
+    creditMelodySrc:"تأليف أصلي لتطبيق Noorday",
     melodyLabel:"النغمة:",
     mel_1:"سكينة",
     mel_2:"ناي",
@@ -3568,7 +3568,7 @@ const translations = {
     melodyAllSub:"النغمة التي تختارها تُستخدم لكل الصلوات. اضغط للاستماع."
   },
   de: {
-    appName:"Vakitler",
+    appName:"Noorday",
     tab_vakitler:"Gebetszeiten",
     tab_kible:"Qibla",
     tab_kuran:"Koran",
@@ -3596,8 +3596,8 @@ const translations = {
     reminderSub:"Sanfter Hinweis, wenn eine Gebetszeit beginnt",
     reminderOnTitle:"Erinnerung an ✓",
     reminderOnSub:"Erinnerung an für %NAME%",
-    disclaimerMethod:"Vakitler berechnet die Gebetszeiten online nach der Methode %METHOD% (Aladhan API) und offline als Schätzung auf dem Gerät. Das Hidschri-Datum ist ungefähr.",
-    onb1_title:"Willkommen bei Vakitler",
+    disclaimerMethod:"Noorday berechnet die Gebetszeiten online nach der Methode %METHOD% (Aladhan API) und offline als Schätzung auf dem Gerät. Das Hidschri-Datum ist ungefähr.",
+    onb1_title:"Willkommen bei Noorday",
     onb1_body:"Ein einfacher, zuverlässiger Begleiter für Gebetszeiten, Qibla-Richtung und Koranlesen. Lass uns kurz ein paar Schritte erledigen.",
     onb1_btn:"Weiter",
     onb2_title:"Wie dürfen wir dich nennen?",
@@ -3802,8 +3802,8 @@ const translations = {
     greetFriday:"Gesegneten Freitag",
     greetSalam:"Assalamu alaikum",
     greetSalamName:"Assalamu alaikum, %NAME%",
-    welcomeSpoken:"Willkommen bei Vakitler.",
-    welcomeSpokenNamed:"Willkommen, %NAME%. Vakitler ist bereit.",
+    welcomeSpoken:"Willkommen bei Noorday.",
+    welcomeSpokenNamed:"Willkommen, %NAME%. Noorday ist bereit.",
     countrySearchPh:"Land oder Stadt suchen…",
     stateSearchPh:"Bundesland, Region oder Ort suchen…",
     districtSearchPh:"Ort oder Stadtteil suchen…",
@@ -3864,7 +3864,7 @@ const translations = {
     dkSend:"Per E-Mail senden",
     dkNote:"Beim Tippen auf Senden öffnet sich deine Mail-App mit der fertigen Nachricht.",
     dkEmptyMsg:"Bitte schreibe eine Nachricht",
-    aboutText:"Vakitler vereint Gebetszeiten, Qibla-Richtung, Koranlesen und tägliche Erinnerungen in einer einfachen, schnellen App. Die Zeiten folgen der offiziellen Berechnungsmethode deines Landes. Die App ist kostenlos und werbefinanziert; beim Koranlesen wird keine Werbung angezeigt.",
+    aboutText:"Noorday vereint Gebetszeiten, Qibla-Richtung, Koranlesen und tägliche Erinnerungen in einer einfachen, schnellen App. Die Zeiten folgen der offiziellen Berechnungsmethode deines Landes. Die App ist kostenlos und werbefinanziert; beim Koranlesen wird keine Werbung angezeigt.",
     aboutApp:"App",
     aboutShare:"Mit Freunden teilen",
     aboutRate:"Bewerte uns",
@@ -3892,7 +3892,7 @@ const translations = {
     copyBtn:"Kopieren",
     copied:"Kopiert 📋",
     copyFailed:"Kopieren fehlgeschlagen",
-    shareText:"Eine einfache App für Gebetszeiten, Qibla und Koran: Vakitler",
+    shareText:"Eine einfache App für Gebetszeiten, Qibla und Koran: Noorday",
     shareCopied:"Link kopiert – bereit zum Teilen 📋",
     rateThanks:"Danke! ⭐",
     noRemindersYet:"Noch keine Erinnerungen",
@@ -3926,7 +3926,7 @@ const translations = {
     nightMidnight:"Mitte der Nacht",
     nightLastThird:"Letztes Nachtdrittel",
     notifBodyAt:"%PLACE% · %TIME%",
-    notifDeniedToast:"Mitteilungen sind aus. Aktiviere sie unter Einstellungen > Vakitler > Mitteilungen.",
+    notifDeniedToast:"Mitteilungen sind aus. Aktiviere sie unter Einstellungen > Noorday > Mitteilungen.",
     readNoteBundled:"Arabischer Text: König-Fahd-Komplex (Hafs). Übersetzung: %SRC%. Funktioniert offline.",
     readNoteBundledAr:"Arabischer Text: König-Fahd-Komplex (Hafs).",
     stopBtn:"Stopp",
@@ -4069,7 +4069,7 @@ const translations = {
     creditHadith:"Hadith",
     creditAudio:"Rezitation",
     creditMaps:"Karten",
-    rateTitle:"Wie gefällt dir Vakitler?",
+    rateTitle:"Wie gefällt dir Noorday?",
     rateSub:"Deine Bewertung hilft uns, mehr Menschen zu erreichen.",
     rate1:"Gar nicht gut",
     rate2:"Nicht so gut",
@@ -4098,7 +4098,7 @@ const translations = {
     notifTestTitle:"Testbenachrichtigung",
     notifTestBody:"Test · So sieht die Benachrichtigung zur Gebetszeit aus.",
     notifTestSent:"In 10 Sekunden kommt die Benachrichtigung. Du kannst zum Home-Bildschirm wechseln.",
-    notifTestNoPerm:"Benachrichtigungen sind aus. Aktiviere sie unter Einstellungen > Vakitler > Mitteilungen.",
+    notifTestNoPerm:"Benachrichtigungen sind aus. Aktiviere sie unter Einstellungen > Noorday > Mitteilungen.",
     notifTestApp:"Die Testbenachrichtigung funktioniert nur in der App auf dem Handy.",
     footnote:"Fußnote",
     duasIntro2:"Bittgebete aus dem Koran, mit arabischem Text und der Übersetzung von Bubenheim & Elyas (QuranEnc.com).",
@@ -4123,7 +4123,7 @@ const translations = {
     prayedTodayTitle:"Heute gebetet",
     hijriCardTitle:"Hidschri-Kalender",
     hijriDaysLeft:"Tage noch",
-    creditMelodySrc:"Eigene Komposition für Vakitler",
+    creditMelodySrc:"Eigene Komposition für Noorday",
     melodyLabel:"Melodie:",
     mel_1:"Ruhe",
     mel_2:"Ney-Flöte",
@@ -4133,7 +4133,7 @@ const translations = {
     melodyAllSub:"Die gewählte Melodie spielt bei jedem Gebet. Tippen zum Anhören."
   },
   fr: {
-    appName:"Vakitler",
+    appName:"Noorday",
     tab_vakitler:"Horaires",
     tab_kible:"Qibla",
     tab_kuran:"Coran",
@@ -4161,8 +4161,8 @@ const translations = {
     reminderSub:"Une alerte discrète au début de chaque prière",
     reminderOnTitle:"Rappel activé ✓",
     reminderOnSub:"Rappel activé pour %NAME%",
-    disclaimerMethod:"Vakitler calcule les horaires en ligne avec la méthode %METHOD% (API Aladhan) et, hors ligne, par une estimation sur l’appareil. La date hégirienne est approximative.",
-    onb1_title:"Bienvenue dans Vakitler",
+    disclaimerMethod:"Noorday calcule les horaires en ligne avec la méthode %METHOD% (API Aladhan) et, hors ligne, par une estimation sur l’appareil. La date hégirienne est approximative.",
+    onb1_title:"Bienvenue dans Noorday",
     onb1_body:"Un compagnon simple et fiable pour les horaires de prière, la direction de la Qibla et la lecture du Coran. Terminons rapidement quelques étapes.",
     onb1_btn:"Continuer",
     onb2_title:"Comment souhaitez-vous être appelé ?",
@@ -4367,8 +4367,8 @@ const translations = {
     greetFriday:"Joumou‘a Moubarak",
     greetSalam:"Assalamou alaykoum",
     greetSalamName:"Assalamou alaykoum, %NAME%",
-    welcomeSpoken:"Bienvenue dans Vakitler.",
-    welcomeSpokenNamed:"Bienvenue, %NAME%. Vakitler est prêt.",
+    welcomeSpoken:"Bienvenue dans Noorday.",
+    welcomeSpokenNamed:"Bienvenue, %NAME%. Noorday est prêt.",
     countrySearchPh:"Rechercher un pays ou une ville…",
     stateSearchPh:"Rechercher une région ou une ville…",
     districtSearchPh:"Rechercher une ville ou un quartier…",
@@ -4429,7 +4429,7 @@ const translations = {
     dkSend:"Envoyer par e-mail",
     dkNote:"Appuyer sur Envoyer ouvre votre app e-mail avec le message prêt.",
     dkEmptyMsg:"Veuillez écrire un message",
-    aboutText:"Vakitler réunit horaires de prière, direction de la Qibla, lecture du Coran et rappels quotidiens dans une expérience simple et rapide. Les horaires suivent la méthode officielle de votre pays. L’app est gratuite et financée par la publicité ; aucune publicité pendant la lecture du Coran.",
+    aboutText:"Noorday réunit horaires de prière, direction de la Qibla, lecture du Coran et rappels quotidiens dans une expérience simple et rapide. Les horaires suivent la méthode officielle de votre pays. L’app est gratuite et financée par la publicité ; aucune publicité pendant la lecture du Coran.",
     aboutApp:"Application",
     aboutShare:"Partager avec des amis",
     aboutRate:"Notez-nous",
@@ -4457,7 +4457,7 @@ const translations = {
     copyBtn:"Copier",
     copied:"Copié 📋",
     copyFailed:"Échec de la copie",
-    shareText:"Une app simple pour les horaires de prière, la Qibla et le Coran : Vakitler",
+    shareText:"Une app simple pour les horaires de prière, la Qibla et le Coran : Noorday",
     shareCopied:"Lien copié — prêt à partager 📋",
     rateThanks:"Merci ! ⭐",
     noRemindersYet:"Aucun rappel pour l’instant",
@@ -4491,7 +4491,7 @@ const translations = {
     nightMidnight:"Milieu de la nuit",
     nightLastThird:"Dernier tiers de la nuit",
     notifBodyAt:"%PLACE% · %TIME%",
-    notifDeniedToast:"Les notifications sont désactivées. Activez-les dans Réglages > Vakitler > Notifications.",
+    notifDeniedToast:"Les notifications sont désactivées. Activez-les dans Réglages > Noorday > Notifications.",
     readNoteBundled:"Texte arabe : Complexe du Roi Fahd (Hafs). Traduction : %SRC%. Fonctionne hors ligne.",
     readNoteBundledAr:"Texte arabe : Complexe du Roi Fahd (Hafs).",
     stopBtn:"Arrêter",
@@ -4634,7 +4634,7 @@ const translations = {
     creditHadith:"Hadith",
     creditAudio:"Récitation",
     creditMaps:"Cartes",
-    rateTitle:"Que pensez-vous de Vakitler ?",
+    rateTitle:"Que pensez-vous de Noorday ?",
     rateSub:"Votre note nous aide à toucher plus de monde.",
     rate1:"Pas du tout",
     rate2:"Pas terrible",
@@ -4663,7 +4663,7 @@ const translations = {
     notifTestTitle:"Notification test",
     notifTestBody:"Test · Voici à quoi ressemblera la notification de l’heure de prière.",
     notifTestSent:"La notification arrive dans 10 secondes. Vous pouvez revenir à l’écran d’accueil.",
-    notifTestNoPerm:"Les notifications sont désactivées. Activez-les dans Réglages > Vakitler > Notifications.",
+    notifTestNoPerm:"Les notifications sont désactivées. Activez-les dans Réglages > Noorday > Notifications.",
     notifTestApp:"La notification test ne fonctionne que dans l’app sur le téléphone.",
     footnote:"Note",
     duasIntro2:"Invocations tirées du Coran, avec le texte arabe et la traduction de Rachid Maach (QuranEnc.com).",
@@ -4688,7 +4688,7 @@ const translations = {
     prayedTodayTitle:"Prières du jour",
     hijriCardTitle:"Calendrier hégirien",
     hijriDaysLeft:"jours restants",
-    creditMelodySrc:"Composition originale pour Vakitler",
+    creditMelodySrc:"Composition originale pour Noorday",
     melodyLabel:"Mélodie :",
     mel_1:"Sérénité",
     mel_2:"Flûte ney",
@@ -6139,7 +6139,7 @@ function copyHadithItem(i){ const h=hBookItems[i]; if(h) copyText(hadithItemText
 function shareHadithItem(i){
   const h=hBookItems[i]; if(!h) return;
   const short = (h.ar && h.ar.length<=260) ? h.ar : '';
-  shareCardImage({ kind:t('hadithWord'), ar: appLang==='ar' ? '' : short, tr: h.tx || h.ar, ref: hadithRefLabel(h) }, hadithItemText(h)+'\n\nVakitler');
+  shareCardImage({ kind:t('hadithWord'), ar: appLang==='ar' ? '' : short, tr: h.tx || h.ar, ref: hadithRefLabel(h) }, hadithItemText(h)+'\n\nNoorday');
 }
 
 
@@ -6244,7 +6244,7 @@ async function renderHencHadith(hid){
     </article>`;
 }
 function hencText(){ const h=hencCur; if(!h) return ''; return `${h.hadeeth}\n— ${[h.attribution, h.grade].filter(Boolean).join(', ')}\n(HadeethEnc.com)`; }
-function shareHenc(){ const h=hencCur; if(!h) return; shareCardImage({ kind:t('hadithWord'), tr:h.hadeeth, ref:[h.attribution, h.grade].filter(Boolean).join(' · ') }, hencText()+'\n\nVakitler'); }
+function shareHenc(){ const h=hencCur; if(!h) return; shareCardImage({ kind:t('hadithWord'), tr:h.hadeeth, ref:[h.attribution, h.grade].filter(Boolean).join(' · ') }, hencText()+'\n\nNoorday'); }
 
 /* =========================================================
    DAILY GOALS + STREAK, and "özel gün" (excused) mode
@@ -6307,16 +6307,16 @@ const LEGAL = {
     privacy: [
       ['pin','Konum', 'Namaz vakitleri, kıble, yakın camiler ve seferîlik uyarısı için konumunu (enlem/boylam) kullanırız. Seçtiğin konum ve ev konumun yalnızca telefonunda saklanır. "Konumumu otomatik takip et" açıksa uygulama açıkken birkaç dakikada bir yerin kontrol edilir; uygulama kapalıyken konumuna erişilmez.'],
       ['globe','İstek gönderilen servisler', 'Uygulama şu servislere yalnızca gerekli bilgiyi gönderir: vakitler için koordinatlar Aladhan’a (api.aladhan.com), Türkiye’de ilçe vakitleri için ilçe bilgisi EzanVakti servisine (ezanvakti.emushaf.net); konumun adını bulmak için koordinatlar BigDataCloud’a; şehir aramaları Open-Meteo’ya; yakın camiler için koordinatlar OpenStreetMap Overpass sunucularına (overpass-api.de ve yedekleri); tilavet sesleri everyayah.com ve islamic.network’ten, açıklamalı hadisler HadeethEnc.com’dan, hadis kitaplarının Arapça metinleri jsDelivr/GitHub’dan indirilir. Kur’an mealleri uygulamanın içinde gelir (QuranEnc.com). Bu servisler bilgiyi yalnızca isteği yanıtlamak için kullanır.'],
-      ['megaphone','Reklamlar (Google AdMob)', 'Vakitler ücretsizdir ve Google AdMob reklamları gösterir. Kur’an okurken, dua ve zikir ekranlarında ve namaz vaktine yakın zamanlarda tam ekran reklam gösterilmez. AdMob reklam göstermek, ölçmek ve kötüye kullanımı önlemek için cihaz tanımlayıcıları (izin verirsen reklam kimliği/IDFA), IP adresi ve buna dayalı yaklaşık konum gibi verileri işleyebilir. “Uygulama İzleme” iznini vermezsen kişiselleştirilmemiş reklamlar gösterilir. Avrupa Ekonomik Alanı, Birleşik Krallık ve İsviçre’de reklam izni Google’ın onay penceresiyle istenir; tercihini Ayarlar › “Reklam gizlilik tercihleri”nden değiştirebilirsin. Uygulama yalnızca genel izleyiciye uygun reklam ister; alkol, kumar ve benzeri kategoriler engellenir. Ayrıntılar: policies.google.com/privacy'],
+      ['megaphone','Reklamlar (Google AdMob)', 'Noorday ücretsizdir ve Google AdMob reklamları gösterir. Kur’an okurken, dua ve zikir ekranlarında ve namaz vaktine yakın zamanlarda tam ekran reklam gösterilmez. AdMob reklam göstermek, ölçmek ve kötüye kullanımı önlemek için cihaz tanımlayıcıları (izin verirsen reklam kimliği/IDFA), IP adresi ve buna dayalı yaklaşık konum gibi verileri işleyebilir. “Uygulama İzleme” iznini vermezsen kişiselleştirilmemiş reklamlar gösterilir. Avrupa Ekonomik Alanı, Birleşik Krallık ve İsviçre’de reklam izni Google’ın onay penceresiyle istenir; tercihini Ayarlar › “Reklam gizlilik tercihleri”nden değiştirebilirsin. Uygulama yalnızca genel izleyiciye uygun reklam ister; alkol, kumar ve benzeri kategoriler engellenir. Ayrıntılar: policies.google.com/privacy'],
       ['lock','Telefonunda kalan veriler', 'İsmin, ayarların, yer imlerin; namaz, oruç, kaza, hedef ve zikir kayıtların, özel gün modu bilgin ve verdiğin puan yalnızca telefonunda saklanır; bize gönderilmez.'],
       ['bell','Bildirimler', 'Ezan, sahur ve kandil bildirimleri telefonunda kurulur ve çalışır; hangi vakitler için bildirim kurduğun kimseyle paylaşılmaz.'],
-      ['trash','Verilerinin kontrolü', 'Konum, bildirim ve izleme izinlerini istediğin zaman telefon ayarlarından kapatabilirsin. Ayarlar › “Verilerimi sil” telefondaki tüm Vakitler verilerini siler; uygulamayı kaldırmak da aynı sonucu verir.'],
+      ['trash','Verilerinin kontrolü', 'Konum, bildirim ve izleme izinlerini istediğin zaman telefon ayarlarından kapatabilirsin. Ayarlar › “Verilerimi sil” telefondaki tüm Noorday verilerini siler; uygulamayı kaldırmak da aynı sonucu verir.'],
       ['mail','İletişim', 'Sorularını tahacanyoney@gmail.com adresine yazabilirsin.']
     ],
-    termsLead: 'Vakitler’i kullanırken geçerli olan kısa ve sade kurallar.',
+    termsLead: 'Noorday’i kullanırken geçerli olan kısa ve sade kurallar.',
     termsSum: [ ['sunHorizon','Ücretsiz, reklam destekli'], ['mosque','Resmî ilanlar esastır'], ['compass','Kıble pusulaya bağlıdır'], ['books','Fetva kaynağı değildir'] ],
     terms: [
-      ['sunHorizon','Hizmet', 'Vakitler; namaz vakitleri, kıble, Kur’an, hadis, dua ve ibadet hatırlatmaları sunan ücretsiz, reklam destekli bir uygulamadır.'],
+      ['sunHorizon','Hizmet', 'Noorday; namaz vakitleri, kıble, Kur’an, hadis, dua ve ibadet hatırlatmaları sunan ücretsiz, reklam destekli bir uygulamadır.'],
       ['clock','Vakitlerin doğruluğu', 'Vakitler bulunduğun ülkede yaygın olan resmî yöntemle hesaplanır, Türkiye’de mümkün olduğunda Diyanet’in ilçe tablosu kullanılır. Yine de yerel resmî dinî kurumun ilan ettiği vakitler esastır. Kerahat ve seferîlik bilgileri yaklaşıktır.'],
       ['books','İçerik', 'Kur’an metni, mealler ve hadis çevirileri belirtilen kaynaklardan alınır. Uygulama tek başına bir fetva kaynağı değildir; dinî konularda yetkili kurumlara danışmanı öneririz.'],
       ['compass','Kıble ve harita', 'Kıble yönü telefonunun pusula sensörüne bağlıdır; manyetik parazit sapmaya yol açabilir. Önemli durumlarda yerel cami ya da resmî kaynaklarla teyit et.'],
@@ -6330,16 +6330,16 @@ const LEGAL = {
     privacy: [
       ['pin','Location', 'We use your location (latitude/longitude) for prayer times, qibla, nearby mosques and the traveller notice. Your chosen place and home location are stored only on your phone. With “Follow my location” on, your position is checked every few minutes while the app is open; it is never accessed while the app is closed.'],
       ['globe','Services the app contacts', 'Only what is needed is sent: coordinates to Aladhan (api.aladhan.com) for prayer times; in Türkiye, the district to the EzanVakti service (ezanvakti.emushaf.net) for Diyanet times; coordinates to BigDataCloud to name your location; city searches to Open-Meteo; coordinates to OpenStreetMap Overpass servers (overpass-api.de and mirrors) for nearby mosques. Recitations stream from everyayah.com and islamic.network and translated hadiths come from HadeethEnc.com and the Arabic texts of the hadith collections download from jsDelivr/GitHub. Qur’an translations ship inside the app (QuranEnc.com). These services use the data only to answer the request.'],
-      ['megaphone','Advertising (Google AdMob)', 'Vakitler is free and shows Google AdMob ads. No full-screen ads appear while reading the Qur’an, on dua and dhikr screens, or close to prayer times. AdMob may process device identifiers (the advertising ID/IDFA if you allow it), IP address and approximate location derived from it, to serve and measure ads and prevent fraud. If you don’t allow “App Tracking”, ads are non-personalised. In the EEA, the UK and Switzerland, consent for ads is asked with Google’s consent form; you can change it in Settings › “Ad privacy choices”. The app only requests ads rated for general audiences; alcohol, gambling and similar categories are blocked. Details: policies.google.com/privacy'],
+      ['megaphone','Advertising (Google AdMob)', 'Noorday is free and shows Google AdMob ads. No full-screen ads appear while reading the Qur’an, on dua and dhikr screens, or close to prayer times. AdMob may process device identifiers (the advertising ID/IDFA if you allow it), IP address and approximate location derived from it, to serve and measure ads and prevent fraud. If you don’t allow “App Tracking”, ads are non-personalised. In the EEA, the UK and Switzerland, consent for ads is asked with Google’s consent form; you can change it in Settings › “Ad privacy choices”. The app only requests ads rated for general audiences; alcohol, gambling and similar categories are blocked. Details: policies.google.com/privacy'],
       ['lock','Data kept on your phone', 'Your name, settings, bookmarks, prayer/fasting/missed-prayer/goal/dhikr records, excused-mode status and the rating you give are stored only on your phone and never sent to us.'],
       ['bell','Notifications', 'Prayer, suhoor and holy-night alerts are scheduled and run on your phone; which ones you enabled is not shared with anyone.'],
-      ['trash','Your choices', 'You can turn off location, notification and tracking permissions at any time in your phone settings. Settings › “Delete my data” erases all Vakitler data on the phone; uninstalling does the same.'],
+      ['trash','Your choices', 'You can turn off location, notification and tracking permissions at any time in your phone settings. Settings › “Delete my data” erases all Noorday data on the phone; uninstalling does the same.'],
       ['mail','Contact', 'Questions: tahacanyoney@gmail.com']
     ],
-    termsLead: 'Short, plain rules for using Vakitler.',
+    termsLead: 'Short, plain rules for using Noorday.',
     termsSum: [ ['sunHorizon','Free, ad-supported'], ['mosque','Official announcements prevail'], ['compass','Qibla depends on your compass'], ['books','Not a source of fatwa'] ],
     terms: [
-      ['sunHorizon','Service', 'Vakitler is a free, ad-supported app offering prayer times, qibla, Qur’an, hadith, duas and worship reminders.'],
+      ['sunHorizon','Service', 'Noorday is a free, ad-supported app offering prayer times, qibla, Qur’an, hadith, duas and worship reminders.'],
       ['clock','Accuracy of times', 'Times use the official method common in your country; in Türkiye, Diyanet’s district table is used when available. The times announced by your local religious authority always prevail. Disliked-time and traveller information is approximate.'],
       ['books','Content', 'Qur’an text, translations and hadith translations come from the sources named in the app. The app is not a source of religious rulings; please consult qualified authorities.'],
       ['compass','Qibla and map', 'The qibla direction depends on your phone’s compass; magnetic interference can cause deviations. Please confirm with a local mosque or official source when it matters.'],
@@ -6374,7 +6374,7 @@ function renderAbout(body){
         <circle cx="250" cy="74" r="40" fill="url(#abs)"/><circle cx="250" cy="74" r="13" fill="#FFF3D6"/>
         <path d="M0 200 L0 182 Q40 170 70 182 L70 160 Q80 140 90 160 L90 182 Q120 165 150 176 L150 150 A22 22 0 0 1 194 150 L194 176 Q230 164 262 180 L262 158 Q270 140 278 158 L278 182 Q320 170 360 184 L360 200 Z" fill="#0B1433" opacity=".9"/>
       </svg>
-      <div class="ab-id"><div class="ab-icon">${svgIcon('sunHorizon')}</div><h3>Vakitler</h3><span>${escHtml(t('versionLabel'))} 3.6 · ${escHtml(t('aboutTagline'))}</span></div>
+      <div class="ab-id"><div class="ab-icon">${svgIcon('sunHorizon')}</div><h3>Noorday</h3><span>${escHtml(t('versionLabel'))} 3.6 · ${escHtml(t('aboutTagline'))}</span></div>
     </section>
     <div class="ab-stats">${ABOUT_STATS.map(([n,k])=>`<div><b>${n}</b><small>${escHtml(t(k))}</small></div>`).join('')}</div>
     <p class="ab-text">${escHtml(t('aboutText'))}</p>
@@ -6396,7 +6396,7 @@ function renderAbout(body){
       <button type="button" onclick="openSub('gizlilik', t('settings_privacy_policy'), ()=>openSub('hakkinda', t('settings_about'), ()=>showScreen('menu')))">${svgIcon('lock')}<span>${escHtml(t('settings_privacy_policy'))}</span></button>
       <button type="button" onclick="openSub('sartlar', t('settings_terms'), ()=>openSub('hakkinda', t('settings_about'), ()=>showScreen('menu')))">${svgIcon('file')}<span>${escHtml(t('settings_terms'))}</span></button>
     </div>
-    <div class="disclaimer">${escHtml(SUPPORT_EMAIL)} · © ${new Date().getFullYear()} Vakitler</div>`;
+    <div class="disclaimer">${escHtml(SUPPORT_EMAIL)} · © ${new Date().getFullYear()} Noorday</div>`;
 }
 /* ---- Rate us: 1–5 stars kept on the phone; Apple's own review sheet is offered to everyone (no gating) ---- */
 let myRating = parseInt(lsGetSafe ? lsGetSafe('vakitler_rating','0') : '0',10) || 0;
@@ -6416,7 +6416,7 @@ async function submitRating(){
   const note=((document.getElementById('rateNote')||{}).value||'').trim();
   showToast(t('rateThanks'));
   try{ const R = window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() && window.Capacitor.Plugins && window.Capacitor.Plugins.InAppReview; if(R && R.requestReview) await R.requestReview(); }catch(e){}
-  if(note){ const url=`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('[Vakitler] '+myRating+'/5')}&body=${encodeURIComponent(note+'\n\n—\nVakitler 3.6 · '+appLang)}`; setTimeout(()=>{ window.location.href=url; }, 600); }
+  if(note){ const url=`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('[Noorday] '+myRating+'/5')}&body=${encodeURIComponent(note+'\n\n—\nNoorday 3.6 · '+appLang)}`; setTimeout(()=>{ window.location.href=url; }, 600); }
 }
 
 /* =========================================================
@@ -7894,7 +7894,7 @@ function dailyShareText(kind){
   const h=dailyItem('nawawi'); return h ? `${hadithText(h)}\n— ${hadithRef(h)}` : '';
 }
 async function shareDaily(kind){
-  const text = dailyShareText(kind) + '\n\nVakitler';
+  const text = dailyShareText(kind) + '\n\nNoorday';
   const card = cardFor(kind);
   if(card){ await shareCardImage(card, text); return; }
   try{
@@ -7907,7 +7907,7 @@ async function shareDaily(kind){
 function copyDaily(kind){ copyText(dailyShareText(kind)); }
 function duaText(i){ const d=(dailyDB().dua||[])[i]; return d ? `${d.ar}\n\n${appLang==='ar'?'':qText(d)+'\n'}— ${qRef(d)}` : ''; }
 function copyDua(i){ copyText(duaText(i)); }
-async function shareDua(i){ const d=(dailyDB().dua||[])[i]; if(!d) return; await shareCardImage({ kind:t('menu_dualar'), ar:d.ar, tr: appLang==='ar'?'':qText(d), ref:qRef(d) }, duaText(i)+'\n\nVakitler'); }
+async function shareDua(i){ const d=(dailyDB().dua||[])[i]; if(!d) return; await shareCardImage({ kind:t('menu_dualar'), ar:d.ar, tr: appLang==='ar'?'':qText(d), ref:qRef(d) }, duaText(i)+'\n\nNoorday'); }
 
 /* =========================================================
    SHAREABLE IMAGE CARDS (ayah / hadith / dua) — 1080×1350 PNG
@@ -7961,7 +7961,7 @@ async function renderShareCard(o){
   ctx.direction = appLang==='ar' ? 'rtl' : 'ltr'; ctx.textAlign = appLang==='ar' ? 'right' : 'left';
   ctx.fillStyle='#F2B8A9'; ctx.font='600 36px Plex'; ctx.fillText(o.ref, appLang==='ar' ? W-P : P, H-P-60);
   ctx.textAlign = appLang==='ar' ? 'left' : 'right'; ctx.fillStyle='rgba(255,255,255,.6)'; ctx.font='600 32px Plex';
-  ctx.fillText('Vakitler', appLang==='ar' ? P : W-P, H-P-58);
+  ctx.fillText('Noorday', appLang==='ar' ? P : W-P, H-P-58);
   return c;
 }
 async function shareCardImage(o, fallbackText){
@@ -8234,7 +8234,7 @@ const SUB_RENDERERS = {
         <div class="list-row" onclick="replayOnboarding()"><div class="ic4" data-icon="sparkle"></div><div class="lt">${t('replayIntro')}<div class="ls">${t('replayIntroSub')}</div></div><div class="chev">›</div></div>
         <div class="list-row" id="wipeRow" onclick="wipeMyData(this)"><div class="ic4" data-icon="trash"></div><div class="lt danger">${t('wipeData')}<div class="ls">${t('wipeDataSub')}</div></div></div>
       </div></div>
-      <div class="disclaimer">Vakitler · ${t('versionLabel')} 3.0.0</div>`;
+      <div class="disclaimer">Noorday · ${t('versionLabel')} 3.0.0</div>`;
     document.getElementById('themeSwitch').classList.toggle('on', darkMode);
   },
   istatistik(body){ renderStats(body); },
@@ -8330,7 +8330,7 @@ const SUB_RENDERERS = {
 };
 
 function shareApp(){
-  const shareData = { title:'Vakitler', text:t('shareText'), url:'https://apps.apple.com/app/vakitler' };
+  const shareData = { title:'Noorday', text:t('shareText'), url:'https://apps.apple.com/app/vakitler' };
   if(navigator.share){
     navigator.share(shareData).catch(()=>{});
   } else if(navigator.clipboard){
@@ -8357,8 +8357,8 @@ const SUPPORT_EMAIL = 'tahacanyoney@gmail.com';
 function sendDestek(){
   const subj=(document.getElementById('dk_subj').value||'').trim(), m=(document.getElementById('dk_msg').value||'').trim();
   if(!m){ showToast(t('dkEmptyMsg')); return; }
-  const info = `\n\n—\nVakitler 3.0.0 · ${appLang} · ${userLoc.name||''}`;
-  const url = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('[Vakitler] '+(subj||t('dkSubject')))}&body=${encodeURIComponent(m+info)}`;
+  const info = `\n\n—\nNoorday 3.0.0 · ${appLang} · ${userLoc.name||''}`;
+  const url = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('[Noorday] '+(subj||t('dkSubject')))}&body=${encodeURIComponent(m+info)}`;
   window.location.href = url; // opens the Mail app
 }
 function convGtoH(){
