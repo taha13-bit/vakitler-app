@@ -2803,7 +2803,10 @@ const translations = {
     notifStatusLine:"%N% bildirim hazır · Sıradaki: %NEXT%",
     notifStatusNone:"Kurulu bildirim yok — yenilemek için dokun",
     notifRebuilt:"Bildirimler yeniden kuruldu",
-    hutbeIntro:"Diyanet İşleri Başkanlığı'nın bu haftaki Cuma hutbesini resmî sitesinden okuyabilirsin."
+    hutbeIntro:"Diyanet İşleri Başkanlığı'nın bu haftaki Cuma hutbesini resmî sitesinden okuyabilirsin.",
+    mosqueSlow:"Cami listesi şu an yüklenemedi. Biraz sonra tekrar dene ya da haritada ara.",
+    tryAgain:"Tekrar dene",
+    searchInMaps:"Haritada camileri ara"
   },
   en: {
     appName:'Noorday',
@@ -3198,7 +3201,10 @@ const translations = {
     notifStatusLine:"%N% ready · Next: %NEXT%",
     notifStatusNone:"Nothing scheduled — tap to rebuild",
     notifRebuilt:"Notifications rebuilt",
-    hutbeIntro:"Read this week's Friday sermon from the Presidency of Religious Affairs on its official website."
+    hutbeIntro:"Read this week's Friday sermon from the Presidency of Religious Affairs on its official website.",
+    mosqueSlow:"The mosque list couldn't load right now. Try again in a moment or search in Maps.",
+    tryAgain:"Try again",
+    searchInMaps:"Search mosques in Maps"
   },
   ar: {
     appName:'Noorday',
@@ -3593,7 +3599,10 @@ const translations = {
     notifStatusLine:"%N% جاهزة · التالي: %NEXT%",
     notifStatusNone:"لا توجد إشعارات مجدولة — اضغط لإعادة الإنشاء",
     notifRebuilt:"تمت إعادة إنشاء الإشعارات",
-    hutbeIntro:"اقرأ خطبة الجمعة لهذا الأسبوع من رئاسة الشؤون الدينية على موقعها الرسمي."
+    hutbeIntro:"اقرأ خطبة الجمعة لهذا الأسبوع من رئاسة الشؤون الدينية على موقعها الرسمي.",
+    mosqueSlow:"تعذّر تحميل قائمة المساجد الآن. حاول بعد قليل أو ابحث في الخرائط.",
+    tryAgain:"حاول مجددًا",
+    searchInMaps:"ابحث عن المساجد في الخرائط"
   },
   de: {
     appName:"Noorday",
@@ -4166,7 +4175,10 @@ const translations = {
     notifStatusLine:"%N% bereit · Nächste: %NEXT%",
     notifStatusNone:"Nichts geplant – zum Neuaufbau tippen",
     notifRebuilt:"Benachrichtigungen neu geplant",
-    hutbeIntro:"Lies die Freitagspredigt dieser Woche des Präsidiums für Religionsangelegenheiten auf der offiziellen Website."
+    hutbeIntro:"Lies die Freitagspredigt dieser Woche des Präsidiums für Religionsangelegenheiten auf der offiziellen Website.",
+    mosqueSlow:"Die Moscheeliste konnte gerade nicht geladen werden. Versuche es gleich noch einmal oder suche in Karten.",
+    tryAgain:"Erneut versuchen",
+    searchInMaps:"Moscheen in Karten suchen"
   },
   fr: {
     appName:"Noorday",
@@ -4739,7 +4751,10 @@ const translations = {
     notifStatusLine:"%N% prêtes · Prochaine : %NEXT%",
     notifStatusNone:"Rien de programmé — touchez pour reconstruire",
     notifRebuilt:"Notifications reprogrammées",
-    hutbeIntro:"Lisez le sermon du vendredi de cette semaine de la Présidence des affaires religieuses sur son site officiel."
+    hutbeIntro:"Lisez le sermon du vendredi de cette semaine de la Présidence des affaires religieuses sur son site officiel.",
+    mosqueSlow:"La liste des mosquées n’a pas pu se charger. Réessayez dans un instant ou cherchez dans Plans.",
+    tryAgain:"Réessayer",
+    searchInMaps:"Chercher des mosquées dans Plans"
   }
 };
 let appLang = (function(){
@@ -8590,7 +8605,20 @@ function mosqueModeLabel(){
   return gps ? t('mosqueNearYou') : t('mosqueNearArea').replace('%AREA%', locShortName() || locDisplayName().split(',')[0]);
 }
 // Public Overpass servers are often busy: ask several mirrors, staggered, and keep the first valid answer
-const OVERPASS_EPS = ['https://overpass-api.de/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter'];
+const OVERPASS_EPS = ['https://overpass-api.de/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter','https://overpass.openstreetmap.ru/api/interpreter','https://z.overpass-api.de/api/interpreter'];
+// on the phone, go through the native HTTP stack (no browser CORS rules, more reliable on mobile networks)
+async function overpassOne(ep, q, signal){
+  const CH = window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() && window.Capacitor.Plugins && window.Capacitor.Plugins.CapacitorHttp;
+  if(CH && CH.post){
+    const r = await CH.post({ url:ep, headers:{'Content-Type':'application/x-www-form-urlencoded','Accept':'application/json'}, data:'data='+encodeURIComponent(q), connectTimeout:15000, readTimeout:25000 });
+    if(r.status<200 || r.status>=300) throw new Error('http '+r.status);
+    const j = typeof r.data==='string' ? JSON.parse(r.data) : r.data;
+    if(!j || !Array.isArray(j.elements)) throw new Error('bad'); return j.elements;
+  }
+  const res = await fetch(ep, { method:'POST', signal, headers:{'Content-Type':'application/x-www-form-urlencoded'}, body:'data='+encodeURIComponent(q) });
+  if(!res.ok) throw new Error('http '+res.status);
+  const j = await res.json(); if(!j || !Array.isArray(j.elements)) throw new Error('bad'); return j.elements;
+}
 function overpass(q){
   return new Promise((resolve, reject)=>{
     const ctls=[]; let done=false, failed=0;
@@ -8599,14 +8627,9 @@ function overpass(q){
       if(done) return;
       const c = window.AbortController ? new AbortController() : null; if(c) ctls.push(c);
       const to = setTimeout(()=>{ if(c) c.abort(); }, 25000);
-      try{
-        const res = await fetch(ep, { method:'POST', signal:c?c.signal:undefined, headers:{'Content-Type':'application/x-www-form-urlencoded'}, body:'data='+encodeURIComponent(q) });
-        if(!res.ok) throw new Error('http '+res.status);
-        const j = await res.json(); if(!j || !Array.isArray(j.elements)) throw new Error('bad');
-        finish(true, j.elements);
-      }catch(e){ finish(false); }
+      try{ finish(true, await overpassOne(ep, q, c?c.signal:undefined)); }catch(e){ finish(false); }
       finally{ clearTimeout(to); }
-    }, i*4000));
+    }, i*2500));
   });
 }
 function osmToMosques(els){
@@ -8630,22 +8653,36 @@ async function findMosques(){
     // nearest first, around the phone's position (GPS) or the chosen district's centre; widen until enough are found
     const key = userLoc.lat.toFixed(3)+','+userLoc.lng.toFixed(3);
     const hit = findMosques._cache && findMosques._cache.key===key && Date.now()-findMosques._cache.at < 30*60000 ? findMosques._cache.els : null;
+    const lsKey='vakitler_mosq_'+key;
     if(hit) els = hit;
     else{
+      let got=null;
       for(const r of [2500, 6000, 15000]){
-        els = await overpass(`[out:json][timeout:20];nwr${sel}(around:${r},${userLoc.lat},${userLoc.lng});out center 300;`);
+        try{ got = await overpass(`[out:json][timeout:20];nwr${sel}(around:${r},${userLoc.lat},${userLoc.lng});out center 300;`); }
+        catch(e){ if(got) break; throw e; }
         if(my!==mosqueSeq) return;
-        if(els.length>=10) break;
+        if(got.length>=10) break;
       }
+      els = got || [];
       findMosques._cache = { key, at:Date.now(), els };
+      try{ localStorage.setItem(lsKey, JSON.stringify(els.slice(0,150))); }catch(e){}
     }
     if(my!==mosqueSeq) return;
     mosqueList = osmToMosques(els);
     renderMosqueList();
   }catch(e){
     if(my!==mosqueSeq) return;
-    wrap.innerHTML = `<div class="empty">${escHtml(t('mapServiceUnreachable'))}</div>`;
+    let saved=null; try{ saved=JSON.parse(localStorage.getItem('vakitler_mosq_'+userLoc.lat.toFixed(3)+','+userLoc.lng.toFixed(3))||'null'); }catch(_){}
+    if(saved && saved.length){ mosqueList = osmToMosques(saved); renderMosqueList(); return; }
+    wrap.innerHTML = `<div class="empty">${escHtml(t('mosqueSlow'))}</div>
+      <div class="perm-btn" onclick="findMosques()">${escHtml(t('tryAgain'))}</div>
+      <div class="perm-btn" style="background:var(--surface);color:var(--primary);box-shadow:0 0 0 1px var(--line)" onclick="openMapsMosqueSearch()">${escHtml(t('searchInMaps'))}</div>`;
   }
+}
+function openMapsMosqueSearch(){
+  const isApple = /iPhone|iPad|Macintosh/.test(navigator.userAgent);
+  const q = encodeURIComponent(t('mosqueWord'));
+  window.open(isApple ? `https://maps.apple.com/?q=${q}&sll=${userLoc.lat},${userLoc.lng}&z=14` : `https://www.google.com/maps/search/${q}/@${userLoc.lat},${userLoc.lng},14z`, '_blank');
 }
 function mosqueDirections(i){
   const m=mosqueList[i]; if(!m) return;
