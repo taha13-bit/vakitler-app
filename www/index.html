@@ -2813,7 +2813,9 @@ const translations = {
     searchInMaps:"Haritada camileri ara",
     libraryIntroTr:"Konulara göre açıklamalı hadisler; Buhârî, Müslim ve diğer kaynaklardan seçilmiş, uzman heyetin çevirisiyle.",
     hadithSourceNoteTr:"Çeviriler ve açıklamalar HadeethEnc.com'dan (Rowwad Tercüme Merkezi) olduğu gibi alınır.",
-    sourceWord:"Kaynak"
+    sourceWord:"Kaynak",
+    notifTitleV:"%NAME% Ezanı",
+    notifBodyV:"Haydi namaza · %WHERE%"
   },
   en: {
     appName:'Noorday',
@@ -3214,7 +3216,9 @@ const translations = {
     searchInMaps:"Search mosques in Maps",
     libraryIntroTr:"Hadiths by topic with explanations, selected from al-Bukhari, Muslim and other sources, translated by a team of specialists.",
     hadithSourceNoteTr:"Translations and explanations are taken as published by HadeethEnc.com (Rowwad Translation Center).",
-    sourceWord:"Source"
+    sourceWord:"Source",
+    notifTitleV:"Time for %NAME%",
+    notifBodyV:"Come to prayer · %WHERE%"
   },
   ar: {
     appName:'Noorday',
@@ -3615,7 +3619,9 @@ const translations = {
     searchInMaps:"ابحث عن المساجد في الخرائط",
     libraryIntroTr:"",
     hadithSourceNoteTr:"",
-    sourceWord:"المصدر"
+    sourceWord:"المصدر",
+    notifTitleV:"حان وقت %NAME%",
+    notifBodyV:"حيّ على الصلاة · %WHERE%"
   },
   de: {
     appName:"Noorday",
@@ -4194,7 +4200,9 @@ const translations = {
     searchInMaps:"Moscheen in Karten suchen",
     libraryIntroTr:"Hadithe nach Themen mit Erläuterungen, ausgewählt aus al-Buchari, Muslim und weiteren Quellen, übersetzt von einem Fachteam.",
     hadithSourceNoteTr:"Übersetzungen und Erläuterungen werden unverändert von HadeethEnc.com (Rowwad-Übersetzungszentrum) übernommen.",
-    sourceWord:"Quelle"
+    sourceWord:"Quelle",
+    notifTitleV:"Zeit für %NAME%",
+    notifBodyV:"Komm zum Gebet · %WHERE%"
   },
   fr: {
     appName:"Noorday",
@@ -4773,7 +4781,9 @@ const translations = {
     searchInMaps:"Chercher des mosquées dans Plans",
     libraryIntroTr:"Des hadiths par thème avec explications, choisis dans al-Boukhari, Mouslim et d’autres sources, traduits par une équipe de spécialistes.",
     hadithSourceNoteTr:"Les traductions et explications proviennent telles quelles de HadeethEnc.com (Centre de traduction Rowwad).",
-    sourceWord:"Source"
+    sourceWord:"Source",
+    notifTitleV:"L’heure de %NAME%",
+    notifBodyV:"Venez à la prière · %WHERE%"
   }
 };
 let appLang = (function(){
@@ -5605,7 +5615,7 @@ async function scheduleNotifications(force){
     const nDays = Math.max(1, Math.min(NOTIF_MAX_DAYS, Math.floor(NOTIF_BUDGET/perDay)));
     const days = await upcomingDays(nDays);
     const now = Date.now(); const list = [];
-    const place = locDisplayName ? (locDisplayName().split(',')[0] || '') : '';
+    const place = (typeof locShortName==='function' && locShortName()) || (locDisplayName().split(',')[0] || ''); // district only, e.g. "Küçükçekmece" or "Rize Merkez"
     days.forEach((day, di)=>{
       if(sahurReminderOn && day.tm.imsak){
         const h = hijriForDate(new Date(day.y, day.mo-1, day.d, 12));
@@ -5621,7 +5631,7 @@ async function scheduleNotifications(force){
         const pref = notifPrefs[k];
         if(at.getTime() > now + 5000){
           const snd = pref.sound==='ezan' ? { sound:melodyFile(pref) } : pref.sound==='sessiz' ? { sound:'sessiz.wav' } : {};
-          list.push({ ...snd, id: 1000 + di*20 + ki*2, title: t('toastTimeIn').replace('%NAME%', name), body: place ? t('notifBodyAt').replace('%PLACE%', place).replace('%TIME%', fmt(tm)) : fmt(tm),
+          list.push({ ...snd, id: 1000 + di*20 + ki*2, title: t('notifTitleV').replace('%NAME%', name), body: t('notifBodyV').replace('%WHERE%', place ? place+' · '+fmt(tm) : fmt(tm)),
             schedule:{ at, allowWhileIdle:true }, threadIdentifier:'vakit', actionTypeId:'VAKIT', extra:{k, dk: dateKey(at)} });
         }
         if(pref.offset>0){
