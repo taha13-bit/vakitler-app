@@ -8,6 +8,14 @@
 	<string>$(CAPACITOR_DEBUG)</string>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>tr</string>
+		<string>en</string>
+		<string>ar</string>
+		<string>de</string>
+		<string>fr</string>
+	</array>
 	<key>CFBundleDisplayName</key>
         <string>Noorday</string>
 	<key>CFBundleExecutable</key>

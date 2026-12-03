@@ -2,7 +2,24 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<script>
+  // returning users: hide the welcome flow before the first paint so it never flashes on launch
+  try{ if(localStorage.getItem('vakitler_onboarded')==='1') document.documentElement.classList.add('onb-skip'); }catch(e){}
+  // keep the screen at a fixed size: no double-tap or pinch zoom of the whole page
+  document.addEventListener('gesturestart', function(e){ e.preventDefault(); }, {passive:false});
+  document.addEventListener('dblclick', function(e){ e.preventDefault(); }, {passive:false});
+</script>
+<style>
+  html.onb-skip #onboarding{ display:none !important; }
+.juz-sure-h{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin:18px 0 6px; padding:12px 14px; border-radius:14px; background:var(--card,#fff); border:1px solid var(--line); color:var(--ink); font-size:15px; }
+.juz-sure-h b{ font-weight:600; }
+.juz-sure-h span{ font-family:var(--font-quran); font-size:20px; color:var(--muted); }
+.juz-sure-h:first-child{ margin-top:4px; }
+
+  html, body{ touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  input, select, textarea{ font-size: max(16px, 1em); }
+</style>
 <title>Noorday</title>
 <script>
   // Full-screen layout on real phones / inside the native app; keep the phone mock-up only for desktop preview
@@ -1871,7 +1888,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       <div class="consent-links"><span onclick="onbShowLegal('gizlilik', t('onb5_privacy'))" data-i18n="onb5_privacy">Gizlilik Politikası</span><span onclick="onbShowLegal('sartlar', t('onb5_terms'))" data-i18n="onb5_terms">Kullanım Şartları</span></div>
       <div class="consent-check" onclick="toggleConsent()"><div class="cb" id="consentCb"></div><span data-i18n="onb5_consent">Uygulamayı kullanarak <b>Gizlilik Politikası</b>'nı ve <b>Kullanım Şartları</b>'nı okuduğumu ve kabul ettiğimi onaylıyorum.</span></div>
       <button class="obtn p" id="consentBtn" onclick="onbFinish()" disabled data-i18n="onb5_btn">Kabul Et ve Devam Et</button>
-      <div class="ostatus">Noorday · Sürüm 1.0</div>
+      <div class="ostatus">Noorday · Sürüm 1.0.1</div>
     </div>
 
     <!-- STEP 6 — celebration / ready -->
@@ -6503,7 +6520,7 @@ function renderAbout(body){
         <circle cx="250" cy="74" r="40" fill="url(#abs)"/><circle cx="250" cy="74" r="13" fill="#FFF3D6"/>
         <path d="M0 200 L0 182 Q40 170 70 182 L70 160 Q80 140 90 160 L90 182 Q120 165 150 176 L150 150 A22 22 0 0 1 194 150 L194 176 Q230 164 262 180 L262 158 Q270 140 278 158 L278 182 Q320 170 360 184 L360 200 Z" fill="#0B1433" opacity=".9"/>
       </svg>
-      <div class="ab-id"><div class="ab-icon">${svgIcon('sunHorizon')}</div><h3>Noorday</h3><span>${escHtml(t('versionLabel'))} 1.0 · ${escHtml(t('aboutTagline'))}</span></div>
+      <div class="ab-id"><div class="ab-icon">${svgIcon('sunHorizon')}</div><h3>Noorday</h3><span>${escHtml(t('versionLabel'))} 1.0.1 · ${escHtml(t('aboutTagline'))}</span></div>
     </section>
     <div class="ab-stats">${ABOUT_STATS.map(([n,k])=>[k==='statHadith' && appLang!=='ar' ? '2.500+' : n, k]).map(([n,k])=>`<div><b>${n}</b><small>${escHtml(t(k))}</small></div>`).join('')}</div>
     <p class="ab-text">${escHtml(t('aboutText'))}</p>
@@ -6514,10 +6531,10 @@ function renderAbout(body){
     <h4 class="ab-h">${escHtml(t('aboutSources'))}</h4>
     <ul class="ab-credits">
       <li><b>${escHtml(t('creditTimes'))}</b><span>Diyanet İşleri Başkanlığı (EzanVakti), Aladhan</span></li>
-      <li><b>${escHtml(t('creditQuran'))}</b><span>King Fahd Complex (Hafs) · ${escHtml(QURAN_TR_SOURCE[quranTrCode()]||'QuranEnc.com')}</span></li>
+      <li><b>${escHtml(t('creditQuran'))}</b><span>King Fahd Complex (Hafs) · Tanzil.net · ${escHtml(QURAN_TR_SOURCE[quranTrCode()]||'QuranEnc.com')}</span></li>
       <li><b>${escHtml(t('creditAdhan'))}</b><span>${escHtml(t('creditMelodySrc'))}</span></li>
       <li><b>${escHtml(t('creditHadith'))}</b><span>HadeethEnc.com (Rowwad) · fawazahmed0/hadith-api</span></li>
-      <li><b>${escHtml(t('creditAudio'))}</b><span>islamic.network</span></li>
+      <li><b>${escHtml(t('creditAudio'))}</b><span>everyayah.com · islamic.network</span></li>
       <li><b>${escHtml(t('creditMaps'))}</b><span>OpenStreetMap, Natural Earth, Leaflet</span></li>
       <li><b>${escHtml(t('creditPhotos'))}</b><span>Unsplash, Pexels</span></li>
     </ul>
@@ -6834,6 +6851,14 @@ function restoreState(){
     if(typeof o.tesbihTarget==='number') tesbihTarget=o.tesbihTarget;
     if(typeof o.reminderOn==='boolean') reminderOn=o.reminderOn;
   }catch(e){}
+  // 1.0.1: make sure the İmsak (Fajr) alert rings with the melody and shows a notification, like the other prayers
+  try{
+    if(lsGet('vakitler_mig_imsak101')!=='1'){
+      const ref = notifPrefs.ogle || {};
+      notifPrefs.imsak = Object.assign({offset:0}, notifPrefs.imsak, { on:true, sound:'ezan', mel: ref.mel || (notifPrefs.imsak && notifPrefs.imsak.mel) || 1 });
+      lsSet('vakitler_mig_imsak101','1');
+    }
+  }catch(e){}
 }
 let lastSnapshot = '';
 function persistStateIfChanged(){
@@ -6872,7 +6897,7 @@ function updateClock(){ const d=new Date(); document.getElementById('clock').tex
 document.getElementById('reminderBtn').onclick=()=>{
   reminderOn=!reminderOn; document.getElementById('remTitle').textContent=reminderOn?t('reminderOnTitle'):t('reminderTitle'); renderVakitler();
 };
-function goToAyah(){ showScreen('kuran'); const idx=AYETLER[dayOfYear(new Date())%AYETLER.length].idx; setTimeout(()=>openReading(idx),50); }
+function goToAyah(){ showScreen('kuran'); const idx=AYETLER[(dayOfYear(new Date())+userSeed())%AYETLER.length].idx; setTimeout(()=>openReading(idx),50); }
 
 /* =========================================================
    QURAN TAB
@@ -6891,14 +6916,32 @@ function renderSureList(){
     row.onclick=()=>openReading(idx); wrap.appendChild(row);
   });
 }
+function juzSegments(n){
+  // [[surahIdx, fromAyah, toAyah], ...] for juz n (1..30), Medina/KFGQPC division
+  const [s0,a0]=JUZ_START[n-1];
+  let s1, a1;
+  if(n<30){ const [ns,na]=JUZ_START[n]; if(na>1){ s1=ns; a1=na-1; } else { s1=ns-1; a1=SURAHS[s1-1][3]; } }
+  else { s1=114; a1=SURAHS[113][3]; }
+  const segs=[];
+  for(let sn=s0; sn<=s1; sn++){
+    const from = sn===s0 ? a0 : 1, to = sn===s1 ? a1 : SURAHS[sn-1][3];
+    if(to>=from) segs.push([sn-1, from, to]);
+  }
+  return segs;
+}
+function juzRangeLabel(n){
+  const g=juzSegments(n); const f=g[0], l=g[g.length-1];
+  return `${surahName(f[0])} ${f[1]} – ${surahName(l[0])} ${l[2]}`;
+}
 function renderCuzList(){
   const wrap=document.getElementById('cuzList'); wrap.innerHTML='';
-  CUZLER.forEach(([num,desc])=>{
-    const row=document.createElement('div'); row.className='sure-row';
-    row.innerHTML=`<div class="sure-num">${num}</div><div class="sure-info"><div class="tr">${num}. ${t('juzWord')}</div><div class="ay">${desc}</div></div><div style="color:var(--muted)">›</div>`;
-    const js=JUZ_START[num-1]; if(js) row.onclick=()=>openReadingAt(js[0]-1, js[1]);
+  for(let num=1; num<=30; num++){
+    const row=document.createElement('div'); row.className='sure-row'+(juzMode===num?' active':'');
+    const done = Array.isArray(hatimState) && hatimState[num-1];
+    row.innerHTML=`<div class="sure-num">${num}</div><div class="sure-info"><div class="tr">${num}. ${t('juzWord')}${done?' ✓':''}</div><div class="ay">${escHtml(juzRangeLabel(num))}</div></div><div style="color:var(--muted)">›</div>`;
+    row.onclick=()=>openJuz(num);
     wrap.appendChild(row);
-  });
+  }
 }
 function renderBookmarks(){
   const wrap=document.getElementById('bookmarkList');
@@ -6984,8 +7027,87 @@ async function ensureSurah(idx){
     if(currentSure===idx){ updateReadNote(); renderAyahList(true); }
   }
 }
+/* ---- Juz reading: the whole juz in one continuous page, across surahs ---- */
+let juzMode = null;     // juz number while reading a juz, otherwise null
+let juzSeq = [];        // [[surahIdx, ayah], ...] in reading order
+let juzPos = 0;         // index into juzSeq of the current ayah
+async function openJuz(n){
+  stopRecitation();
+  juzMode=n; juzSeq=[];
+  const segs=juzSegments(n);
+  segs.forEach(([idx,f,to])=>{ for(let a=f;a<=to;a++) juzSeq.push([idx,a]); });
+  // continue where the reader left off inside this juz, if anywhere
+  let saved=0; try{ saved=+(localStorage.getItem('vakitler_juzpos_'+n)||0); }catch(e){}
+  juzPos = (saved>0 && saved<juzSeq.length) ? saved : 0;
+  currentSure=segs[0][0];
+  document.getElementById('readTitle').textContent=`${n}. ${t('juzWord')}`;
+  document.getElementById('readMeta').textContent=juzRangeLabel(n);
+  const bm=document.getElementById('bmBtn'); if(bm) bm.style.display='none';
+  renderReadTools(); applyQScale();
+  document.getElementById('ayahList').innerHTML=`<div class="ayah-row"><div class="ayah-text" style="color:var(--muted);">${escHtml(t('loadingDots'))}</div></div>`;
+  showScreen('reading');
+  const tc=quranTrCode();
+  try{ await Promise.all(segs.map(([idx])=>Promise.all([surahEdition('ar', idx), tc ? surahEdition(tc, idx) : null]))); await loadQuranNotes(tc); }
+  catch(e){ if(juzMode===n) document.getElementById('ayahList').innerHTML=`<div class="ayah-row"><div class="ayah-text" style="color:var(--muted);">${escHtml(t('readNoteFailed'))}</div></div>`; return; }
+  if(juzMode!==n) return;
+  const el=document.getElementById('readNote'); if(el) el.textContent = tc ? t('readNoteBundled').replace('%SRC%', QURAN_TR_SOURCE[tc]) : t('readNoteBundledAr');
+  renderJuzList(true);
+}
+function renderJuzList(scroll){
+  const wrap=document.getElementById('ayahList'); if(!juzMode) return;
+  const notes = quranNotes[quranTrCode()] || null;
+  const trHtml = tr => escHtml(tr).replace(/\[(\d+)\]/g,'<sup class="fn-ref">$1</sup>');
+  let html=''; let prevIdx=-1;
+  juzSeq.forEach(([idx,n],pos)=>{
+    const txt=surahText(idx); if(!txt) return;
+    if(idx!==prevIdx){
+      prevIdx=idx;
+      html += `<div class="juz-sure-h"><b>${escHtml(surahName(idx))}</b>${appLang==='ar'?'':`<span dir="rtl" lang="ar">${escHtml(SURAHS[idx][2]||'')}</span>`}</div>`;
+      if(n===1 && idx!==0 && idx!==8) html += `<div class="bismillah" dir="rtl" lang="ar">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</div>`;
+    }
+    const [ar,tr]=txt[n-1]||['',''];
+    const fn = notes && notes[idx+':'+(n-1)];
+    html += `<div class="ayah-row${pos<=juzPos?' done':''}${pos===juzPos?' cur':''}" data-p="${pos}" onclick="markJuzPos(${pos})">
+      <div class="ayah-badge">${n}</div>
+      <div class="ayah-text"><div class="ayah-ar" dir="rtl" lang="ar">${escHtml(ar)}</div>${tr?`<div class="ayah-tr">${trHtml(tr)}</div>`:''}${fn?`<details class="ayah-fn" onclick="event.stopPropagation()"><summary>${escHtml(t('footnote'))}</summary><p>${escHtml(fn)}</p></details>`:''}</div>
+    </div>`;
+  });
+  wrap.innerHTML=html;
+  if(scroll && juzPos>0) setTimeout(()=>{ const r=wrap.querySelector('.ayah-row.cur'); if(r) r.scrollIntoView({block:'center'}); }, 60);
+}
+function markJuzPos(pos){
+  if(!juzMode) return;
+  pos=Math.max(0, Math.min(juzSeq.length-1, pos)); juzPos=pos;
+  const [idx,n]=juzSeq[pos];
+  logGoal('quran');
+  readProgress[idx]=Math.max(readProgress[idx]||0, n);
+  lastRead={ index: idx, ayah: n };
+  try{ localStorage.setItem('vakitler_juzpos_'+juzMode, String(pos)); }catch(e){}
+  if(pos===juzSeq.length-1 && Array.isArray(hatimState)){ hatimState[juzMode-1]=true; }
+  document.querySelectorAll('#ayahList .ayah-row[data-p]').forEach(r=>{
+    const k=+r.dataset.p; r.classList.toggle('done', k<=pos); r.classList.toggle('cur', k===pos);
+  });
+  try{
+    document.getElementById('contName').textContent=surahName(idx)+(appLang==='tr'?' Suresi':'');
+    document.getElementById('contMeta').textContent=t('ayahNum').replace('%N%',n)+' · '+ayetUnit(SURAHS[idx][3]);
+  }catch(e){}
+}
+function playJuzAt(pos){
+  if(!juzMode || pos>=juzSeq.length){ stopRecitation(); return; }
+  const [idx,n]=juzSeq[pos]; const jm=juzMode;
+  if(!reciteAudio){ reciteAudio=new Audio(); reciteAudio.preload='auto'; }
+  reciteAudio.onended=()=>{ if(recitePlaying && juzMode===jm){ markJuzPos(pos); playJuzAt(pos+1); } };
+  const srcs=ayahAudioSources(idx,n); let ri=0;
+  reciteAudio.onerror=()=>{ if(!recitePlaying) return; ri++; if(ri<srcs.length){ reciteAudio.src=srcs[ri]; const p2=reciteAudio.play(); if(p2&&p2.catch) p2.catch(()=>{}); } else { stopRecitation(); showToast(t('reciteFailed')); } };
+  reciteAudio.src=srcs[0];
+  document.querySelectorAll('#ayahList .ayah-row.playing').forEach(r=>r.classList.remove('playing'));
+  const row=document.querySelector(`#ayahList .ayah-row[data-p="${pos}"]`);
+  if(row){ row.classList.add('playing'); row.scrollIntoView({block:'center', behavior:'smooth'}); }
+  const p=reciteAudio.play(); if(p && p.catch) p.catch(err=>{ if(recitePlaying && err && err.name==='NotAllowedError'){ stopRecitation(); } });
+}
 function openReading(idx){
   stopRecitation();
+  juzMode=null; { const bm=document.getElementById('bmBtn'); if(bm) bm.style.display=''; }
   currentSure=idx; const s=SURAHS[idx]; if(!readProgress[idx]) readProgress[idx]=1;
   document.getElementById('readTitle').textContent=surahName(idx);
   const placeKey = s[4]==='Medeni' ? 'placeMedani' : 'placeMekki';
@@ -7006,6 +7128,7 @@ function updateReadNote(){
   else el.textContent = t('readNoteLoading');
 }
 function renderAyahList(scrollToCurrent){
+  if(juzMode){ renderJuzList(scrollToCurrent); return; }
   const idx=currentSure; const s=SURAHS[idx]; const wrap=document.getElementById('ayahList');
   const cur=readProgress[idx]||1; const txt=surahText(idx);
   if(!txt){
@@ -7041,6 +7164,7 @@ function markAyah(n){
   renderSureList();
 }
 function nextAyah(){
+  if(juzMode){ markJuzPos(juzPos+1); const r=document.querySelector('#ayahList .ayah-row.cur'); if(r) r.scrollIntoView({block:'center', behavior:'smooth'}); return; }
   markAyah((readProgress[currentSure]||1)+1);
   const r=document.querySelector('#ayahList .ayah-row.cur'); if(r) r.scrollIntoView({block:'center', behavior:'smooth'});
 }
@@ -7049,7 +7173,7 @@ function toggleBookmark(){ if(bookmarks.has(currentSure)) bookmarks.delete(curre
 function updateBmBtn(){ const b=document.getElementById('bmBtn'); if(!b) return; const tx=b.querySelector('.bmtx'); if(tx) tx.textContent = bookmarks.has(currentSure)?t('bookmarked'):t('bookmarkAdd'); b.classList.toggle('on', bookmarks.has(currentSure)); }
 
 /* ---- Qur'an extras: juz starts, jump to an ayah, font size, reciters, transliteration, full-text search ---- */
-const JUZ_START = [[1,1],[2,142],[2,253],[3,93],[4,24],[4,148],[5,83],[6,111],[7,88],[8,41],[9,93],[11,6],[12,53],[15,1],[17,1],[18,75],[21,1],[23,1],[25,21],[27,56],[29,46],[33,31],[36,28],[39,32],[41,47],[46,1],[51,31],[58,1],[67,1],[78,1]];
+const JUZ_START = [[1,1],[2,142],[2,253],[3,93],[4,24],[4,148],[5,82],[6,111],[7,88],[8,41],[9,93],[11,6],[12,53],[15,1],[17,1],[18,75],[21,1],[23,1],[25,21],[27,56],[29,46],[33,31],[36,28],[39,32],[41,47],[46,1],[51,31],[58,1],[67,1],[78,1]];
 let readFocusAyah = null;
 function openReadingAt(idx, ayah){
   readFocusAyah = ayah||null;
@@ -7156,9 +7280,18 @@ function playAyah(n){
   // a failed source is retried by onerror with the next bitrate; only a blocked autoplay stops here
   const p=reciteAudio.play(); if(p && p.catch) p.catch(err=>{ if(recitePlaying && err && err.name==='NotAllowedError'){ stopRecitation(); } });
 }
+function ayahAudioSources(idx, n){
+  const rec = reciterById(reciterId); const isId = rec[0];
+  const pref = {'ar.abdurrahmaansudais':'192','ar.abdulsamad':'192','ar.saoodshuraym':'64','ar.ibrahimakhbar':'32','ar.hanirifai':'192'}[isId] || '128';
+  const g=globalAyahNumber(idx,n), p3=x=>String(x).padStart(3,'0');
+  const srcs = isId ? [pref, ...['128','192','64'].filter(r=>r!==pref)].map(r=>`https://cdn.islamic.network/quran/audio/${r}/${isId}/${g}.mp3`) : [];
+  if(rec[3]) srcs.unshift(`https://everyayah.com/data/${rec[3]}/${p3(idx+1)}${p3(n)}.mp3`);
+  return srcs;
+}
 function listenAyahs(){
   if(recitePlaying){ stopRecitation(); return; }
   recitePlaying=true; setListenBtn();
+  if(juzMode){ playJuzAt(juzPos); return; }
   const cur=readProgress[currentSure]||1;
   playAyah(cur);
 }
@@ -8004,7 +8137,14 @@ function setUserName(n){
 let DAILY = null;
 function dailyDB(){ if(!DAILY){ try{ DAILY = JSON.parse(document.getElementById('dailyData').textContent); }catch(e){ DAILY={ayah:[],dua:[],nawawi:[]}; } } return DAILY; }
 function dayNumber(){ const d=locToday(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())/86400000); }
-function dailyItem(kind){ const list=dailyDB()[kind]; if(!list||!list.length) return null; const off={ayah:0, dua:11, nawawi:5}[kind]||0; return list[(dayNumber()+off) % list.length]; }
+// every install gets its own random starting point, so friends see a different verse/dua/hadith on the same day (still changes daily)
+function userSeed(){
+  if(userSeed._v!=null) return userSeed._v;
+  let v=null; try{ v=localStorage.getItem('vakitler_seed'); }catch(e){}
+  if(v==null || isNaN(+v)){ v=String(Math.floor(Math.random()*100000)); try{ localStorage.setItem('vakitler_seed', v); }catch(e){} }
+  return (userSeed._v = +v);
+}
+function dailyItem(kind){ const list=dailyDB()[kind]; if(!list||!list.length) return null; const off={ayah:0, dua:11, nawawi:5}[kind]||0; return list[(dayNumber()+off+userSeed()) % list.length]; }
 function qText(item){ return item[appLang] || item.en; }
 function qRef(item){ return surahName(item.s-1)+' '+item.s+':'+item.a+(item.b>item.a?'–'+item.b:''); }
 function hadithText(item){ return item[appLang] || item.en; }
@@ -8142,7 +8282,7 @@ const MENU_SECTIONS = [
   { tkey:'menuSecWorship', items:[
     {ic:'bell', tkey:'menu_alarmlar', id:'alarmlar'}, {ic:'history', tkey:'menu_kazalar', id:'kazalar'},
     {ic:'moon', tkey:'menu_oruc', id:'oruc'}, {ic:'chart', tkey:'menu_istatistik', id:'istatistik'}, {ic:'sparkle', tkey:'menu_tesbihat', id:'tesbihat'}, {ic:'beads', tkey:'menu_tesbih', id:'tesbih'},
-    {ic:'bookmarkBook', tkey:'menu_hatim', id:'hatim'}, {ic:'notebook', tkey:'menu_amel', id:'amel'} ]},
+    {ic:'bookmarkBook', tkey:'menu_hatim', id:'hatim'} ]},
   { tkey:'menuSecKnowledge', items:[
     {ic:'hands', tkey:'menu_dualar', id:'dualar'}, {ic:'scroll', tkey:'menu_hadis', id:'hadis'},
     {ic:'books', tkey:'menu_kutuphane', id:'kutuphane'}, {ic:'star4', tkey:'menu_esma', id:'esma'},
@@ -8315,13 +8455,13 @@ const SUB_RENDERERS = {
       </div>`).join('')}</div>`;
   },
   hikmet(body){
-    const h = HIKMETLER[dayOfYear(new Date())%HIKMETLER.length];
+    const h = HIKMETLER[(dayOfYear(new Date())+userSeed())%HIKMETLER.length];
     body.innerHTML = `<div class="card ayet-card" style="margin:14px 16px 0;"><div class="lab">${t('hikmetOfDay')}</div><q>${h}</q></div>
       <div class="simple-list">
       ${HIKMETLER.map(x=>`<div class="info-item"><div class="id2">${x}</div></div>`).join('')}</div>`;
   },
   hadis(body){
-    const h = HADISLER[dayOfYear(new Date())%HADISLER.length];
+    const h = HADISLER[(dayOfYear(new Date())+userSeed())%HADISLER.length];
     body.innerHTML = `<div class="card ayet-card" style="margin:14px 16px 0;"><div class="lab">${t('menu_hadis')}</div><q>${h.t}</q><div class="foot"><span class="ref">${h.r}</span></div></div>
       <div class="simple-list">${HADISLER.map(x=>`<div class="info-item"><div class="it">${x.r}</div><div class="id2">${x.t}</div></div>`).join('')}</div>`;
   },
@@ -8370,7 +8510,7 @@ const SUB_RENDERERS = {
         <div class="list-row" onclick="replayOnboarding()"><div class="ic4" data-icon="sparkle"></div><div class="lt">${t('replayIntro')}<div class="ls">${t('replayIntroSub')}</div></div><div class="chev">›</div></div>
         <div class="list-row" id="wipeRow" onclick="wipeMyData(this)"><div class="ic4" data-icon="trash"></div><div class="lt danger">${t('wipeData')}<div class="ls">${t('wipeDataSub')}</div></div></div>
       </div></div>
-      <div class="disclaimer">Noorday · ${t('versionLabel')} 1.0</div>`;
+      <div class="disclaimer">Noorday · ${t('versionLabel')} 1.0.1</div>`;
     document.getElementById('themeSwitch').classList.toggle('on', darkMode);
   },
   istatistik(body){ renderStats(body); },
@@ -8964,6 +9104,7 @@ function init(){
   // returning user: skip the welcome flow and go straight to the app
   if(lsGet('vakitler_onboarded')==='1'){
     document.getElementById('onboarding').style.display='none';
+    document.documentElement.classList.remove('onb-skip'); // inline style now hides it; lets "replay welcome" show it again
     showScreen('vakitler');
     boot2();
   }
