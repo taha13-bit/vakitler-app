@@ -12,6 +12,21 @@
 </script>
 <style>
   html.onb-skip #onboarding{ display:none !important; }
+
+.upd-sheet{ position:fixed; inset:0; z-index:9999; background:rgba(10,16,40,.45); display:flex; align-items:flex-end; justify-content:center; padding:16px 16px calc(16px + env(safe-area-inset-bottom)); }
+.upd-card{ width:100%; max-width:440px; background:var(--card,#fff); color:var(--ink,#14203d); border-radius:20px; padding:20px; box-shadow:0 12px 40px rgba(0,0,0,.25); }
+.upd-title{ font-size:18px; font-weight:700; margin-bottom:8px; }
+.upd-body{ font-size:15px; line-height:1.5; color:var(--muted,#5b6680); margin-bottom:16px; }
+.upd-actions{ display:flex; gap:10px; }
+.upd-actions .btn{ flex:1; }
+
+.ayah-side{ display:flex; flex-direction:column; align-items:center; gap:10px; flex:0 0 auto; }
+.ayah-play{ width:32px; height:32px; border-radius:50%; border:1px solid var(--line); background:var(--card,#fff); color:var(--primary,#24439B); display:flex; align-items:center; justify-content:center; padding:0; cursor:pointer; }
+.ayah-play .i-pause{ display:none; }
+.ayah-row.playing .ayah-play{ background:var(--primary,#24439B); color:#fff; border-color:transparent; }
+.ayah-row.playing .ayah-play .i-play{ display:none; }
+.ayah-row.playing .ayah-play .i-pause{ display:block; }
+.recite-stop{ flex:1; }
 .juz-sure-h{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin:18px 0 6px; padding:12px 14px; border-radius:14px; background:var(--card,#fff); border:1px solid var(--line); color:var(--ink); font-size:15px; }
 .juz-sure-h b{ font-weight:600; }
 .juz-sure-h span{ font-family:var(--font-quran); font-size:20px; color:var(--muted); }
@@ -1888,7 +1903,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       <div class="consent-links"><span onclick="onbShowLegal('gizlilik', t('onb5_privacy'))" data-i18n="onb5_privacy">Gizlilik Politikası</span><span onclick="onbShowLegal('sartlar', t('onb5_terms'))" data-i18n="onb5_terms">Kullanım Şartları</span></div>
       <div class="consent-check" onclick="toggleConsent()"><div class="cb" id="consentCb"></div><span data-i18n="onb5_consent">Uygulamayı kullanarak <b>Gizlilik Politikası</b>'nı ve <b>Kullanım Şartları</b>'nı okuduğumu ve kabul ettiğimi onaylıyorum.</span></div>
       <button class="obtn p" id="consentBtn" onclick="onbFinish()" disabled data-i18n="onb5_btn">Kabul Et ve Devam Et</button>
-      <div class="ostatus">Noorday · Sürüm 1.0.1</div>
+      <div class="ostatus">Noorday · Sürüm 1.0.2</div>
     </div>
 
     <!-- STEP 6 — celebration / ready -->
@@ -2034,7 +2049,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
         <div class="ayah-list" id="ayahList"></div>
         <div class="read-actions">
           <button class="btn ghost" onclick="toggleBookmark()" id="bmBtn"><span class="ico" data-icon="bookmark"></span><span class="bmtx" data-i18n="bookmarkAdd">Yer imi ekle</span></button>
-          <button class="btn primary" onclick="nextAyah()"><span data-i18n="nextAyah">Sonraki ayet</span></button>
+          <button class="btn primary" onclick="nextAyah()" id="nextAyahBtn"><span data-i18n="nextAyah">Sonraki ayet</span></button>
+          <button class="btn primary recite-stop" onclick="stopRecitation()" id="reciteStopBtn" style="display:none"><svg viewBox="0 0 24 24" width="16" height="16" style="vertical-align:-3px;margin-right:6px"><rect x="6.5" y="5.5" width="4" height="13" rx="1" fill="currentColor"/><rect x="13.5" y="5.5" width="4" height="13" rx="1" fill="currentColor"/></svg><span id="reciteStopLab">Durdur</span></button>
         </div>
         <div class="note" id="readNote"></div>
       </div>
@@ -2170,7 +2186,7 @@ function hydrateIcons(root){
 ========================================================= */
 /* ---- Persistent storage helpers (survive app restarts) ---- */
 function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
-function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} try{ scheduleCloudBackup(k); }catch(e){} }
 const DEFAULT_LOC = { lat: 41.0082, lng: 28.9784, name: "İstanbul, Türkiye", cc:'TR', tz:'Europe/Istanbul', source:"default", parts:["İstanbul"] };
 let userLoc = (function(){
   try{
@@ -2317,6 +2333,7 @@ function getAdMob(){
 }
 let bannerHeight = 0;       // real height reported by the SDK
 let bannerShownNow = false; // banner currently on screen (not hidden)
+let bannerRetryTimer = null, interstitialRetryTimer = null;
 function setAdSpace(px){
   document.documentElement.style.setProperty('--ad-h', Math.max(0, Math.round(px||0)) + 'px');
 }
@@ -2334,7 +2351,13 @@ async function initAdMob(){
         bannerHeight = (info && info.height) || 0;
         if(bannerShownNow) setAdSpace(bannerHeight);
       });
-      AdMob.addListener('bannerAdFailedToLoad', ()=>{ bannerHeight = 0; setAdSpace(0); });
+      // no ad available right now: drop this banner and ask again in a minute (the SDK does not retry a failed banner by itself)
+      AdMob.addListener('bannerAdFailedToLoad', ()=>{
+        bannerHeight = 0; setAdSpace(0); bannerVisible = false; bannerShownNow = false;
+        try{ AdMob.removeBanner(); }catch(e){}
+        clearTimeout(bannerRetryTimer);
+        bannerRetryTimer = setTimeout(()=>{ const act=document.querySelector('.screen.active'); updateAdsForScreen(act ? act.id.replace('screen-','') : 'vakitler'); }, 60000);
+      });
     }
     // 'General' = only ads rated for all audiences (Google's strictest level); sensitive categories are blocked in the AdMob console too
     await AdMob.initialize({ initializeForTesting: ADMOB_CONFIG.TESTING, tagForChildDirectedTreatment:false, tagForUnderAgeOfConsent:false, maxAdContentRating:'General' });
@@ -2379,7 +2402,7 @@ async function prepareInterstitialAd(){
   try{
     await AdMob.prepareInterstitial({ adId: ADMOB_CONFIG.INTERSTITIAL_ID, isTesting: ADMOB_CONFIG.TESTING });
     interstitialReady = true;
-  }catch(e){ interstitialReady = false; }
+  }catch(e){ interstitialReady = false; clearTimeout(interstitialRetryTimer); interstitialRetryTimer = setTimeout(prepareInterstitialAd, 120000); }
 }
 // Respectful full-screen ads: never during worship/reading screens, never in the first
 // minutes of a session, never within 15 min of a prayer time, and at most once every 5 min.
@@ -6520,7 +6543,7 @@ function renderAbout(body){
         <circle cx="250" cy="74" r="40" fill="url(#abs)"/><circle cx="250" cy="74" r="13" fill="#FFF3D6"/>
         <path d="M0 200 L0 182 Q40 170 70 182 L70 160 Q80 140 90 160 L90 182 Q120 165 150 176 L150 150 A22 22 0 0 1 194 150 L194 176 Q230 164 262 180 L262 158 Q270 140 278 158 L278 182 Q320 170 360 184 L360 200 Z" fill="#0B1433" opacity=".9"/>
       </svg>
-      <div class="ab-id"><div class="ab-icon">${svgIcon('sunHorizon')}</div><h3>Noorday</h3><span>${escHtml(t('versionLabel'))} 1.0.1 · ${escHtml(t('aboutTagline'))}</span></div>
+      <div class="ab-id"><div class="ab-icon">${svgIcon('sunHorizon')}</div><h3>Noorday</h3><span>${escHtml(t('versionLabel'))} 1.0.2 · ${escHtml(t('aboutTagline'))}</span></div>
     </section>
     <div class="ab-stats">${ABOUT_STATS.map(([n,k])=>[k==='statHadith' && appLang!=='ar' ? '2.500+' : n, k]).map(([n,k])=>`<div><b>${n}</b><small>${escHtml(t(k))}</small></div>`).join('')}</div>
     <p class="ab-text">${escHtml(t('aboutText'))}</p>
@@ -7068,7 +7091,7 @@ function renderJuzList(scroll){
     const [ar,tr]=txt[n-1]||['',''];
     const fn = notes && notes[idx+':'+(n-1)];
     html += `<div class="ayah-row${pos<=juzPos?' done':''}${pos===juzPos?' cur':''}" data-p="${pos}" onclick="markJuzPos(${pos})">
-      <div class="ayah-badge">${n}</div>
+      <div class="ayah-side"><div class="ayah-badge">${n}</div><button class="ayah-play" type="button" aria-label="${escHtml(t('listenBtn'))}" onclick="event.stopPropagation();juzPlayToggle(${pos})"><svg class="i-play" viewBox="0 0 24 24" width="16" height="16"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg><svg class="i-pause" viewBox="0 0 24 24" width="16" height="16"><rect x="6.5" y="5.5" width="4" height="13" rx="1" fill="currentColor"/><rect x="13.5" y="5.5" width="4" height="13" rx="1" fill="currentColor"/></svg></button></div>
       <div class="ayah-text"><div class="ayah-ar" dir="rtl" lang="ar">${escHtml(ar)}</div>${tr?`<div class="ayah-tr">${trHtml(tr)}</div>`:''}${fn?`<details class="ayah-fn" onclick="event.stopPropagation()"><summary>${escHtml(t('footnote'))}</summary><p>${escHtml(fn)}</p></details>`:''}</div>
     </div>`;
   });
@@ -7082,7 +7105,7 @@ function markJuzPos(pos){
   logGoal('quran');
   readProgress[idx]=Math.max(readProgress[idx]||0, n);
   lastRead={ index: idx, ayah: n };
-  try{ localStorage.setItem('vakitler_juzpos_'+juzMode, String(pos)); }catch(e){}
+  lsSet('vakitler_juzpos_'+juzMode, String(pos));
   if(pos===juzSeq.length-1 && Array.isArray(hatimState)){ hatimState[juzMode-1]=true; }
   document.querySelectorAll('#ayahList .ayah-row[data-p]').forEach(r=>{
     const k=+r.dataset.p; r.classList.toggle('done', k<=pos); r.classList.toggle('cur', k===pos);
@@ -7095,15 +7118,13 @@ function markJuzPos(pos){
 function playJuzAt(pos){
   if(!juzMode || pos>=juzSeq.length){ stopRecitation(); return; }
   const [idx,n]=juzSeq[pos]; const jm=juzMode;
-  if(!reciteAudio){ reciteAudio=new Audio(); reciteAudio.preload='auto'; }
-  reciteAudio.onended=()=>{ if(recitePlaying && juzMode===jm){ markJuzPos(pos); playJuzAt(pos+1); } };
-  const srcs=ayahAudioSources(idx,n); let ri=0;
-  reciteAudio.onerror=()=>{ if(!recitePlaying) return; ri++; if(ri<srcs.length){ reciteAudio.src=srcs[ri]; const p2=reciteAudio.play(); if(p2&&p2.catch) p2.catch(()=>{}); } else { stopRecitation(); showToast(t('reciteFailed')); } };
-  reciteAudio.src=srcs[0];
+  reciteCurKey='j'+pos;
   document.querySelectorAll('#ayahList .ayah-row.playing').forEach(r=>r.classList.remove('playing'));
   const row=document.querySelector(`#ayahList .ayah-row[data-p="${pos}"]`);
   if(row){ row.classList.add('playing'); row.scrollIntoView({block:'center', behavior:'smooth'}); }
-  const p=reciteAudio.play(); if(p && p.catch) p.catch(err=>{ if(recitePlaying && err && err.name==='NotAllowedError'){ stopRecitation(); } });
+  updateReciteBar();
+  const nx = pos+1<juzSeq.length ? ayahAudioSources(juzSeq[pos+1][0], juzSeq[pos+1][1])[0] : null;
+  startAyahAudio(ayahAudioSources(idx,n), nx, ()=>{ if(juzMode===jm){ markJuzPos(pos); playJuzAt(pos+1); } });
 }
 function openReading(idx){
   stopRecitation();
@@ -7142,7 +7163,7 @@ function renderAyahList(scrollToCurrent){
   wrap.innerHTML = bism + txt.map(([ar,tr],i)=>{
     const n=i+1; const fn = notes && notes[idx+':'+i];
     return `<div class="ayah-row${n<=cur?' done':''}${n===cur?' cur':''}" data-n="${n}" onclick="markAyah(${n})">
-      <div class="ayah-badge">${n}</div>
+      <div class="ayah-side"><div class="ayah-badge">${n}</div><button class="ayah-play" type="button" aria-label="${escHtml(t('listenBtn'))}" onclick="event.stopPropagation();ayahPlayToggle(${n})"><svg class="i-play" viewBox="0 0 24 24" width="16" height="16"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg><svg class="i-pause" viewBox="0 0 24 24" width="16" height="16"><rect x="6.5" y="5.5" width="4" height="13" rx="1" fill="currentColor"/><rect x="13.5" y="5.5" width="4" height="13" rx="1" fill="currentColor"/></svg></button></div>
       <div class="ayah-text"><div class="ayah-ar" dir="rtl" lang="ar">${escHtml(ar)}</div>${ok&&ok[i]?`<div class="ayah-ok">${escHtml(ok[i])}</div>`:''}${tr?`<div class="ayah-tr">${trHtml(tr)}</div>`:''}${fn?`<details class="ayah-fn" onclick="event.stopPropagation()"><summary>${escHtml(t('footnote'))}</summary><p>${escHtml(fn).replace(/\n/g,'<br>')}</p></details>`:''}</div>
     </div>`;
   }).join('');
@@ -7203,7 +7224,7 @@ const RECITERS = [
 ];
 function reciterById(id){ return RECITERS.find(r=>(r[0]||r[3])===id) || RECITERS[0]; }
 function lsGetSafe(k,d){ try{ const v=localStorage.getItem(k); return v==null?d:v; }catch(e){ return d; } }
-function lsSetSafe(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+function lsSetSafe(k,v){ try{ localStorage.setItem(k,v); }catch(e){} try{ scheduleCloudBackup(k); }catch(e){} }
 let reciterId = (function(){ let r=lsGetSafe('vakitler_reciter','ar.abdurrahmaansudais'); if(r==='ar.abdulbasitmurattal') r='ar.abdulsamad'; if(r==='ar.minshawi') r='Minshawy_Murattal_128kbps'; return RECITERS.some(x=>(x[0]||x[3])===r) ? r : 'ar.abdurrahmaansudais'; })();
 let qScale = parseFloat(lsGetSafe('vakitler_qscale','1')) || 1;
 let showOkunus = false;
@@ -7254,31 +7275,47 @@ function setListenBtn(){
   const ic=b.querySelector('.ico'); if(ic) ic.innerHTML = svgIcon(recitePlaying ? 'stop' : 'speaker');
 }
 function stopRecitation(){
-  recitePlaying=false;
+  recitePlaying=false; reciteToken++; reciteCurKey=''; clearTimeout(reciteWatchdog);
   if(reciteAudio){ try{ reciteAudio.pause(); }catch(e){} reciteAudio.src=''; }
   document.querySelectorAll('#ayahList .ayah-row.playing').forEach(r=>r.classList.remove('playing'));
-  setListenBtn();
+  setListenBtn(); updateReciteBar();
+}
+/* One player for surah and juz reading. Moves on to the next ayah by itself, retries a stalled or
+   rejected play(), falls back to the mirror sources, and warms the next ayah so there is no long gap. */
+let reciteToken = 0, reciteWatchdog = null, recitePrefetch = null, reciteCurKey = '';
+function startAyahAudio(srcs, nextSrc, onEnded){
+  if(!reciteAudio){ reciteAudio=new Audio(); reciteAudio.preload='auto'; try{ reciteAudio.setAttribute('playsinline',''); }catch(e){} }
+  const a=reciteAudio, token=++reciteToken; let ri=0, started=false;
+  const alive=()=> token===reciteToken && recitePlaying;
+  const next=()=>{ if(!alive()) return; ri++; if(ri<srcs.length) tryPlay(); else { stopRecitation(); showToast(t('reciteFailed')); } };
+  const tryPlay=()=>{
+    started=false; a.src=srcs[ri]; try{ a.load(); }catch(e){}
+    const p=a.play();
+    if(p && p.catch) p.catch(err=>{
+      if(!alive()) return;
+      if(err && err.name==='NotAllowedError'){ stopRecitation(); return; }
+      // interrupted load (AbortError etc.): try once more, then the next source
+      setTimeout(()=>{ if(alive() && a.paused){ const p2=a.play(); if(p2 && p2.catch) p2.catch(()=>next()); } }, 400);
+    });
+    clearTimeout(reciteWatchdog);
+    reciteWatchdog=setTimeout(()=>{ if(alive() && !started) next(); }, 9000);
+  };
+  a.onplaying=()=>{ if(token===reciteToken) started=true; };
+  a.onended=()=>{ if(alive()) onEnded(); };
+  a.onerror=()=>{ if(token===reciteToken) next(); };
+  tryPlay();
+  if(nextSrc){ try{ if(!recitePrefetch){ recitePrefetch=new Audio(); recitePrefetch.preload='auto'; recitePrefetch.muted=true; } recitePrefetch.src=nextSrc; recitePrefetch.load(); }catch(e){} }
 }
 function playAyah(n){
   const s=SURAHS[currentSure]; if(n>s[3]){ stopRecitation(); return; }
-  if(!reciteAudio){ reciteAudio=new Audio(); reciteAudio.preload='auto'; }
   const idx=currentSure;
-  reciteAudio.onended=()=>{ if(recitePlaying && idx===currentSure){ markAyah(n); playAyah(n+1); } };
-  // two independent sources: everyayah.com first, islamic.network (several bitrates) as the mirror
-  const rec = reciterById(reciterId); const isId = rec[0];
-  const pref = {'ar.abdurrahmaansudais':'192','ar.abdulsamad':'192','ar.saoodshuraym':'64','ar.ibrahimakhbar':'32','ar.hanirifai':'192'}[isId] || '128';
-  const g=globalAyahNumber(idx,n), p3=x=>String(x).padStart(3,'0');
-  const srcs = isId ? [pref, ...['128','192','64'].filter(r=>r!==pref)].map(r=>`https://cdn.islamic.network/quran/audio/${r}/${isId}/${g}.mp3`) : [];
-  // everyayah.com has every reciter in the list (checked one by one), so it goes first
-  if(rec[3]) srcs.unshift(`https://everyayah.com/data/${rec[3]}/${p3(idx+1)}${p3(n)}.mp3`);
-  let ri=0;
-  reciteAudio.onerror=()=>{ if(!recitePlaying) return; ri++; if(ri<srcs.length){ reciteAudio.src=srcs[ri]; const p2=reciteAudio.play(); if(p2&&p2.catch) p2.catch(()=>{}); } else { stopRecitation(); showToast(t('reciteFailed')); } };
-  reciteAudio.src=srcs[0];
+  reciteCurKey='s'+idx+':'+n;
   document.querySelectorAll('#ayahList .ayah-row.playing').forEach(r=>r.classList.remove('playing'));
-  const row=document.querySelector(`#ayahList .ayah-row[data-n="${n}"]`);
-  if(row){ row.classList.add('playing'); row.scrollIntoView({block:'center', behavior:'smooth'}); }
-  // a failed source is retried by onerror with the next bitrate; only a blocked autoplay stops here
-  const p=reciteAudio.play(); if(p && p.catch) p.catch(err=>{ if(recitePlaying && err && err.name==='NotAllowedError'){ stopRecitation(); } });
+  const row0=document.querySelector(`#ayahList .ayah-row[data-n="${n}"]`);
+  if(row0){ row0.classList.add('playing'); row0.scrollIntoView({block:'center', behavior:'smooth'}); }
+  updateReciteBar();
+  const nextSrc = n<s[3] ? ayahAudioSources(idx,n+1)[0] : null;
+  startAyahAudio(ayahAudioSources(idx,n), nextSrc, ()=>{ if(idx===currentSure && !juzMode){ markAyah(n); playAyah(n+1); } });
 }
 function ayahAudioSources(idx, n){
   const rec = reciterById(reciterId); const isId = rec[0];
@@ -7287,6 +7324,30 @@ function ayahAudioSources(idx, n){
   const srcs = isId ? [pref, ...['128','192','64'].filter(r=>r!==pref)].map(r=>`https://cdn.islamic.network/quran/audio/${r}/${isId}/${g}.mp3`) : [];
   if(rec[3]) srcs.unshift(`https://everyayah.com/data/${rec[3]}/${p3(idx+1)}${p3(n)}.mp3`);
   return srcs;
+}
+function ayahPlayToggle(n){
+  if(recitePlaying && reciteCurKey==='s'+currentSure+':'+n){ stopRecitation(); return; }
+  stopRecitation(); recitePlaying=true; setListenBtn(); markAyah(n); playAyah(n);
+}
+function juzPlayToggle(pos){
+  if(recitePlaying && reciteCurKey==='j'+pos){ stopRecitation(); return; }
+  stopRecitation(); recitePlaying=true; setListenBtn(); markJuzPos(pos); playJuzAt(pos);
+}
+function updateReciteBar(){
+  const nb=document.getElementById('nextAyahBtn'), sb=document.getElementById('reciteStopBtn'); if(!nb||!sb) return;
+  nb.style.display = recitePlaying ? 'none' : '';
+  sb.style.display = recitePlaying ? '' : 'none';
+  const lab=document.getElementById('reciteStopLab');
+  if(lab){
+    let txt=t('stopBtn');
+    if(recitePlaying && reciteCurKey){
+      let idx, n;
+      if(reciteCurKey[0]==='j'){ const q=juzSeq[+reciteCurKey.slice(1)]; if(q){ idx=q[0]; n=q[1]; } }
+      else { const m=reciteCurKey.slice(1).split(':'); idx=+m[0]; n=+m[1]; }
+      if(idx!=null) txt += ` · ${surahName(idx)} ${n}`;
+    }
+    lab.textContent=txt;
+  }
 }
 function listenAyahs(){
   if(recitePlaying){ stopRecitation(); return; }
@@ -8510,7 +8571,7 @@ const SUB_RENDERERS = {
         <div class="list-row" onclick="replayOnboarding()"><div class="ic4" data-icon="sparkle"></div><div class="lt">${t('replayIntro')}<div class="ls">${t('replayIntroSub')}</div></div><div class="chev">›</div></div>
         <div class="list-row" id="wipeRow" onclick="wipeMyData(this)"><div class="ic4" data-icon="trash"></div><div class="lt danger">${t('wipeData')}<div class="ls">${t('wipeDataSub')}</div></div></div>
       </div></div>
-      <div class="disclaimer">Noorday · ${t('versionLabel')} 1.0.1</div>`;
+      <div class="disclaimer">Noorday · ${t('versionLabel')} 1.0.2</div>`;
     document.getElementById('themeSwitch').classList.toggle('on', darkMode);
   },
   istatistik(body){ renderStats(body); },
@@ -9088,6 +9149,94 @@ function boot2(){
   }, 1000);
   setInterval(refreshVakitData, 10*60*1000); // re-sync with API every 10 min
 }
+
+/* =========================================================
+   iCLOUD BACKUP — the user's own data (settings, location, prayer log, bookmarks, reading
+   progress…) is mirrored to their iCloud key-value store, so a reinstall brings it back.
+   Caches (prayer-time tables, mosque lists) are left out; they are fetched again.
+========================================================= */
+const CLOUD_SKIP = /^vakitler_(mosq_|dyn_id_|dyn_days_|cal2_|cal$|upd_ask|restored)/;
+function cloudPlugin(){
+  try{ return (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() && window.Capacitor.Plugins) ? window.Capacitor.Plugins.CloudBackup : null; }
+  catch(e){ return null; }
+}
+function collectBackup(){
+  const d = {};
+  for(let i=0; i<localStorage.length; i++){
+    const k = localStorage.key(i);
+    if(k && k.indexOf('vakitler_')===0 && !CLOUD_SKIP.test(k)) d[k] = localStorage.getItem(k);
+  }
+  return d;
+}
+let cloudTimer = null, cloudLast = '';
+function cloudFlush(){
+  const P = cloudPlugin(); if(!P || !P.save) return;
+  try{
+    const d = collectBackup(); if(d.vakitler_onboarded!=='1') return; // nothing worth keeping before the welcome flow ends
+    const body = JSON.stringify(d); if(body===cloudLast || body.length>900000) return;
+    cloudLast = body;
+    P.save({ json: JSON.stringify({ v:1, t:Date.now(), d }) }).catch(()=>{ cloudLast=''; });
+  }catch(e){}
+}
+function scheduleCloudBackup(k){
+  if(k && (k.indexOf('vakitler_')!==0 || CLOUD_SKIP.test(k))) return;
+  if(!cloudPlugin()) return;
+  clearTimeout(cloudTimer); cloudTimer = setTimeout(cloudFlush, 3000);
+}
+document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='hidden'){ clearTimeout(cloudTimer); cloudFlush(); } });
+// fresh install (welcome flow not done): look for a backup in iCloud and bring it back
+async function cloudRestoreIfFresh(){
+  const P = cloudPlugin(); if(!P || !P.load) return false;
+  if(lsGet('vakitler_onboarded')==='1') return false;
+  try{
+    const r = await P.load({ wait: 5 });
+    const o = r && r.json ? JSON.parse(r.json) : null;
+    if(!o || !o.d || o.d.vakitler_onboarded!=='1') return false;
+    if(lsGet('vakitler_onboarded')==='1') return false; // user finished the welcome flow meanwhile
+    Object.keys(o.d).forEach(k=>{ try{ localStorage.setItem(k, o.d[k]); }catch(e){} });
+    try{ localStorage.setItem('vakitler_restored','1'); }catch(e){}
+    location.reload();
+    return true;
+  }catch(e){ return false; }
+}
+
+/* =========================================================
+   UPDATE PROMPT — when the App Store has a newer version, offer to update
+   (asks again at most every 2 days if the user taps "Later").
+========================================================= */
+const APP_VERSION = '1.0.2';
+const APP_STORE_URL = 'https://apps.apple.com/app/id6840728147';
+const UPD_STR = {
+  tr:{ title:'Yeni sürüm hazır', body:'Noorday %V yayında. Güncellediğinde ayarların, notların ve kaldığın yerler olduğu gibi kalır.', now:'Güncelle', later:'Sonra' },
+  en:{ title:'A new version is ready', body:'Noorday %V is available. Your settings, notes and reading progress stay as they are when you update.', now:'Update', later:'Later' },
+  ar:{ title:'إصدار جديد متاح', body:'الإصدار %V من Noorday متاح. تبقى إعداداتك وملاحظاتك وموضع قراءتك كما هي بعد التحديث.', now:'تحديث', later:'لاحقًا' },
+  de:{ title:'Neue Version verfügbar', body:'Noorday %V ist da. Deine Einstellungen, Notizen und dein Lesefortschritt bleiben beim Update erhalten.', now:'Aktualisieren', later:'Später' },
+  fr:{ title:'Nouvelle version disponible', body:'Noorday %V est disponible. Tes réglages, notes et ta progression de lecture sont conservés lors de la mise à jour.', now:'Mettre à jour', later:'Plus tard' }
+};
+function verNewer(a, b){
+  const x=String(a).split('.').map(n=>parseInt(n,10)||0), y=String(b).split('.').map(n=>parseInt(n,10)||0);
+  for(let i=0;i<Math.max(x.length,y.length);i++){ if((x[i]||0)!==(y[i]||0)) return (x[i]||0)>(y[i]||0); }
+  return false;
+}
+async function checkForUpdate(){
+  if(!cloudPlugin() && !(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())) return;
+  const last = +(lsGet('vakitler_upd_ask')||0); if(Date.now()-last < 2*86400000) return;
+  let ver = null;
+  try{ const d = await httpJson('https://itunes.apple.com/lookup?id=6840728147&t='+Date.now()); ver = d && d.results && d.results[0] && d.results[0].version; }catch(e){}
+  if(!ver || !verNewer(ver, APP_VERSION)) return;
+  if(document.getElementById('updSheet')) return;
+  const S = UPD_STR[appLang] || UPD_STR.en;
+  const el = document.createElement('div'); el.id='updSheet'; el.className='upd-sheet';
+  el.innerHTML = `<div class="upd-card" role="dialog" aria-modal="true" aria-labelledby="updTitle"${appLang==='ar'?' dir="rtl"':''}>
+    <div class="upd-title" id="updTitle">${escHtml(S.title)}</div>
+    <div class="upd-body">${escHtml(S.body.replace('%V', ver))}</div>
+    <div class="upd-actions"><button class="btn ghost" id="updLater">${escHtml(S.later)}</button><button class="btn primary" id="updNow">${escHtml(S.now)}</button></div>
+  </div>`;
+  document.body.appendChild(el);
+  const close = ()=>{ lsSet('vakitler_upd_ask', String(Date.now())); el.remove(); };
+  el.querySelector('#updLater').onclick = close;
+  el.querySelector('#updNow').onclick = ()=>{ close(); window.open(APP_STORE_URL, '_blank'); };
+}
 function init(){
   hydrateIcons();
   restoreState();
@@ -9107,6 +9256,14 @@ function init(){
     document.documentElement.classList.remove('onb-skip'); // inline style now hides it; lets "replay welcome" show it again
     showScreen('vakitler');
     boot2();
+    // data just came back from iCloud on a fresh install: ask again for the permissions iOS reset
+    if(lsGet('vakitler_restored')==='1'){
+      try{ localStorage.removeItem('vakitler_restored'); }catch(e){}
+      setTimeout(()=>{ ensureNotifPermission().then(()=>{ try{ scheduleNotificationsSoon(); }catch(e){} }); }, 1200);
+    }
+    setTimeout(checkForUpdate, 4000);
+  } else {
+    cloudRestoreIfFresh();
   }
 }
 init();
