@@ -27,6 +27,8 @@
 .ayah-row.playing .ayah-play .i-play{ display:none; }
 .ayah-row.playing .ayah-play .i-pause{ display:block; }
 .recite-stop{ flex:1; }
+.read-actions .ayah-step{ flex:0 0 48px; width:48px; padding:0; display:flex; align-items:center; justify-content:center; }
+.read-actions .btn{ min-width:0; }
 .juz-sure-h{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin:18px 0 6px; padding:12px 14px; border-radius:14px; background:var(--card,#fff); border:1px solid var(--line); color:var(--ink); font-size:15px; }
 .juz-sure-h b{ font-weight:600; }
 .juz-sure-h span{ font-family:var(--font-quran); font-size:20px; color:var(--muted); }
@@ -2048,9 +2050,11 @@ svg.leaflet-image-layer.leaflet-interactive path {
         <div class="read-tools" id="readTools"></div>
         <div class="ayah-list" id="ayahList"></div>
         <div class="read-actions">
+          <button class="btn ghost ayah-step" onclick="prevAyah()" id="prevAyahBtn" aria-label="Önceki ayet" title="Önceki ayet"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           <button class="btn ghost" onclick="toggleBookmark()" id="bmBtn"><span class="ico" data-icon="bookmark"></span><span class="bmtx" data-i18n="bookmarkAdd">Yer imi ekle</span></button>
           <button class="btn primary" onclick="nextAyah()" id="nextAyahBtn"><span data-i18n="nextAyah">Sonraki ayet</span></button>
           <button class="btn primary recite-stop" onclick="stopRecitation()" id="reciteStopBtn" style="display:none"><svg viewBox="0 0 24 24" width="16" height="16" style="vertical-align:-3px;margin-right:6px"><rect x="6.5" y="5.5" width="4" height="13" rx="1" fill="currentColor"/><rect x="13.5" y="5.5" width="4" height="13" rx="1" fill="currentColor"/></svg><span id="reciteStopLab">Durdur</span></button>
+          <button class="btn ghost ayah-step" onclick="nextAyah()" id="nextStepBtn" aria-label="Sonraki ayet" title="Sonraki ayet" style="display:none"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         </div>
         <div class="note" id="readNote"></div>
       </div>
@@ -2479,7 +2483,7 @@ const translations = {
     cityTypeHint:'İl, ilçe veya şehir adı yaz (ör. "Kadıköy", "Konya", "Berlin")', cityModalTitle:'İl / İlçe / Şehir seç', citySearchPh:'Örn: Kadıköy, Konya, Berlin…', useMyLocation:'Konumumu kullan', cityNoResults:'Sonuç bulunamadı. Bağlantı yoksa sadece il merkezleri aranabilir.',
     hadithSearchPh:'Bu kaynakta ara: kelime, konu, hadis no…', noHadithMatch:'Bu kaynakta eşleşen bir hadis bulunamadı.<br>Farklı bir kelime deneyebilirsin.', libraryIntro:'Bir hadis kaynağına dokunarak o kaynağın hadislerini kitap/konu başlıklarına göre düzenli bir şekilde görebilir, içinde arama yapabilirsin.', exampleCount:'%N%+ örnek hadis', bookmarked:'Yer iminde', loadingDots:'Yükleniyor…', ayahPlaceholder:'%N%. ayet — metin, tercih ettiğin kaynaktan okunabilir.', noResults:'Sonuç bulunamadı', juzWord:'Cüz', bookmarksWord:'imleri', noBookmarksYet:'Henüz yer imi yok.<br>Bir sureyi okurken 🔖 ile ekleyebilirsin.', continueFromAyah:'%N%. ayetten devam', placeMedani:'Medeni', placeMekki:'Mekki', readNoteShort:'Arapça metin ve sadeleştirilmiş Türkçe anlam gösteriliyor; resmi meal değildir.', readNoteRemote:'Arapça metin (Kur\'an-ı Kerim, Osmanlı hattı) ve Diyanet meali çevrimiçi kaynaktan yüklendi.', readNoteLoading:'Arapça metin ve meal yükleniyor…', readNoteFailed:'Bu sure için metin şu an yüklenemedi (bağlantı yok gibi görünüyor). Bağlantın gelince otomatik tekrar denenir.', readNoteDefault:"Ayet metinleri bu önizlemede kısaltılmıştır. Tam metin için tercih ettiğin Kur'an kaynağını kullanabilirsin.", ayetUnit:'ayet', ayetUnitSingle:'ayet', sureUnit:'sure', juzCount30:'30 cüz', ayahNum:'%N%. ayet', mulkSub:'Akşam okumak için sakin bir başlangıç',
     qiblaAligned:'Kıble yönündesin', qiblaRotate:'Telefonunu çevir', qiblaCalculated:'Kıble açısı hesaplandı', qiblaFacingKaaba:'Kâbe yönüne dönüldün', qiblaMoreDeg:'° daha çevir', qiblaEnableSensor:'Canlı yön için pusulayı etkinleştir', compassN:'K', compassE:'D', compassS:'G', compassW:'B',
-    quranEyebrow:'Günlük rehberin', quranSearchPh:'Sure adı veya ayette kelime ara', continueReading:'Okumaya devam et', seg_sureler:'Sureler', seg_cuzler:'Cüzler', seg_yerimleri:'Yer İmleri', listenBtn:'Dinle', bookmarkAdd:'Yer imi ekle', nextAyah:'Sonraki ayet', readingNote:'Ayet metinleri bu önizlemede kısaltılmıştır.', qiblaFindTitle:'Yönünü bul', qiblaLocUsing:'Konumun kullanılıyor', changeLocation:'Konumu değiştir', qiblaDirectionLabel:'Kıble yönü', sensorOff:'Sensör kapalı', sensorReady:'Sensör hazır', qiblaHint:'Telefonu düz ve yatay tutarak yavaşça çevir',
+    quranEyebrow:'Günlük rehberin', quranSearchPh:'Sure adı veya ayette kelime ara', continueReading:'Okumaya devam et', seg_sureler:'Sureler', seg_cuzler:'Cüzler', seg_yerimleri:'Yer İmleri', listenBtn:'Dinle', bookmarkAdd:'Yer imi ekle', prevAyah:'Önceki ayet', nextAyah:'Sonraki ayet', readingNote:'Ayet metinleri bu önizlemede kısaltılmıştır.', qiblaFindTitle:'Yönünü bul', qiblaLocUsing:'Konumun kullanılıyor', changeLocation:'Konumu değiştir', qiblaDirectionLabel:'Kıble yönü', sensorOff:'Sensör kapalı', sensorReady:'Sensör hazır', qiblaHint:'Telefonu düz ve yatay tutarak yavaşça çevir',
     menu_alarmlar:'Ezan Alarmları', menu_oruc:'Oruç Takibi', menu_radyo:'Kuran Radyo', menu_mhicri:'Miladi-Hicri', menu_dualar:'Dualar', menu_hikmet:'Hikmetname', menu_hadis:'Vaktin Hadisi', menu_destek:'Destek', menu_hutbe:'Haftanın Hutbesi', menu_asistan:'Asistan', menu_reklam:'Reklamı Kaldır', menu_kazalar:'Kazalar', menu_ajanda:'Ajanda', menu_amel:'Amel Defteri', menu_zekat:'Zekat Hesapla', menu_dinigunler:'Dini Günler', menu_esma:'Esmaül Hüsna', menu_kutuphane:'Kütüphane', menu_asir:"Aşr-ı Şerifler", menu_multimedya:'Multimedya (Canlı Yayın & Videolar)', menu_tebrik:'Tebrik', menu_anasayfa:'Ana Sayfa', menu_tesbih:'Zikirmatik', menu_camiler:'Yakın Camiler', menu_hatim:'Hatim', menuGreeting:'Merhaba, %NAME%', menuEyebrowExtra:'Ekstra', comingSoon:'YAKINDA', comingSoonToast:'yakında 🚧',
     close:'Kapat', back:'Geri', save:'Kaydet',
     // v3 additions (override earlier values)
@@ -2881,7 +2885,7 @@ const translations = {
     cityTypeHint:'Type a province, district or city name (e.g. "Kadikoy", "Konya", "Berlin")', cityModalTitle:'Choose a city', citySearchPh:'e.g. London, Cairo, Jakarta…', useMyLocation:'Use my location', cityNoResults:'No results found. Without a connection, only province centers can be searched.',
     hadithSearchPh:'Search this source: word, topic, hadith no…', noHadithMatch:'No matching hadith found in this source.<br>Try a different word.', libraryIntro:'Tap a hadith source to browse its hadiths organized by book/topic, and search within it.', exampleCount:'%N%+ sample hadiths', bookmarked:'Bookmarked', loadingDots:'Loading…', ayahPlaceholder:'Verse %N% — text can be read from your preferred source.', noResults:'No results found', juzWord:'Juz', bookmarksWord:'bookmarks', noBookmarksYet:'No bookmarks yet.<br>Tap 🔖 while reading a surah to add one.', continueFromAyah:'Continuing from verse %N%', placeMedani:'Medinan', placeMekki:'Meccan', readNoteShort:'Showing the Arabic text with a simplified meaning; this is not an official translation.', readNoteRemote:'Arabic text (Mushaf script) and translation loaded from an online source.', readNoteLoading:'Loading Arabic text and translation…', readNoteFailed:'This surah could not be loaded right now (looks like you are offline). It will retry automatically once you are back online.', readNoteDefault:'Verse texts are shortened in this preview. You can use your preferred Qur\'an source for the full text.', ayetUnit:'verses', ayetUnitSingle:'verse', sureUnit:'surahs', juzCount30:'30 juz', ayahNum:'Verse %N%', mulkSub:'A calm way to begin your evening reading',
     qiblaAligned:'You are facing the Qibla', qiblaRotate:'Turn your phone', qiblaCalculated:'Qibla angle calculated', qiblaFacingKaaba:"You're facing the Kaaba", qiblaMoreDeg:'° more to go', qiblaEnableSensor:'Enable the compass for live direction', compassN:'N', compassE:'E', compassS:'S', compassW:'W',
-    quranEyebrow:'Your daily guide', quranSearchPh:'Search surah or verse', continueReading:'Continue reading', seg_sureler:'Surahs', seg_cuzler:'Juz', seg_yerimleri:'Bookmarks', listenBtn:'Listen', bookmarkAdd:'Add bookmark', nextAyah:'Next verse', readingNote:'Verse texts are shortened in this preview.', qiblaFindTitle:'Find your direction', qiblaLocUsing:'Using your location', changeLocation:'Change location', qiblaDirectionLabel:'Qibla direction', sensorOff:'Sensor off', sensorReady:'Sensor ready', qiblaHint:'Hold your phone flat and level, and rotate it slowly',
+    quranEyebrow:'Your daily guide', quranSearchPh:'Search surah or verse', continueReading:'Continue reading', seg_sureler:'Surahs', seg_cuzler:'Juz', seg_yerimleri:'Bookmarks', listenBtn:'Listen', bookmarkAdd:'Add bookmark', prevAyah:'Previous verse', nextAyah:'Next verse', readingNote:'Verse texts are shortened in this preview.', qiblaFindTitle:'Find your direction', qiblaLocUsing:'Using your location', changeLocation:'Change location', qiblaDirectionLabel:'Qibla direction', sensorOff:'Sensor off', sensorReady:'Sensor ready', qiblaHint:'Hold your phone flat and level, and rotate it slowly',
     menu_alarmlar:'Prayer Alarms', menu_oruc:'Fasting Tracker', menu_radyo:'Quran Radio', menu_mhicri:'Gregorian-Hijri', menu_dualar:'Duas', menu_hikmet:'Wisdom Notes', menu_hadis:'Hadith of the Moment', menu_destek:'Support', menu_hutbe:'Weekly Sermon', menu_asistan:'Assistant', menu_reklam:'Remove Ads', menu_kazalar:'Missed Prayers', menu_ajanda:'Planner', menu_amel:'Deeds Journal', menu_zekat:'Zakat Calculator', menu_dinigunler:'Religious Days', menu_esma:'99 Names of Allah', menu_kutuphane:'Library', menu_asir:'Daily Portions', menu_multimedya:'Media (Live & Videos)', menu_tebrik:'Greetings', menu_anasayfa:'Home', menu_tesbih:'Digital Tasbih', menu_camiler:'Nearby Mosques', menu_hatim:'Khatm Tracker', menuGreeting:'Hello, %NAME%', menuEyebrowExtra:'Extra', comingSoon:'SOON', comingSoonToast:'coming soon 🚧',
     close:'Close', back:'Back', save:'Save',
     // v3 additions (override earlier values)
@@ -3284,7 +3288,7 @@ const translations = {
     cityTypeHint:'اكتب اسم محافظة أو منطقة أو مدينة (مثال: "قاديكوي"، "قونيا"، "برلين")', cityModalTitle:'اختر مدينة', citySearchPh:'مثال: لندن، القاهرة، جاكرتا…', useMyLocation:'استخدام موقعي', cityNoResults:'لا توجد نتائج. بدون اتصال، يمكن البحث عن مراكز المحافظات فقط.',
     hadithSearchPh:'ابحث في هذا المصدر: كلمة، موضوع، رقم الحديث…', noHadithMatch:'لم يتم العثور على حديث مطابق في هذا المصدر.<br>جرّب كلمة أخرى.', libraryIntro:'اضغط على مصدر حديث لتصفح أحاديثه مرتبة حسب الكتاب/الموضوع، والبحث فيه.', exampleCount:'أكثر من %N% حديث نموذجي', bookmarked:'في العلامات', loadingDots:'جارٍ التحميل…', ayahPlaceholder:'الآية %N% — يمكن قراءة النص من مصدرك المفضل.', noResults:'لا توجد نتائج', juzWord:'الجزء', bookmarksWord:'علامات', noBookmarksYet:'لا توجد علامات مرجعية بعد.<br>اضغط 🔖 أثناء القراءة لإضافة واحدة.', continueFromAyah:'متابعة من الآية %N%', placeMedani:'مدنية', placeMekki:'مكية', readNoteShort:'يتم عرض النص العربي مع معنى مبسط؛ هذا ليس ترجمة رسمية.', readNoteRemote:'تم تحميل النص العربي (بخط المصحف) والترجمة من مصدر عبر الإنترنت.', readNoteLoading:'جارٍ تحميل النص والترجمة…', readNoteFailed:'تعذر تحميل هذه السورة الآن (يبدو أنك غير متصل). ستتم إعادة المحاولة تلقائيًا عند عودة الاتصال.', readNoteDefault:'نصوص الآيات مختصرة في هذه المعاينة. يمكنك استخدام مصدرك المفضل للقرآن للنص الكامل.', ayetUnit:'آيات', ayetUnitSingle:'آية', sureUnit:'سورة', juzCount30:'30 جزءًا', ayahNum:'الآية %N%', mulkSub:'بداية هادئة لقراءة المساء',
     qiblaAligned:'أنت متجه نحو القبلة', qiblaRotate:'أدر هاتفك', qiblaCalculated:'تم حساب زاوية القبلة', qiblaFacingKaaba:'أنت متجه نحو الكعبة', qiblaMoreDeg:'° أخرى', qiblaEnableSensor:'فعّل البوصلة للاتجاه المباشر', compassN:'ش', compassE:'ق', compassS:'ج', compassW:'غ',
-    quranEyebrow:'دليلك اليومي', quranSearchPh:'ابحث عن سورة أو آية', continueReading:'متابعة القراءة', seg_sureler:'السور', seg_cuzler:'الأجزاء', seg_yerimleri:'العلامات المرجعية', listenBtn:'استماع', bookmarkAdd:'إضافة علامة', nextAyah:'الآية التالية', readingNote:'نصوص الآيات مختصرة في هذه المعاينة.', qiblaFindTitle:'حدد اتجاهك', qiblaLocUsing:'باستخدام موقعك', changeLocation:'تغيير الموقع', qiblaDirectionLabel:'اتجاه القبلة', sensorOff:'المستشعر متوقف', sensorReady:'المستشعر جاهز', qiblaHint:'أمسك هاتفك بشكل مستوٍ وأدره ببطء',
+    quranEyebrow:'دليلك اليومي', quranSearchPh:'ابحث عن سورة أو آية', continueReading:'متابعة القراءة', seg_sureler:'السور', seg_cuzler:'الأجزاء', seg_yerimleri:'العلامات المرجعية', listenBtn:'استماع', bookmarkAdd:'إضافة علامة', prevAyah:'الآية السابقة', nextAyah:'الآية التالية', readingNote:'نصوص الآيات مختصرة في هذه المعاينة.', qiblaFindTitle:'حدد اتجاهك', qiblaLocUsing:'باستخدام موقعك', changeLocation:'تغيير الموقع', qiblaDirectionLabel:'اتجاه القبلة', sensorOff:'المستشعر متوقف', sensorReady:'المستشعر جاهز', qiblaHint:'أمسك هاتفك بشكل مستوٍ وأدره ببطء',
     menu_alarmlar:'تنبيهات الأذان', menu_oruc:'متابعة الصيام', menu_radyo:'إذاعة القرآن', menu_mhicri:'ميلادي-هجري', menu_dualar:'الأدعية', menu_hikmet:'حكم ومواعظ', menu_hadis:'حديث اليوم', menu_destek:'الدعم', menu_hutbe:'خطبة الأسبوع', menu_asistan:'المساعد', menu_reklam:'إزالة الإعلانات', menu_kazalar:'الصلوات الفائتة', menu_ajanda:'المفكرة', menu_amel:'سجل الأعمال', menu_zekat:'حاسبة الزكاة', menu_dinigunler:'الأيام الدينية', menu_esma:'أسماء الله الحسنى', menu_kutuphane:'المكتبة', menu_asir:'الأوراد اليومية', menu_multimedya:'وسائط (بث مباشر ومقاطع)', menu_tebrik:'تهنئة', menu_anasayfa:'الرئيسية', menu_tesbih:'المسبحة الرقمية', menu_camiler:'المساجد القريبة', menu_hatim:'متابعة الختمة', menuGreeting:'مرحبًا، %NAME%', menuEyebrowExtra:'المزيد', comingSoon:'قريبًا', comingSoonToast:'قريبًا 🚧',
     close:'إغلاق', back:'رجوع', save:'حفظ',
     // v3 additions (override earlier values)
@@ -3828,7 +3832,7 @@ const translations = {
     seg_yerimleri:"Lesezeichen",
     listenBtn:"Anhören",
     bookmarkAdd:"Lesezeichen setzen",
-    nextAyah:"Nächster Vers",
+    prevAyah:"Vorheriger Vers", nextAyah:"Nächster Vers",
     readingNote:"In dieser Vorschau sind die Verstexte gekürzt.",
     qiblaFindTitle:"Finde deine Richtung",
     qiblaLocUsing:"Dein Standort wird verwendet",
@@ -4409,7 +4413,7 @@ const translations = {
     seg_yerimleri:"Signets",
     listenBtn:"Écouter",
     bookmarkAdd:"Ajouter un signet",
-    nextAyah:"Verset suivant",
+    prevAyah:"Verset précédent", nextAyah:"Verset suivant",
     readingNote:"Les versets sont abrégés dans cet aperçu.",
     qiblaFindTitle:"Trouvez votre direction",
     qiblaLocUsing:"Votre position est utilisée",
@@ -7184,7 +7188,29 @@ function markAyah(n){
   document.getElementById('contMeta').textContent=t('ayahNum').replace('%N%',n)+' · '+ayetUnit(s[3]);
   renderSureList();
 }
+function playingAyah(){
+  if(!recitePlaying || !reciteCurKey) return null;
+  if(reciteCurKey[0]==='j') return { pos:+reciteCurKey.slice(1) };
+  const m=reciteCurKey.slice(1).split(':'); return { idx:+m[0], n:+m[1] };
+}
+function stepAyah(d){
+  const cur=playingAyah();
+  if(juzMode){
+    const base = cur && cur.pos!=null ? cur.pos : juzPos;
+    const to = Math.max(0, Math.min(juzSeq.length-1, base+d));
+    if(cur){ juzPlayToggle(to); return; }
+    markJuzPos(to);
+  } else {
+    const base = cur && cur.n ? cur.n : (readProgress[currentSure]||1);
+    const to = Math.max(1, Math.min(SURAHS[currentSure][3], base+d));
+    if(cur){ ayahPlayToggle(to); return; }
+    markAyah(to);
+  }
+  const r=document.querySelector('#ayahList .ayah-row.cur'); if(r) r.scrollIntoView({block:'center', behavior:'smooth'});
+}
+function prevAyah(){ stepAyah(-1); }
 function nextAyah(){
+  if(recitePlaying){ stepAyah(1); return; }
   if(juzMode){ markJuzPos(juzPos+1); const r=document.querySelector('#ayahList .ayah-row.cur'); if(r) r.scrollIntoView({block:'center', behavior:'smooth'}); return; }
   markAyah((readProgress[currentSure]||1)+1);
   const r=document.querySelector('#ayahList .ayah-row.cur'); if(r) r.scrollIntoView({block:'center', behavior:'smooth'});
@@ -7286,7 +7312,7 @@ let reciteToken = 0, reciteWatchdog = null, recitePrefetch = null, reciteCurKey 
 /* Seamless recitation: two players take turns. While one ayah plays, the next ayah is already
    downloaded in the other player, and it starts a moment before the current one ends (inside the
    recording's trailing silence), so ayahs follow each other without a pause. */
-const RECITE_HANDOFF = 0.22; // seconds before the end of an ayah file that the next one starts
+const RECITE_HANDOFF = 0.12; // seconds before the end of an ayah file that the next one starts
 let recitePool = null, reciteCur = 0;
 function recitePlayers(){
   if(!recitePool){
@@ -7325,10 +7351,12 @@ function startAyahAudio(srcs, nextSrc, onEnded){
   a.onended = handoff;
   a.onerror = ()=>{ if(token===reciteToken && !handed) next(); };
   tryPlay();
-  // warm the following ayah in the spare player (silently, without playing it)
-  try{ spare.pause(); }catch(e){}
-  spare.onplaying=null; spare.ontimeupdate=null; spare.onended=null; spare.onerror=null;
-  if(nextSrc && spare.dataset.src!==nextSrc){ spare.src=nextSrc; spare.dataset.src=nextSrc; try{ spare.load(); }catch(e){} }
+  // warm the following ayah in the spare player. If the spare is still playing the last moment of the
+  // previous ayah, let it finish on its own (cutting it mid-sound is what makes the "tık" click).
+  spare.onplaying=null; spare.ontimeupdate=null; spare.onerror=null;
+  const warm = ()=>{ spare.onended=null; if(token!==reciteToken) return; if(nextSrc && spare.dataset.src!==nextSrc){ spare.src=nextSrc; spare.dataset.src=nextSrc; try{ spare.load(); }catch(e){} } };
+  if(!spare.paused && !spare.ended){ spare.onended = warm; setTimeout(()=>{ if(spare.onended===warm){ try{ spare.pause(); }catch(e){} warm(); } }, 900); }
+  else { spare.onended=null; warm(); }
 }
 function playAyah(n){
   const s=SURAHS[currentSure]; if(n>s[3]){ stopRecitation(); return; }
@@ -7361,6 +7389,12 @@ function updateReciteBar(){
   const nb=document.getElementById('nextAyahBtn'), sb=document.getElementById('reciteStopBtn'); if(!nb||!sb) return;
   nb.style.display = recitePlaying ? 'none' : '';
   sb.style.display = recitePlaying ? '' : 'none';
+  const bm=document.getElementById('bmBtn'), ns=document.getElementById('nextStepBtn');
+  if(bm && !juzMode) bm.style.display = recitePlaying ? 'none' : '';
+  if(ns) ns.style.display = recitePlaying ? '' : 'none';
+  const pv=document.getElementById('prevAyahBtn'), nl=t('nextAyah'), pl=t('prevAyah');
+  if(pv){ pv.setAttribute('aria-label', pl); pv.title=pl; }
+  if(ns){ ns.setAttribute('aria-label', nl); ns.title=nl; }
   const lab=document.getElementById('reciteStopLab');
   if(lab){
     let txt=t('stopBtn');
