@@ -1903,7 +1903,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       <div class="consent-links"><span onclick="onbShowLegal('gizlilik', t('onb5_privacy'))" data-i18n="onb5_privacy">Gizlilik Politikası</span><span onclick="onbShowLegal('sartlar', t('onb5_terms'))" data-i18n="onb5_terms">Kullanım Şartları</span></div>
       <div class="consent-check" onclick="toggleConsent()"><div class="cb" id="consentCb"></div><span data-i18n="onb5_consent">Uygulamayı kullanarak <b>Gizlilik Politikası</b>'nı ve <b>Kullanım Şartları</b>'nı okuduğumu ve kabul ettiğimi onaylıyorum.</span></div>
       <button class="obtn p" id="consentBtn" onclick="onbFinish()" disabled data-i18n="onb5_btn">Kabul Et ve Devam Et</button>
-      <div class="ostatus">Noorday · Sürüm 1.0.2</div>
+      <div class="ostatus">Noorday · Sürüm 1.0.3</div>
     </div>
 
     <!-- STEP 6 — celebration / ready -->
@@ -2318,7 +2318,7 @@ function recomputeMethod(){ calcMethod = effectiveMethodKey(); }
 const ADMOB_CONFIG = {
   TESTING: false, // all real IDs below are in place
   APP_ID: 'ca-app-pub-5985830125381013~1352528856',       // Vakitler real App ID (iOS)
-  BANNER_ID: 'ca-app-pub-5985830125381013/9227149446',    // Vakitler real banner ad unit ID (iOS)
+  BANNER_ID: 'ca-app-pub-5985830125381013/5554949009',    // Vakitler real banner ad unit ID (iOS)
   INTERSTITIAL_ID: 'ca-app-pub-5985830125381013/3783251077' // Vakitler real interstitial ad unit ID (iOS)
 };
 const NO_AD_SCREENS = new Set(['kuran','reading']); // never show ads while reading/browsing the Qur'an
@@ -6543,7 +6543,7 @@ function renderAbout(body){
         <circle cx="250" cy="74" r="40" fill="url(#abs)"/><circle cx="250" cy="74" r="13" fill="#FFF3D6"/>
         <path d="M0 200 L0 182 Q40 170 70 182 L70 160 Q80 140 90 160 L90 182 Q120 165 150 176 L150 150 A22 22 0 0 1 194 150 L194 176 Q230 164 262 180 L262 158 Q270 140 278 158 L278 182 Q320 170 360 184 L360 200 Z" fill="#0B1433" opacity=".9"/>
       </svg>
-      <div class="ab-id"><div class="ab-icon">${svgIcon('sunHorizon')}</div><h3>Noorday</h3><span>${escHtml(t('versionLabel'))} 1.0.2 · ${escHtml(t('aboutTagline'))}</span></div>
+      <div class="ab-id"><div class="ab-icon">${svgIcon('sunHorizon')}</div><h3>Noorday</h3><span>${escHtml(t('versionLabel'))} 1.0.3 · ${escHtml(t('aboutTagline'))}</span></div>
     </section>
     <div class="ab-stats">${ABOUT_STATS.map(([n,k])=>[k==='statHadith' && appLang!=='ar' ? '2.500+' : n, k]).map(([n,k])=>`<div><b>${n}</b><small>${escHtml(t(k))}</small></div>`).join('')}</div>
     <p class="ab-text">${escHtml(t('aboutText'))}</p>
@@ -7276,35 +7276,59 @@ function setListenBtn(){
 }
 function stopRecitation(){
   recitePlaying=false; reciteToken++; reciteCurKey=''; clearTimeout(reciteWatchdog);
-  if(reciteAudio){ try{ reciteAudio.pause(); }catch(e){} reciteAudio.src=''; }
+  (recitePool || (reciteAudio ? [reciteAudio] : [])).forEach(x=>{ try{ x.pause(); }catch(e){} x.onended=null; x.ontimeupdate=null; });
   document.querySelectorAll('#ayahList .ayah-row.playing').forEach(r=>r.classList.remove('playing'));
   setListenBtn(); updateReciteBar();
 }
 /* One player for surah and juz reading. Moves on to the next ayah by itself, retries a stalled or
    rejected play(), falls back to the mirror sources, and warms the next ayah so there is no long gap. */
 let reciteToken = 0, reciteWatchdog = null, recitePrefetch = null, reciteCurKey = '';
+/* Seamless recitation: two players take turns. While one ayah plays, the next ayah is already
+   downloaded in the other player, and it starts a moment before the current one ends (inside the
+   recording's trailing silence), so ayahs follow each other without a pause. */
+const RECITE_HANDOFF = 0.22; // seconds before the end of an ayah file that the next one starts
+let recitePool = null, reciteCur = 0;
+function recitePlayers(){
+  if(!recitePool){
+    recitePool = [0,1].map(()=>{ const x=new Audio(); x.preload='auto'; try{ x.setAttribute('playsinline',''); }catch(e){} return x; });
+    reciteAudio = recitePool[0];
+  }
+  return recitePool;
+}
 function startAyahAudio(srcs, nextSrc, onEnded){
-  if(!reciteAudio){ reciteAudio=new Audio(); reciteAudio.preload='auto'; try{ reciteAudio.setAttribute('playsinline',''); }catch(e){} }
-  const a=reciteAudio, token=++reciteToken; let ri=0, started=false;
-  const alive=()=> token===reciteToken && recitePlaying;
-  const next=()=>{ if(!alive()) return; ri++; if(ri<srcs.length) tryPlay(); else { stopRecitation(); showToast(t('reciteFailed')); } };
-  const tryPlay=()=>{
-    started=false; a.src=srcs[ri]; try{ a.load(); }catch(e){}
+  const pool = recitePlayers();
+  const token = ++reciteToken; let ri=0, started=false, handed=false;
+  const alive = ()=> token===reciteToken && recitePlaying;
+  // the other player already holds this ayah (warmed during the previous one): use it as is
+  const other = pool[1-reciteCur];
+  const warmed = other.dataset.src===srcs[0] && other.readyState>=2 && !other.error;
+  if(warmed) reciteCur = 1-reciteCur;
+  const a = pool[reciteCur], spare = pool[1-reciteCur];
+  reciteAudio = a;
+  const handoff = ()=>{ if(handed || !alive()) return; handed=true; onEnded(); };
+  const next = ()=>{ if(!alive()) return; ri++; if(ri<srcs.length){ a.dataset.src=''; tryPlay(); } else { stopRecitation(); showToast(t('reciteFailed')); } };
+  const tryPlay = ()=>{
+    started=false;
+    if(a.dataset.src!==srcs[ri]){ a.src=srcs[ri]; a.dataset.src=srcs[ri]; try{ a.load(); }catch(e){} }
+    try{ a.currentTime=0; }catch(e){}
     const p=a.play();
     if(p && p.catch) p.catch(err=>{
       if(!alive()) return;
       if(err && err.name==='NotAllowedError'){ stopRecitation(); return; }
-      // interrupted load (AbortError etc.): try once more, then the next source
       setTimeout(()=>{ if(alive() && a.paused){ const p2=a.play(); if(p2 && p2.catch) p2.catch(()=>next()); } }, 400);
     });
     clearTimeout(reciteWatchdog);
     reciteWatchdog=setTimeout(()=>{ if(alive() && !started) next(); }, 9000);
   };
-  a.onplaying=()=>{ if(token===reciteToken) started=true; };
-  a.onended=()=>{ if(alive()) onEnded(); };
-  a.onerror=()=>{ if(token===reciteToken) next(); };
+  a.onplaying = ()=>{ if(token===reciteToken) started=true; };
+  a.ontimeupdate = ()=>{ if(token!==reciteToken) return; const d=a.duration; if(d && isFinite(d) && d>1 && a.currentTime >= d-RECITE_HANDOFF) handoff(); };
+  a.onended = handoff;
+  a.onerror = ()=>{ if(token===reciteToken && !handed) next(); };
   tryPlay();
-  if(nextSrc){ try{ if(!recitePrefetch){ recitePrefetch=new Audio(); recitePrefetch.preload='auto'; recitePrefetch.muted=true; } recitePrefetch.src=nextSrc; recitePrefetch.load(); }catch(e){} }
+  // warm the following ayah in the spare player (silently, without playing it)
+  try{ spare.pause(); }catch(e){}
+  spare.onplaying=null; spare.ontimeupdate=null; spare.onended=null; spare.onerror=null;
+  if(nextSrc && spare.dataset.src!==nextSrc){ spare.src=nextSrc; spare.dataset.src=nextSrc; try{ spare.load(); }catch(e){} }
 }
 function playAyah(n){
   const s=SURAHS[currentSure]; if(n>s[3]){ stopRecitation(); return; }
@@ -8571,7 +8595,7 @@ const SUB_RENDERERS = {
         <div class="list-row" onclick="replayOnboarding()"><div class="ic4" data-icon="sparkle"></div><div class="lt">${t('replayIntro')}<div class="ls">${t('replayIntroSub')}</div></div><div class="chev">›</div></div>
         <div class="list-row" id="wipeRow" onclick="wipeMyData(this)"><div class="ic4" data-icon="trash"></div><div class="lt danger">${t('wipeData')}<div class="ls">${t('wipeDataSub')}</div></div></div>
       </div></div>
-      <div class="disclaimer">Noorday · ${t('versionLabel')} 1.0.2</div>`;
+      <div class="disclaimer">Noorday · ${t('versionLabel')} 1.0.3</div>`;
     document.getElementById('themeSwitch').classList.toggle('on', darkMode);
   },
   istatistik(body){ renderStats(body); },
@@ -9204,7 +9228,7 @@ async function cloudRestoreIfFresh(){
    UPDATE PROMPT — when the App Store has a newer version, offer to update
    (asks again at most every 2 days if the user taps "Later").
 ========================================================= */
-const APP_VERSION = '1.0.2';
+const APP_VERSION = '1.0.3';
 const APP_STORE_URL = 'https://apps.apple.com/app/id6840728147';
 const UPD_STR = {
   tr:{ title:'Yeni sürüm hazır', body:'Noorday %V yayında. Güncellediğinde ayarların, notların ve kaldığın yerler olduğu gibi kalır.', now:'Güncelle', later:'Sonra' },
