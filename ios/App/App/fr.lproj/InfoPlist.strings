@@ -1,1 +1,3 @@
 "CFBundleDisplayName" = "Noorday";
+"NSUserTrackingUsageDescription" = "Cet identifiant sert à vous montrer des publicités plus pertinentes. Vous verrez toujours des publicités si vous refusez.";
+"NSLocationWhenInUseUsageDescription" = "Votre position sert à calculer les heures de prière et la direction de la qibla là où vous êtes.";
