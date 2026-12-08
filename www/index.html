@@ -7302,6 +7302,7 @@ function setListenBtn(){
 }
 function stopRecitation(){
   recitePlaying=false; reciteToken++; reciteCurKey=''; clearTimeout(reciteWatchdog);
+  try{ waStop(); }catch(e){}
   (recitePool || (reciteAudio ? [reciteAudio] : [])).forEach(x=>{ try{ x.pause(); }catch(e){} x.onended=null; x.ontimeupdate=null; });
   document.querySelectorAll('#ayahList .ayah-row.playing').forEach(r=>r.classList.remove('playing'));
   setListenBtn(); updateReciteBar();
@@ -7321,7 +7322,7 @@ function recitePlayers(){
   }
   return recitePool;
 }
-function startAyahAudio(srcs, nextSrc, onEnded){
+function startAyahAudioHtml(srcs, nextSrc, onEnded){
   const pool = recitePlayers();
   const token = ++reciteToken; let ri=0, started=false, handed=false;
   const alive = ()=> token===reciteToken && recitePlaying;
@@ -7357,6 +7358,106 @@ function startAyahAudio(srcs, nextSrc, onEnded){
   const warm = ()=>{ spare.onended=null; if(token!==reciteToken) return; if(nextSrc && spare.dataset.src!==nextSrc){ spare.src=nextSrc; spare.dataset.src=nextSrc; try{ spare.load(); }catch(e){} } };
   if(!spare.paused && !spare.ended){ spare.onended = warm; setTimeout(()=>{ if(spare.onended===warm){ try{ spare.pause(); }catch(e){} warm(); } }, 900); }
   else { spare.onended=null; warm(); }
+}
+/* =========================================================
+   NATURAL RECITATION (Web Audio)
+   Each ayah file is decoded, the silence at its two ends is measured and trimmed, and the ayah is
+   played with a soft 15 ms fade in and 30 ms fade out, so no file edge can "pop". Between two ayahs
+   there is one even, breath-length pause, as when a reciter reads continuously. The next ayah is
+   downloaded and decoded while the current one plays. If anything here is unavailable, the
+   HTML-audio player above takes over.
+========================================================= */
+const RECITE_GAP = 0.35;          // seconds of quiet between ayahs (a reciter's breath)
+const RECITE_FADE_IN = 0.015, RECITE_FADE_OUT = 0.03;
+let waCtx = null, waSrc = null, waGainNode = null, waGapTimer = null, waBroken = false;
+const waCache = new Map();         // url -> Promise<{buf, start, end}>
+function waContext(){
+  if(waBroken) return null;
+  try{
+    if(!waCtx){
+      const AC = window.AudioContext || window.webkitAudioContext; if(!AC){ waBroken=true; return null; }
+      try{ if(navigator.audioSession) navigator.audioSession.type = 'playback'; }catch(e){} // play even with the ringer switch on silent
+      waCtx = new AC();
+    }
+    if(waCtx.state==='suspended') waCtx.resume().catch(()=>{});
+    return waCtx;
+  }catch(e){ waBroken=true; return null; }
+}
+function b64ToBytes(b64){ const bin=atob(b64); const u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); return u.buffer; }
+async function waFetchBytes(url){
+  const CH = window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() && window.Capacitor.Plugins && window.Capacitor.Plugins.CapacitorHttp;
+  if(CH && CH.request){
+    const r = await CH.request({ url, method:'GET', responseType:'arraybuffer', connectTimeout:12000, readTimeout:20000 });
+    if(r.status<200 || r.status>=300) throw new Error('http '+r.status);
+    if(typeof r.data==='string') return b64ToBytes(r.data);
+    if(r.data instanceof ArrayBuffer) return r.data;
+    throw new Error('bad data');
+  }
+  const res = await fetch(url); if(!res.ok) throw new Error('http '+res.status);
+  return await res.arrayBuffer();
+}
+function waEdges(buf){
+  // first/last moment the voice is above -42 dBFS, with a little natural room kept on both sides
+  const thr = 0.008, sr = buf.sampleRate, n = buf.length, ch = [];
+  for(let c=0;c<buf.numberOfChannels;c++) ch.push(buf.getChannelData(c));
+  const loud = i=>{ for(const d of ch){ if(Math.abs(d[i])>thr) return true; } return false; };
+  const step = Math.max(1, Math.floor(sr/2000));
+  let a=0; while(a<n && !loud(a)) a+=step;
+  let b=n-1; while(b>a && !loud(b)) b-=step;
+  if(b<=a) return { start:0, end:buf.duration };
+  return { start: Math.max(0, a/sr - 0.04), end: Math.min(buf.duration, b/sr + 0.12) };
+}
+function waLoadOne(url){
+  if(waCache.has(url)) return waCache.get(url);
+  const ctx = waContext(); if(!ctx) return Promise.reject(new Error('no ctx'));
+  const pr = waFetchBytes(url).then(bytes=>new Promise((res,rej)=>{
+    try{ const r = ctx.decodeAudioData(bytes, b=>res(b), e=>rej(e||new Error('decode'))); if(r && r.then) r.then(res, rej); }catch(e){ rej(e); }
+  })).then(buf=>({ buf, ...waEdges(buf) }));
+  pr.catch(()=>waCache.delete(url));
+  waCache.set(url, pr);
+  while(waCache.size>8){ waCache.delete(waCache.keys().next().value); }
+  return pr;
+}
+async function waLoad(srcs){
+  let err; for(const u of srcs){ try{ return await waLoadOne(u); }catch(e){ err=e; } }
+  throw err || new Error('no source');
+}
+function waStop(){
+  clearTimeout(waGapTimer); waGapTimer=null;
+  const src=waSrc, g=waGainNode; waSrc=null; waGainNode=null;
+  if(src && g && waCtx){
+    try{ const t=waCtx.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t+0.04); src.onended=null; src.stop(t+0.05); }catch(e){ try{ src.stop(); }catch(_){} }
+  }
+}
+function startAyahAudio(srcs, nextSrc, onEnded){
+  const ctx = waContext();
+  if(!ctx){ startAyahAudioHtml(srcs, nextSrc, onEnded); return; }
+  const token = ++reciteToken; const alive = ()=> token===reciteToken && recitePlaying;
+  waStop();
+  clearTimeout(reciteWatchdog);
+  reciteWatchdog = setTimeout(()=>{ if(alive() && !waSrc){ startAyahAudioHtml(srcs, nextSrc, onEnded); } }, 15000);
+  waLoad(srcs).then(item=>{
+    if(!alive()) return;
+    clearTimeout(reciteWatchdog);
+    if(ctx.state==='suspended') ctx.resume().catch(()=>{});
+    const g = ctx.createGain(), src = ctx.createBufferSource();
+    src.buffer = item.buf; src.connect(g); g.connect(ctx.destination);
+    const dur = Math.max(0.05, item.end - item.start);
+    const t0 = ctx.currentTime + 0.02;
+    g.gain.setValueAtTime(0, t0);
+    g.gain.linearRampToValueAtTime(1, t0 + RECITE_FADE_IN);
+    g.gain.setValueAtTime(1, t0 + Math.max(RECITE_FADE_IN, dur - RECITE_FADE_OUT));
+    g.gain.linearRampToValueAtTime(0, t0 + dur);
+    src.onended = ()=>{ if(waSrc!==src) return; waSrc=null; if(!alive()) return; waGapTimer = setTimeout(()=>{ if(alive()) onEnded(); }, RECITE_GAP*1000); };
+    waSrc = src; waGainNode = g;
+    src.start(t0, item.start, dur);
+    if(nextSrc) waLoadOne(nextSrc).catch(()=>{});
+  }).catch(()=>{
+    if(!alive()) return;
+    clearTimeout(reciteWatchdog);
+    waBroken = true;                       // this device can't decode here: use the plain player from now on
+    startAyahAudioHtml(srcs, nextSrc, onEnded);
+  });
 }
 function playAyah(n){
   const s=SURAHS[currentSure]; if(n>s[3]){ stopRecitation(); return; }
