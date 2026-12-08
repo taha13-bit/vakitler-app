@@ -2323,7 +2323,8 @@ const ADMOB_CONFIG = {
   TESTING: false, // all real IDs below are in place
   APP_ID: 'ca-app-pub-5985830125381013~1352528856',       // Vakitler real App ID (iOS)
   BANNER_ID: 'ca-app-pub-5985830125381013/5554949009',    // Vakitler real banner ad unit ID (iOS)
-  INTERSTITIAL_ID: 'ca-app-pub-5985830125381013/3783251077' // Vakitler real interstitial ad unit ID (iOS)
+  INTERSTITIAL_ID: 'ca-app-pub-5985830125381013/3783251077', // Vakitler real interstitial ad unit ID (iOS)
+  APP_OPEN_ID: 'ca-app-pub-5985830125381013/4782204643' // Noorday Acilis app open ad unit ID (iOS)
 };
 const NO_AD_SCREENS = new Set(['kuran','reading']); // never show ads while reading/browsing the Qur'an
 let admobReady = false;
@@ -2339,7 +2340,8 @@ let bannerHeight = 0;       // real height reported by the SDK
 let bannerShownNow = false; // banner currently on screen (not hidden)
 let bannerRetryTimer = null, interstitialRetryTimer = null;
 function setAdSpace(px){
-  document.documentElement.style.setProperty('--ad-h', Math.max(0, Math.round(px||0)) + 'px');
+  const h = Math.max(0, Math.round(px||0));
+  document.documentElement.style.setProperty('--ad-h', (h ? h + 8 : 0) + 'px'); // +8px breathing room so taps on the tab bar never land on the ad
 }
 let adPrivacyRequired = false;
 async function openAdPrivacy(){
@@ -2360,7 +2362,7 @@ async function initAdMob(){
         bannerHeight = 0; setAdSpace(0); bannerVisible = false; bannerShownNow = false;
         try{ AdMob.removeBanner(); }catch(e){}
         clearTimeout(bannerRetryTimer);
-        bannerRetryTimer = setTimeout(()=>{ const act=document.querySelector('.screen.active'); updateAdsForScreen(act ? act.id.replace('screen-','') : 'vakitler'); }, 60000);
+        bannerRetryTimer = setTimeout(()=>{ const act=document.querySelector('.screen.active'); updateAdsForScreen(act ? act.id.replace('screen-','') : 'vakitler'); }, 20000);
       });
     }
     // 'General' = only ads rated for all audiences (Google's strictest level); sensitive categories are blocked in the AdMob console too
@@ -2377,6 +2379,7 @@ async function initAdMob(){
     if(!canAds) return;
     admobReady = true;
     prepareInterstitialAd();
+    initAppOpenAd(true);
     const active = document.querySelector('.screen.active');
     updateAdsForScreen(active ? active.id.replace('screen-','') : 'vakitler');
   }catch(e){ admobReady = false; }
@@ -2401,6 +2404,57 @@ async function hideMainBanner(){
   bannerShownNow = false; setAdSpace(0);
   try{ await AdMob.hideBanner(); }catch(e){}
 }
+/* ---------- App open ad: when the app is opened or brought back ----------
+   at most once every 30 min, never when opened from a prayer notification,
+   never within 15 min of a prayer time, never over the Qur'an/worship screens,
+   never on the very first launch (onboarding) */
+const APP_OPEN_GAP = 30*60000;
+let appOpenReady = false, appOpenLoadedAt = 0, appOpenLoading = false, appOpenShowing = false;
+let lastNotifTapAt = 0;
+function appOpenAllowedNow(){
+  if(!ADMOB_CONFIG.APP_OPEN_ID || !admobReady || appOpenShowing) return false;
+  let last = 0; try{ last = +localStorage.getItem('vakitler_appopen_at') || 0; }catch(e){}
+  if(Date.now() - last < APP_OPEN_GAP) return false;
+  if(Date.now() - lastNotifTapAt < 15000) return false;
+  try{ if(localStorage.getItem('vakitler_onboarded')!=='1') return false; }catch(e){}
+  const ob = document.getElementById('onboarding'); if(ob && ob.offsetParent!==null) return false;
+  if(nearPrayerTime()) return false;
+  const act = document.querySelector('.screen.active'); const name = act ? act.id.replace('screen-','') : 'vakitler';
+  if(NO_AD_SCREENS.has(name) || (name==='sub' && isSacredSub(currentSubId))) return false;
+  if(Date.now() - lastInterstitialAt < 60000) return false;
+  return true;
+}
+async function loadAppOpenAd(){
+  const AdMob = getAdMob(); if(!AdMob || !admobReady || !ADMOB_CONFIG.APP_OPEN_ID || appOpenLoading) return false;
+  appOpenLoading = true;
+  try{
+    await AdMob.loadAppOpen({ adId: ADMOB_CONFIG.APP_OPEN_ID });
+    appOpenReady = true; appOpenLoadedAt = Date.now(); return true;
+  }catch(e){ appOpenReady = false; return false; }
+  finally{ appOpenLoading = false; }
+}
+async function showAppOpenAd(){
+  const AdMob = getAdMob(); if(!AdMob) return;
+  if(appOpenReady && Date.now() - appOpenLoadedAt > 4*3600000){ appOpenReady = false; } // Google: app open ads expire after 4 hours
+  if(!appOpenReady || !appOpenAllowedNow()) return;
+  appOpenShowing = true; appOpenReady = false;
+  try{ localStorage.setItem('vakitler_appopen_at', String(Date.now())); }catch(e){}
+  lastInterstitialAt = Date.now(); // no full-screen ad right after this one
+  try{ await AdMob.showAppOpen(); }catch(e){}
+  appOpenShowing = false;
+  loadAppOpenAd(); // get the next one ready for a later open
+}
+async function initAppOpenAd(coldStart){
+  if(!ADMOB_CONFIG.APP_OPEN_ID) return;
+  // cold start: show only if the ad is ready within a few seconds, so nobody waits for it
+  const started = Date.now();
+  const ok = await loadAppOpenAd();
+  if(coldStart && ok && Date.now() - started < 5000){ setTimeout(showAppOpenAd, 600); }
+}
+document.addEventListener('visibilitychange', ()=>{
+  if(document.visibilityState!=='visible' || !admobReady || !ADMOB_CONFIG.APP_OPEN_ID) return;
+  setTimeout(()=>{ if(appOpenReady) showAppOpenAd(); else loadAppOpenAd(); }, 700);
+});
 async function prepareInterstitialAd(){
   const AdMob = getAdMob(); if(!AdMob || !admobReady) return;
   try{
@@ -5720,6 +5774,7 @@ async function registerNotifActions(){
   if(!notifActionsReady && LN.addListener){
     notifActionsReady=true;
     LN.addListener('localNotificationActionPerformed', ev=>{
+      lastNotifTapAt = Date.now();
       const n=ev && ev.notification; const ex=(n && n.extra) || {};
       if(!ex.k) return;
       if(ev.actionId==='prayed' || ev.actionId==='tesbihat'){
