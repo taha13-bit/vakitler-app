@@ -2405,17 +2405,18 @@ async function prepareInterstitialAd(){
   const AdMob = getAdMob(); if(!AdMob || !admobReady) return;
   try{
     await AdMob.prepareInterstitial({ adId: ADMOB_CONFIG.INTERSTITIAL_ID, isTesting: ADMOB_CONFIG.TESTING });
-    interstitialReady = true;
+    interstitialReady = true; interstitialLoadedAt = Date.now();
   }catch(e){ interstitialReady = false; clearTimeout(interstitialRetryTimer); interstitialRetryTimer = setTimeout(prepareInterstitialAd, 120000); }
 }
 // Respectful full-screen ads: never during worship/reading screens, never in the first
-// minutes of a session, never within 15 min of a prayer time, and at most once every 5 min.
+// minute of a session, never within 15 min of a prayer time, and at most once every 3 min.
 // screens that show Qur'an, hadith, duas or dhikr: no full-screen ads and no banner
 const SACRED_SUBS = new Set(['dualar','daily_hadith','daily_dua','esma','tesbih','tesbihat','hatim','asir','kutuphane','hadis','hikmet','hutbe','kabe']);
 const isSacredSub = id => !!id && (SACRED_SUBS.has(id) || /^(hsrc_|hcol_|hbook_)/.test(id));
 const NO_INTERSTITIAL_SUBS = new Set([...SACRED_SUBS, 'alarmlar','ayarlar']);
 const APP_START = Date.now();
 let lastInterstitialAt = 0;
+let interstitialLoadedAt = 0; // a loaded interstitial expires after ~1 hour
 function nearPrayerTime(){
   if(!vakitData.length) return false;
   const nm = nowMinutes();
@@ -2424,17 +2425,19 @@ function nearPrayerTime(){
 async function maybeShowInterstitial(subId){
   if(subId && (NO_INTERSTITIAL_SUBS.has(subId) || isSacredSub(subId))) return;
   subOpenCounter++;
-  if(subOpenCounter % 4 !== 0) return; // only at natural transition points, not every tap
-  if(Date.now() - APP_START < 2*60000) return;
-  if(Date.now() - lastInterstitialAt < 5*60000) return;
+  if(subOpenCounter % 2 !== 0) return; // every 2nd sub-screen open, not every tap
+  if(Date.now() - APP_START < 60000) return;
+  if(Date.now() - lastInterstitialAt < 3*60000) return;
   if(nearPrayerTime()) return;
-  const AdMob = getAdMob(); if(!AdMob || !interstitialReady) return;
+  const AdMob = getAdMob(); if(!AdMob) return;
+  if(interstitialReady && Date.now() - interstitialLoadedAt > 50*60000){ interstitialReady = false; prepareInterstitialAd(); return; } // stale ad: refresh
+  if(!interstitialReady) return;
   try{
     lastInterstitialAt = Date.now();
     await AdMob.showInterstitial();
     interstitialReady = false;
     prepareInterstitialAd(); // load the next one for later
-  }catch(e){}
+  }catch(e){ interstitialReady = false; lastInterstitialAt = 0; prepareInterstitialAd(); }
 }
 function updateAdsForScreen(name){
   if(NO_AD_SCREENS.has(name) || (name==='sub' && isSacredSub(currentSubId))) hideMainBanner();
