@@ -11,10 +11,19 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         window?.rootViewController = MainViewController()
         window?.makeKeyAndVisible()
 
+        if let url = connectionOptions.urlContexts.first?.url { SceneDelegate.remember(url) }
         SceneDelegateProxy.shared.scene(scene, willConnectTo: session, options: connectionOptions)
     }
 
+    /// Halka links (noorday://halka/CODE): kept for the web layer, which picks them up when it is ready.
+    static func remember(_ url: URL) {
+        guard url.scheme?.lowercased() == "noorday" else { return }
+        PendingLink.url = url.absoluteString
+        NotificationCenter.default.post(name: .noordayOpenURL, object: nil, userInfo: ["url": url.absoluteString])
+    }
+
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
+        if let url = URLContexts.first?.url { SceneDelegate.remember(url) }
         SceneDelegateProxy.shared.scene(scene, openURLContexts: URLContexts)
     }
 

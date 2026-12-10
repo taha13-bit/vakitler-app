@@ -924,6 +924,46 @@
   .read-tools{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:0 0 12px; }
   .rt-btn{ border:0; border-radius:10px; padding:7px 11px; background:var(--surface); box-shadow:0 0 0 1px var(--line); color:var(--ink2); font:600 13px var(--font-ui); cursor:pointer; }
   .rt-btn.big{ font-size:16px; padding:5px 11px; } .rt-btn.on{ background:var(--teal); color:#fff; box-shadow:none; }
+  /* Mushaf page view (King Fahd Complex Madinah layout, KFGQPC Hafs font) */
+  @font-face{ font-family:'KFGQPC Hafs'; src:url('fonts/uthmanic_hafs_v22.ttf') format('truetype'); font-display:block; }
+  #screen-reading.mushaf-on #ayahList, #screen-reading.mushaf-on #readNote{ display:none; }
+  #mushafView{ display:none; }
+  #screen-reading.mushaf-on #mushafView{ display:flex; }
+  .mpager{ overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory; gap:0; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+  .mpager::-webkit-scrollbar{ display:none; }
+  .mpage{ flex:0 0 100%; min-width:0; scroll-snap-align:center; scroll-snap-stop:always; padding:0 2px; }
+  .mframe{ overflow:hidden; }
+  .mframe{ --mp-bg:#FBF7EA; --mp-ink:#1F1A12; --mp-line:#C2A766; --mp-head:#F1E6C4; --mp-mark:rgba(194,167,102,.30); --mp-play:rgba(17,132,122,.22);
+    background:var(--mp-bg); color:var(--mp-ink); border:1.5px solid var(--mp-line); border-radius:10px; padding:10px 9px 6px; min-height:120px; box-shadow:inset 0 0 0 3px var(--mp-bg), inset 0 0 0 4px var(--mp-line); }
+  [data-theme="dark"] .mframe{ --mp-bg:#14130F; --mp-ink:#E9E1CC; --mp-line:#6E5C33; --mp-head:#2A2416; --mp-mark:rgba(194,167,102,.22); --mp-play:rgba(67,187,173,.25); }
+  .ml{ font-family:'KFGQPC Hafs', serif; direction:rtl; white-space:nowrap; text-align:justify; text-align-last:justify; line-height:1.92; transform-origin:right center; }
+  .ml.c{ text-align-last:center; }
+  .mh{ font-family:'KFGQPC Hafs', serif; text-align:center; border:1.5px solid var(--mp-line); border-radius:7px; background:var(--mp-head); line-height:1.75; margin:3px 0; }
+  .mb{ font-family:'KFGQPC Hafs', serif; text-align:center; line-height:1.92; }
+  .ma{ border-radius:5px; cursor:pointer; }
+  .ma.cur{ background:var(--mp-mark); } .ma.playing{ background:var(--mp-play); }
+  .mfoot{ display:flex; justify-content:space-between; font:600 11px var(--font-ui); color:var(--muted); padding:6px 4px 0; }
+  .mload{ padding:40px 0; text-align:center; color:var(--muted); font:600 13px var(--font-ui); }
+  /* Halka (reading together) */
+  .hk-wrap{ margin:14px 16px 0; display:flex; flex-direction:column; gap:12px; }
+  .hk-intro{ color:var(--muted); font-size:13px; line-height:1.5; }
+  .hk-card{ background:var(--card); border-radius:16px; padding:14px; box-shadow:0 0 0 1px var(--line); }
+  .hk-item{ display:block; width:100%; text-align:left; border:0; font-family:var(--font-ui); color:var(--ink); cursor:pointer; }
+  .hk-item b{ display:block; font-size:15px; margin-bottom:2px; } .hk-item small{ color:var(--muted); font-size:12px; }
+  .hk-bar{ height:7px; border-radius:99px; background:var(--tint); overflow:hidden; margin:10px 0 6px; }
+  .hk-bar i{ display:block; height:100%; background:var(--teal); border-radius:99px; transition:width .3s ease; }
+  .hk-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(64px, 1fr)); gap:8px; }
+  .hk-cell{ border:0; border-radius:12px; padding:9px 4px; min-height:58px; font-family:var(--font-ui); font-size:12px; font-weight:700; cursor:pointer;
+    background:var(--surface); color:var(--ink); box-shadow:0 0 0 1px var(--line); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; }
+  .hk-cell span{ font-weight:600; font-size:10.5px; color:var(--muted); max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .hk-cell.taken{ background:var(--tint); } .hk-cell.mine{ box-shadow:0 0 0 2px var(--primary); }
+  .hk-cell.done{ background:var(--teal); color:#fff; } .hk-cell.done span{ color:rgba(255,255,255,.85); }
+  .hk-row{ display:flex; gap:8px; } .hk-row .btn{ padding:11px; }
+  .hk-seg{ display:flex; gap:6px; flex-wrap:wrap; } .hk-seg .tchip{ cursor:pointer; }
+  .hk-links{ display:flex; flex-direction:column; gap:10px; align-items:center; padding:4px 0 8px; }
+  .hk-links button{ border:0; background:none; color:var(--muted); font:600 12.5px var(--font-ui); text-decoration:underline; cursor:pointer; }
+  .hk-links button.danger{ color:var(--accent); }
+  .hk-mine{ padding:12px 14px; } .hk-mine .hk-row{ margin-top:10px; }
   .rt-sel{ display:inline-flex; align-items:center; gap:6px; border-radius:10px; padding:4px 8px 4px 10px; background:var(--surface); box-shadow:0 0 0 1px var(--line); color:var(--ink2); flex:1; min-width:170px; }
   .rt-sel svg{ width:16px; height:16px; flex:0 0 auto; } .rt-sel select{ border:0; background:transparent; font:500 13px var(--font-ui); color:var(--ink); width:100%; padding:4px 0; }
   #ayahResults .sec-h{ margin:14px 16px 6px; font-size:14px; font-weight:600; color:var(--ink); } #ayahResults .sec-h span{ color:var(--muted); font-weight:500; }
@@ -1905,7 +1945,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       <div class="consent-links"><span onclick="onbShowLegal('gizlilik', t('onb5_privacy'))" data-i18n="onb5_privacy">Gizlilik Politikası</span><span onclick="onbShowLegal('sartlar', t('onb5_terms'))" data-i18n="onb5_terms">Kullanım Şartları</span></div>
       <div class="consent-check" onclick="toggleConsent()"><div class="cb" id="consentCb"></div><span data-i18n="onb5_consent">Uygulamayı kullanarak <b>Gizlilik Politikası</b>'nı ve <b>Kullanım Şartları</b>'nı okuduğumu ve kabul ettiğimi onaylıyorum.</span></div>
       <button class="obtn p" id="consentBtn" onclick="onbFinish()" disabled data-i18n="onb5_btn">Kabul Et ve Devam Et</button>
-      <div class="ostatus">Noorday · Sürüm 1.0.3</div>
+      <div class="ostatus">Noorday · Sürüm 1.0.4</div>
     </div>
 
     <!-- STEP 6 — celebration / ready -->
@@ -2049,6 +2089,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
         <div class="read-meta"><span id="readMeta">يس · 83 ayet · Mekki</span><span class="listen-btn" onclick="listenAyahs()"><span class="ico" data-icon="speaker"></span><span data-i18n="listenBtn">Dinle</span></span></div>
         <div class="read-tools" id="readTools"></div>
         <div class="ayah-list" id="ayahList"></div>
+        <div class="mpager" id="mushafView" dir="rtl"></div>
         <div class="read-actions">
           <button class="btn ghost ayah-step" onclick="prevAyah()" id="prevAyahBtn" aria-label="Önceki ayet" title="Önceki ayet"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           <button class="btn ghost" onclick="toggleBookmark()" id="bmBtn"><span class="ico" data-icon="bookmark"></span><span class="bmtx" data-i18n="bookmarkAdd">Yer imi ekle</span></button>
@@ -2341,7 +2382,7 @@ let bannerShownNow = false; // banner currently on screen (not hidden)
 let bannerRetryTimer = null, interstitialRetryTimer = null;
 function setAdSpace(px){
   const h = Math.max(0, Math.round(px||0));
-  document.documentElement.style.setProperty('--ad-h', (h ? h + 8 : 0) + 'px'); // +8px breathing room so taps on the tab bar never land on the ad
+  document.documentElement.style.setProperty('--ad-h', (h ? h + 16 : 0) + 'px'); // +16px breathing room so taps on the tab bar never land on the ad
 }
 let adPrivacyRequired = false;
 async function openAdPrivacy(){
@@ -2467,7 +2508,7 @@ async function prepareInterstitialAd(){
 // screens that show Qur'an, hadith, duas or dhikr: no full-screen ads and no banner
 const SACRED_SUBS = new Set(['dualar','daily_hadith','daily_dua','esma','tesbih','tesbihat','hatim','asir','kutuphane','hadis','hikmet','hutbe','kabe']);
 const isSacredSub = id => !!id && (SACRED_SUBS.has(id) || /^(hsrc_|hcol_|hbook_)/.test(id));
-const NO_INTERSTITIAL_SUBS = new Set([...SACRED_SUBS, 'alarmlar','ayarlar']);
+const NO_INTERSTITIAL_SUBS = new Set([...SACRED_SUBS, 'alarmlar','ayarlar','halka']);
 const APP_START = Date.now();
 let lastInterstitialAt = 0;
 let interstitialLoadedAt = 0; // a loaded interstitial expires after ~1 hour
@@ -2536,7 +2577,7 @@ const translations = {
     settings_language:'Dil', settings_calcmethod:'Namaz Vakti Hesaplama Yöntemi',
     settings_privacy:'Gizlilik', settings_privacy_policy:'Gizlilik Politikası', settings_terms:'Kullanım Şartları', settings_about:'Hakkında',
     settings_session_note:'Ayarlar bu oturumda tutulur, sayfa yenilenince sıfırlanır.',
-    asirDisclaimer:'Aşr-ı şerif olarak sıkça bir arada okunan kısa surelerden bir seçki.', hatimProgressTitle:'30 Cüz İlerleme', hatimProgressSub:'Okuduğun cüzleri işaretle', targetLabel:'Hedef:', resetBtn:'Sıfırla', countPlusOne:'Say +1', zk_cash:'Nakit / banka (₺)', zk_gold:'Altın / gümüş değeri (₺)', zk_goods:'Ticari mal / alacaklar (₺)', zk_debt:'Borçlar (₺)', calculateBtn:'Hesapla', zekatDisclaimer:"Zekât oranı %2,5 olarak hesaplanır. Nisab miktarı güncel piyasa değerine göre değişir; kesin hüküm için bir din görevlisine danışmanı öneririz.", zekatResultLabel:"Tahmini zekât (net varlığın %2,5'i)", calculatingDots:'Hesaplanıyor…', esmaDisclaimer:'99 ismin yaygın sıralaması gösterilmektedir; kaynaklara göre yazım ve sıralama küçük farklar gösterebilir. Bir isme dokunarak büyük gösterip Türkçe anlamını okuyabilirsin.', searchedLocation:'Aranan konum', searchingMosques:'Yakındaki camiler aranıyor…', searchAgain:'Yeniden ara', searchingDots:'Aranıyor…', unnamedMosque:'İsimsiz cami', noMosquesFound:'15 km içinde OpenStreetMap üzerinde kayıtlı cami bulunamadı. Küçük yerleşimlerde veri eksik olabilir.', mosqueResultsCount:'%N% sonuç · OpenStreetMap verisiyle bulundu, en yakından uzağa sıralı', metersAway:' m uzaklıkta', kmAway:' km uzaklıkta', mapServiceUnreachable:'Şu anda harita servisine ulaşılamadı (bağlantı engellenmiş olabilir). Dosyayı indirip normal bir tarayıcıda internetle açtığında bu liste dolar.', completedJuz:'tamamlanan cüz', daysCount:'%N% gün', fastingStreak:'Kesintisiz oruç serisi', suhoorLabel:'Sahur (İmsak)', iftarLabel:'İftar (Akşam)', thisMonth:'Bu ay', fastingDisclaimer:'Oruç tuttuğun günleri işaretleyerek serini takip edebilirsin. Bu veri sadece bu oturumda saklanır.', kazaDisclaimer:'Kaza namazı adetlerini takip etmek için basit bir sayaç. Bu oturumda saklanır.', ajandaPh:'Yeni hatırlatma ekle...', amelPh:'Bugün yaptığın bir hayrı yaz...', addBtn:'Ekle', daysLeft:'%N% gün kaldı', religiousDaysDisclaimer:'Tarihler tabular hicri takvimle yaklaşık hesaplanmıştır; resmi kandil/bayram tarihleri hilal gözlemine göre 1 gün farklı olabilir, Diyanet duyurusu esastır.', ev_hijriNewYear:'Hicri Yılbaşı', ev_ashura:'Aşure Günü', ev_mawlid:'Mevlid Kandili', ev_ragaib:'Regaib Kandili (yaklaşık)', ev_miraj:'Miraç Kandili', ev_baraat:'Berat Kandili', ev_ramadanStart:'Ramazan Başlangıcı (yaklaşık)', ev_qadr:'Kadir Gecesi (yaklaşık)', ev_eidFitr:'Ramazan Bayramı (yaklaşık)', ev_eidAdha:'Kurban Bayramı (yaklaşık)',
+    asirDisclaimer:'Aşr-ı şerif olarak sıkça bir arada okunan kısa surelerden bir seçki.', hatimProgressTitle:'30 Cüz İlerleme', hatimProgressSub:'Okuduğun cüzleri işaretle', targetLabel:'Hedef:', resetBtn:'Sıfırla', countPlusOne:'Say +1', tesbihNext:'Sonraki', rtRepeatOff:'Tekrar kapalı', rtRepeatAyah:'Ayeti tekrarla', rtRepeatAll:'Tümünü tekrarla', rtSpeed:'Okuma hızı', rtNight:'Gece modu', rtPageView:'Sayfa', rtListView:'Liste', mushafPage:'Sayfa %N%', mushafJuz:'Cüz %N%', menu_halka:"Halka", hk_intro:"Birlikte okuyun: bir halka açın, bağlantısını aile ve dostlarla paylaşın. Herkes bir bölüm alır, okuyunca işaretler.", hk_new:"Yeni halka", hk_title:"Halka adı", hk_titlePh:"Örn. Ailece 41 Yasin", hk_kind:"Tür", hk_k_hatim:"Hatim (30 cüz)", hk_k_yasin:"Yasin", hk_k_custom:"Diğer", hk_count:"Kaç adet?", hk_unit:"Ne okunacak?", hk_unitPh:"Örn. İhlas, Fatiha, Salavat", hk_yourName:"Adın (halkada görünür)", hk_namePh:"Örn. Annem", hk_create:"Halkayı aç", hk_mine:"Halkalarım", hk_none:"Henüz bir halkan yok. Yeni bir halka aç ya da sana gönderilen bağlantıya dokun.", hk_share:"Paylaş", hk_refresh:"Yenile", hk_progress:"%D% / %T% okundu · %C% alındı", hk_partJuz:"%N%. Cüz", hk_partYasin:"%N%. Yasin", hk_partCustom:"%N%. %U%", hk_free:"Boş", hk_tapToTake:"Almak için boş bir bölüme dokun.", hk_taken:"Aldın: %P%", hk_done:"Okundu", hk_markDone:"Okudum", hk_markUndone:"Okunmadı yap", hk_releasePart:"Bırak", hk_read:"Oku", hk_by:"%N% açtı", hk_deleteHalka:"Halkayı sil", hk_leave:"Listemden kaldır", hk_report:"Uygunsuz içeriği bildir", hk_shareText:"\"%T%\" halkasına katıl, birlikte okuyalım: %L%", hk_errAccount:"Halkaya katılmak için iPhone'da iCloud'a giriş yapmış olmalısın (Ayarlar > adın > iCloud).", hk_errNet:"Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.", hk_errTaken:"Bu bölümü az önce başka biri aldı.", hk_errNotFound:"Bu halka bulunamadı, silinmiş olabilir.", hk_errOnlyApp:"Halka yalnızca iPhone uygulamasında çalışır.", hk_errName:"Lütfen adını yaz.", hk_errTitle:"Lütfen halkaya bir ad ver.", hk_errWords:"Bu metin uygun görünmüyor, lütfen değiştir.", hk_errGeneric:"Bir sorun oldu, tekrar dene.", hk_joined:"Halkaya katıldın", hk_confirmDelete:"Halka herkes için silinecek. Emin misin?", hk_loading:"Yükleniyor…", tesbihFinish:'Bitir', tesbihAllDone:'Tesbihat tamamlandı, Allah kabul etsin', zk_cash:'Nakit / banka (₺)', zk_gold:'Altın / gümüş değeri (₺)', zk_goods:'Ticari mal / alacaklar (₺)', zk_debt:'Borçlar (₺)', calculateBtn:'Hesapla', zekatDisclaimer:"Zekât oranı %2,5 olarak hesaplanır. Nisab miktarı güncel piyasa değerine göre değişir; kesin hüküm için bir din görevlisine danışmanı öneririz.", zekatResultLabel:"Tahmini zekât (net varlığın %2,5'i)", calculatingDots:'Hesaplanıyor…', esmaDisclaimer:'99 ismin yaygın sıralaması gösterilmektedir; kaynaklara göre yazım ve sıralama küçük farklar gösterebilir. Bir isme dokunarak büyük gösterip Türkçe anlamını okuyabilirsin.', searchedLocation:'Aranan konum', searchingMosques:'Yakındaki camiler aranıyor…', searchAgain:'Yeniden ara', searchingDots:'Aranıyor…', unnamedMosque:'İsimsiz cami', noMosquesFound:'15 km içinde OpenStreetMap üzerinde kayıtlı cami bulunamadı. Küçük yerleşimlerde veri eksik olabilir.', mosqueResultsCount:'%N% sonuç · OpenStreetMap verisiyle bulundu, en yakından uzağa sıralı', metersAway:' m uzaklıkta', kmAway:' km uzaklıkta', mapServiceUnreachable:'Şu anda harita servisine ulaşılamadı (bağlantı engellenmiş olabilir). Dosyayı indirip normal bir tarayıcıda internetle açtığında bu liste dolar.', completedJuz:'tamamlanan cüz', daysCount:'%N% gün', fastingStreak:'Kesintisiz oruç serisi', suhoorLabel:'Sahur (İmsak)', iftarLabel:'İftar (Akşam)', thisMonth:'Bu ay', fastingDisclaimer:'Oruç tuttuğun günleri işaretleyerek serini takip edebilirsin. Bu veri sadece bu oturumda saklanır.', kazaDisclaimer:'Kaza namazı adetlerini takip etmek için basit bir sayaç. Bu oturumda saklanır.', ajandaPh:'Yeni hatırlatma ekle...', amelPh:'Bugün yaptığın bir hayrı yaz...', addBtn:'Ekle', daysLeft:'%N% gün kaldı', religiousDaysDisclaimer:'Tarihler tabular hicri takvimle yaklaşık hesaplanmıştır; resmi kandil/bayram tarihleri hilal gözlemine göre 1 gün farklı olabilir, Diyanet duyurusu esastır.', ev_hijriNewYear:'Hicri Yılbaşı', ev_ashura:'Aşure Günü', ev_mawlid:'Mevlid Kandili', ev_ragaib:'Regaib Kandili (yaklaşık)', ev_miraj:'Miraç Kandili', ev_baraat:'Berat Kandili', ev_ramadanStart:'Ramazan Başlangıcı (yaklaşık)', ev_qadr:'Kadir Gecesi (yaklaşık)', ev_eidFitr:'Ramazan Bayramı (yaklaşık)', ev_eidAdha:'Kurban Bayramı (yaklaşık)',
     cityTypeHint:'İl, ilçe veya şehir adı yaz (ör. "Kadıköy", "Konya", "Berlin")', cityModalTitle:'İl / İlçe / Şehir seç', citySearchPh:'Örn: Kadıköy, Konya, Berlin…', useMyLocation:'Konumumu kullan', cityNoResults:'Sonuç bulunamadı. Bağlantı yoksa sadece il merkezleri aranabilir.',
     hadithSearchPh:'Bu kaynakta ara: kelime, konu, hadis no…', noHadithMatch:'Bu kaynakta eşleşen bir hadis bulunamadı.<br>Farklı bir kelime deneyebilirsin.', libraryIntro:'Bir hadis kaynağına dokunarak o kaynağın hadislerini kitap/konu başlıklarına göre düzenli bir şekilde görebilir, içinde arama yapabilirsin.', exampleCount:'%N%+ örnek hadis', bookmarked:'Yer iminde', loadingDots:'Yükleniyor…', ayahPlaceholder:'%N%. ayet — metin, tercih ettiğin kaynaktan okunabilir.', noResults:'Sonuç bulunamadı', juzWord:'Cüz', bookmarksWord:'imleri', noBookmarksYet:'Henüz yer imi yok.<br>Bir sureyi okurken 🔖 ile ekleyebilirsin.', continueFromAyah:'%N%. ayetten devam', placeMedani:'Medeni', placeMekki:'Mekki', readNoteShort:'Arapça metin ve sadeleştirilmiş Türkçe anlam gösteriliyor; resmi meal değildir.', readNoteRemote:'Arapça metin (Kur\'an-ı Kerim, Osmanlı hattı) ve Diyanet meali çevrimiçi kaynaktan yüklendi.', readNoteLoading:'Arapça metin ve meal yükleniyor…', readNoteFailed:'Bu sure için metin şu an yüklenemedi (bağlantı yok gibi görünüyor). Bağlantın gelince otomatik tekrar denenir.', readNoteDefault:"Ayet metinleri bu önizlemede kısaltılmıştır. Tam metin için tercih ettiğin Kur'an kaynağını kullanabilirsin.", ayetUnit:'ayet', ayetUnitSingle:'ayet', sureUnit:'sure', juzCount30:'30 cüz', ayahNum:'%N%. ayet', mulkSub:'Akşam okumak için sakin bir başlangıç',
     qiblaAligned:'Kıble yönündesin', qiblaRotate:'Telefonunu çevir', qiblaCalculated:'Kıble açısı hesaplandı', qiblaFacingKaaba:'Kâbe yönüne dönüldün', qiblaMoreDeg:'° daha çevir', qiblaEnableSensor:'Canlı yön için pusulayı etkinleştir', compassN:'K', compassE:'D', compassS:'G', compassW:'B',
@@ -2938,7 +2979,7 @@ const translations = {
     settings_language:'Language', settings_calcmethod:'Prayer Time Calculation Method',
     settings_privacy:'Privacy', settings_privacy_policy:'Privacy Policy', settings_terms:'Terms of Use', settings_about:'About',
     settings_session_note:'Settings are kept for this session and reset on page reload.',
-    asirDisclaimer:'A selection of short surahs often read together as an "ashr-i sharif".', hatimProgressTitle:'30-Juz Progress', hatimProgressSub:'Mark the juz you have read', targetLabel:'Target:', resetBtn:'Reset', countPlusOne:'Count +1', zk_cash:'Cash / bank', zk_gold:'Gold / silver value', zk_goods:'Trade goods / receivables', zk_debt:'Debts', calculateBtn:'Calculate', zekatDisclaimer:'Zakat is calculated at 2.5%. The nisab threshold varies with current market value; please consult a religious scholar for a definitive ruling.', zekatResultLabel:'Estimated zakat (2.5% of net assets)', calculatingDots:'Calculating…', esmaDisclaimer:'A commonly used ordering of the 99 Names is shown; spelling and order may vary slightly by source. Tap a name to see it enlarged with its meaning.', searchedLocation:'Searched location', searchingMosques:'Searching for nearby mosques…', searchAgain:'Search again', searchingDots:'Searching…', unnamedMosque:'Unnamed mosque', noMosquesFound:'No mosque registered on OpenStreetMap was found within 15 km. Data may be incomplete in smaller towns.', mosqueResultsCount:'%N% results · found via OpenStreetMap data, sorted nearest to farthest', metersAway:' m away', kmAway:' km away', mapServiceUnreachable:'The map service could not be reached right now (connection may be blocked). This list will fill in once you open the file in a regular browser with internet access.', completedJuz:'juz completed', daysCount:'%N% days', fastingStreak:'Current fasting streak', suhoorLabel:'Suhoor (Fajr)', iftarLabel:'Iftar (Maghrib)', thisMonth:'This month', fastingDisclaimer:'Mark the days you fasted to track your streak. This data is only kept for this session.', kazaDisclaimer:'A simple counter to track missed (qada) prayers. Kept for this session.', ajandaPh:'Add a new reminder...', amelPh:'Write a good deed you did today...', addBtn:'Add', daysLeft:'%N% days left', religiousDaysDisclaimer:'Dates are approximated using a tabular Hijri calendar; official dates for religious nights/holidays may differ by a day based on moon sighting — the official announcement is authoritative.', ev_hijriNewYear:'Islamic New Year', ev_ashura:'Day of Ashura', ev_mawlid:'Mawlid an-Nabi', ev_ragaib:'Night of Ragaib (approx.)', ev_miraj:'Night of Mi\'raj', ev_baraat:'Night of Baraat', ev_ramadanStart:'Start of Ramadan (approx.)', ev_qadr:'Night of Qadr (approx.)', ev_eidFitr:'Eid al-Fitr (approx.)', ev_eidAdha:'Eid al-Adha (approx.)',
+    asirDisclaimer:'A selection of short surahs often read together as an "ashr-i sharif".', hatimProgressTitle:'30-Juz Progress', hatimProgressSub:'Mark the juz you have read', targetLabel:'Target:', resetBtn:'Reset', countPlusOne:'Count +1', tesbihNext:'Next', rtRepeatOff:'Repeat off', rtRepeatAyah:'Repeat ayah', rtRepeatAll:'Repeat all', rtSpeed:'Speed', rtNight:'Night mode', rtPageView:'Pages', rtListView:'List', mushafPage:'Page %N%', mushafJuz:'Juz %N%', menu_halka:"Circle", hk_intro:"Read together: open a circle and share its link with family and friends. Everyone takes a part and marks it once read.", hk_new:"New circle", hk_title:"Circle name", hk_titlePh:"e.g. 41 Yasin with family", hk_kind:"Type", hk_k_hatim:"Khatm (30 juz)", hk_k_yasin:"Yasin", hk_k_custom:"Other", hk_count:"How many?", hk_unit:"What will be read?", hk_unitPh:"e.g. Ikhlas, Fatiha, Salawat", hk_yourName:"Your name (shown in the circle)", hk_namePh:"e.g. Mum", hk_create:"Open circle", hk_mine:"My circles", hk_none:"You don't have a circle yet. Open a new one or tap a link someone sent you.", hk_share:"Share", hk_refresh:"Refresh", hk_progress:"%D% / %T% read · %C% taken", hk_partJuz:"Juz %N%", hk_partYasin:"Yasin %N%", hk_partCustom:"%U% %N%", hk_free:"Free", hk_tapToTake:"Tap a free part to take it.", hk_taken:"You took: %P%", hk_done:"Read", hk_markDone:"I read it", hk_markUndone:"Mark as unread", hk_releasePart:"Give back", hk_read:"Read", hk_by:"Opened by %N%", hk_deleteHalka:"Delete circle", hk_leave:"Remove from my list", hk_report:"Report inappropriate content", hk_shareText:"Join the \"%T%\" circle and let us read together: %L%", hk_errAccount:"To join a circle you need to be signed in to iCloud on this iPhone (Settings > your name > iCloud).", hk_errNet:"Could not connect. Check your internet and try again.", hk_errTaken:"Someone else just took this part.", hk_errNotFound:"This circle could not be found. It may have been deleted.", hk_errOnlyApp:"Circles work only in the iPhone app.", hk_errName:"Please enter your name.", hk_errTitle:"Please give the circle a name.", hk_errWords:"This text does not look appropriate, please change it.", hk_errGeneric:"Something went wrong, please try again.", hk_joined:"You joined the circle", hk_confirmDelete:"The circle will be deleted for everyone. Are you sure?", hk_loading:"Loading…", tesbihFinish:'Finish', tesbihAllDone:'Dhikr completed, may Allah accept it', zk_cash:'Cash / bank', zk_gold:'Gold / silver value', zk_goods:'Trade goods / receivables', zk_debt:'Debts', calculateBtn:'Calculate', zekatDisclaimer:'Zakat is calculated at 2.5%. The nisab threshold varies with current market value; please consult a religious scholar for a definitive ruling.', zekatResultLabel:'Estimated zakat (2.5% of net assets)', calculatingDots:'Calculating…', esmaDisclaimer:'A commonly used ordering of the 99 Names is shown; spelling and order may vary slightly by source. Tap a name to see it enlarged with its meaning.', searchedLocation:'Searched location', searchingMosques:'Searching for nearby mosques…', searchAgain:'Search again', searchingDots:'Searching…', unnamedMosque:'Unnamed mosque', noMosquesFound:'No mosque registered on OpenStreetMap was found within 15 km. Data may be incomplete in smaller towns.', mosqueResultsCount:'%N% results · found via OpenStreetMap data, sorted nearest to farthest', metersAway:' m away', kmAway:' km away', mapServiceUnreachable:'The map service could not be reached right now (connection may be blocked). This list will fill in once you open the file in a regular browser with internet access.', completedJuz:'juz completed', daysCount:'%N% days', fastingStreak:'Current fasting streak', suhoorLabel:'Suhoor (Fajr)', iftarLabel:'Iftar (Maghrib)', thisMonth:'This month', fastingDisclaimer:'Mark the days you fasted to track your streak. This data is only kept for this session.', kazaDisclaimer:'A simple counter to track missed (qada) prayers. Kept for this session.', ajandaPh:'Add a new reminder...', amelPh:'Write a good deed you did today...', addBtn:'Add', daysLeft:'%N% days left', religiousDaysDisclaimer:'Dates are approximated using a tabular Hijri calendar; official dates for religious nights/holidays may differ by a day based on moon sighting — the official announcement is authoritative.', ev_hijriNewYear:'Islamic New Year', ev_ashura:'Day of Ashura', ev_mawlid:'Mawlid an-Nabi', ev_ragaib:'Night of Ragaib (approx.)', ev_miraj:'Night of Mi\'raj', ev_baraat:'Night of Baraat', ev_ramadanStart:'Start of Ramadan (approx.)', ev_qadr:'Night of Qadr (approx.)', ev_eidFitr:'Eid al-Fitr (approx.)', ev_eidAdha:'Eid al-Adha (approx.)',
     cityTypeHint:'Type a province, district or city name (e.g. "Kadikoy", "Konya", "Berlin")', cityModalTitle:'Choose a city', citySearchPh:'e.g. London, Cairo, Jakarta…', useMyLocation:'Use my location', cityNoResults:'No results found. Without a connection, only province centers can be searched.',
     hadithSearchPh:'Search this source: word, topic, hadith no…', noHadithMatch:'No matching hadith found in this source.<br>Try a different word.', libraryIntro:'Tap a hadith source to browse its hadiths organized by book/topic, and search within it.', exampleCount:'%N%+ sample hadiths', bookmarked:'Bookmarked', loadingDots:'Loading…', ayahPlaceholder:'Verse %N% — text can be read from your preferred source.', noResults:'No results found', juzWord:'Juz', bookmarksWord:'bookmarks', noBookmarksYet:'No bookmarks yet.<br>Tap 🔖 while reading a surah to add one.', continueFromAyah:'Continuing from verse %N%', placeMedani:'Medinan', placeMekki:'Meccan', readNoteShort:'Showing the Arabic text with a simplified meaning; this is not an official translation.', readNoteRemote:'Arabic text (Mushaf script) and translation loaded from an online source.', readNoteLoading:'Loading Arabic text and translation…', readNoteFailed:'This surah could not be loaded right now (looks like you are offline). It will retry automatically once you are back online.', readNoteDefault:'Verse texts are shortened in this preview. You can use your preferred Qur\'an source for the full text.', ayetUnit:'verses', ayetUnitSingle:'verse', sureUnit:'surahs', juzCount30:'30 juz', ayahNum:'Verse %N%', mulkSub:'A calm way to begin your evening reading',
     qiblaAligned:'You are facing the Qibla', qiblaRotate:'Turn your phone', qiblaCalculated:'Qibla angle calculated', qiblaFacingKaaba:"You're facing the Kaaba", qiblaMoreDeg:'° more to go', qiblaEnableSensor:'Enable the compass for live direction', compassN:'N', compassE:'E', compassS:'S', compassW:'W',
@@ -3341,7 +3382,7 @@ const translations = {
     settings_language:'اللغة', settings_calcmethod:'طريقة حساب مواقيت الصلاة',
     settings_privacy:'الخصوصية', settings_privacy_policy:'سياسة الخصوصية', settings_terms:'شروط الاستخدام', settings_about:'حول',
     settings_session_note:'يتم الاحتفاظ بالإعدادات لهذه الجلسة وتُعاد ضبطها عند إعادة تحميل الصفحة.',
-    asirDisclaimer:'مجموعة مختارة من السور القصيرة التي تُقرأ معًا غالبًا كـ"عشر شريف".', hatimProgressTitle:'تقدم الأجزاء الثلاثين', hatimProgressSub:'حدد الأجزاء التي قرأتها', targetLabel:'الهدف:', resetBtn:'إعادة ضبط', countPlusOne:'عدّ +1', zk_cash:'نقد / بنك', zk_gold:'قيمة الذهب / الفضة', zk_goods:'بضائع تجارية / ديون مستحقة', zk_debt:'الديون', calculateBtn:'احسب', zekatDisclaimer:'تُحسب الزكاة بنسبة 2.5%. يختلف النصاب حسب القيمة السوقية الحالية؛ يُرجى استشارة عالم دين للحصول على حكم قاطع.', zekatResultLabel:'الزكاة التقديرية (2.5% من صافي الأصول)', calculatingDots:'جارٍ الحساب…', esmaDisclaimer:'يُعرض ترتيب شائع للأسماء الـ99؛ قد يختلف التهجئة والترتيب قليلاً حسب المصدر. اضغط على اسم لعرضه بشكل أكبر مع معناه.', searchedLocation:'الموقع المستخدم في البحث', searchingMosques:'جارٍ البحث عن المساجد القريبة…', searchAgain:'إعادة البحث', searchingDots:'جارٍ البحث…', unnamedMosque:'مسجد بدون اسم', noMosquesFound:'لم يتم العثور على أي مسجد مسجل في OpenStreetMap ضمن 15 كم. قد تكون البيانات ناقصة في البلدات الصغيرة.', mosqueResultsCount:'%N% نتيجة · تم العثور عليها عبر بيانات OpenStreetMap، مرتبة من الأقرب إلى الأبعد', metersAway:' م', kmAway:' كم', mapServiceUnreachable:'تعذر الوصول إلى خدمة الخرائط حاليًا (قد يكون الاتصال محظورًا). ستمتلئ هذه القائمة عند فتح الملف في متصفح عادي متصل بالإنترنت.', completedJuz:'جزء مكتمل', daysCount:'%N% يوم', fastingStreak:'سلسلة الصيام المتواصلة', suhoorLabel:'السحور (الفجر)', iftarLabel:'الإفطار (المغرب)', thisMonth:'هذا الشهر', fastingDisclaimer:'حدد الأيام التي صمتها لتتبع سلسلتك. يتم الاحتفاظ بهذه البيانات لهذه الجلسة فقط.', kazaDisclaimer:'عداد بسيط لتتبع الصلوات الفائتة (القضاء). يُحفظ لهذه الجلسة.', ajandaPh:'أضف تذكيرًا جديدًا...', amelPh:'اكتب عملًا صالحًا قمت به اليوم...', addBtn:'إضافة', daysLeft:'باقي %N% يوم', religiousDaysDisclaimer:'التواريخ تقريبية باستخدام تقويم هجري جدولي؛ قد تختلف التواريخ الرسمية لليالي/الأعياد الدينية بيوم واحد حسب رؤية الهلال — الإعلان الرسمي هو المعتمد.', ev_hijriNewYear:'رأس السنة الهجرية', ev_ashura:'يوم عاشوراء', ev_mawlid:'المولد النبوي', ev_ragaib:'ليلة الرغائب (تقريبًا)', ev_miraj:'ليلة المعراج', ev_baraat:'ليلة البراءة', ev_ramadanStart:'بداية رمضان (تقريبًا)', ev_qadr:'ليلة القدر (تقريبًا)', ev_eidFitr:'عيد الفطر (تقريبًا)', ev_eidAdha:'عيد الأضحى (تقريبًا)',
+    asirDisclaimer:'مجموعة مختارة من السور القصيرة التي تُقرأ معًا غالبًا كـ"عشر شريف".', hatimProgressTitle:'تقدم الأجزاء الثلاثين', hatimProgressSub:'حدد الأجزاء التي قرأتها', targetLabel:'الهدف:', resetBtn:'إعادة ضبط', countPlusOne:'عدّ +1', tesbihNext:'التالي', rtRepeatOff:'بدون تكرار', rtRepeatAyah:'تكرار الآية', rtRepeatAll:'تكرار الكل', rtSpeed:'السرعة', rtNight:'الوضع الليلي', rtPageView:'الصفحات', rtListView:'القائمة', mushafPage:'صفحة %N%', mushafJuz:'الجزء %N%', menu_halka:"الحلقة", hk_intro:"اقرؤوا معًا: افتح حلقة وشارك رابطها مع العائلة والأصدقاء. يأخذ كل واحد جزءًا ويعلّمه عند الانتهاء.", hk_new:"حلقة جديدة", hk_title:"اسم الحلقة", hk_titlePh:"مثلًا: ٤١ يس مع العائلة", hk_kind:"النوع", hk_k_hatim:"ختمة (٣٠ جزءًا)", hk_k_yasin:"يس", hk_k_custom:"أخرى", hk_count:"كم العدد؟", hk_unit:"ماذا سيُقرأ؟", hk_unitPh:"مثلًا: الإخلاص، الفاتحة، الصلاة على النبي", hk_yourName:"اسمك (يظهر في الحلقة)", hk_namePh:"مثلًا: أمي", hk_create:"افتح الحلقة", hk_mine:"حلقاتي", hk_none:"ليست لديك حلقة بعد. افتح حلقة جديدة أو اضغط على رابط أُرسل إليك.", hk_share:"مشاركة", hk_refresh:"تحديث", hk_progress:"قُرئ %D% من %T% · أُخذ %C%", hk_partJuz:"الجزء %N%", hk_partYasin:"يس %N%", hk_partCustom:"%U% %N%", hk_free:"متاح", hk_tapToTake:"اضغط على جزء متاح لتأخذه.", hk_taken:"أخذتَ: %P%", hk_done:"قُرئ", hk_markDone:"قرأته", hk_markUndone:"اجعله غير مقروء", hk_releasePart:"أعِده", hk_read:"اقرأ", hk_by:"فتحها %N%", hk_deleteHalka:"احذف الحلقة", hk_leave:"أزلها من قائمتي", hk_report:"أبلغ عن محتوى غير لائق", hk_shareText:"انضم إلى حلقة \"%T%\" ولنقرأ معًا: %L%", hk_errAccount:"للانضمام إلى حلقة يجب تسجيل الدخول إلى iCloud على هذا الآيفون (الإعدادات > اسمك > iCloud).", hk_errNet:"تعذّر الاتصال. تحقق من الإنترنت وحاول مجددًا.", hk_errTaken:"أخذ شخص آخر هذا الجزء للتو.", hk_errNotFound:"لم يُعثر على هذه الحلقة، ربما حُذفت.", hk_errOnlyApp:"الحلقات تعمل في تطبيق الآيفون فقط.", hk_errName:"يرجى كتابة اسمك.", hk_errTitle:"يرجى تسمية الحلقة.", hk_errWords:"يبدو هذا النص غير لائق، يرجى تغييره.", hk_errGeneric:"حدث خطأ، حاول مجددًا.", hk_joined:"انضممت إلى الحلقة", hk_confirmDelete:"ستُحذف الحلقة للجميع. هل أنت متأكد؟", hk_loading:"جارٍ التحميل…", tesbihFinish:'إنهاء', tesbihAllDone:'اكتمل الذكر، تقبّل الله', zk_cash:'نقد / بنك', zk_gold:'قيمة الذهب / الفضة', zk_goods:'بضائع تجارية / ديون مستحقة', zk_debt:'الديون', calculateBtn:'احسب', zekatDisclaimer:'تُحسب الزكاة بنسبة 2.5%. يختلف النصاب حسب القيمة السوقية الحالية؛ يُرجى استشارة عالم دين للحصول على حكم قاطع.', zekatResultLabel:'الزكاة التقديرية (2.5% من صافي الأصول)', calculatingDots:'جارٍ الحساب…', esmaDisclaimer:'يُعرض ترتيب شائع للأسماء الـ99؛ قد يختلف التهجئة والترتيب قليلاً حسب المصدر. اضغط على اسم لعرضه بشكل أكبر مع معناه.', searchedLocation:'الموقع المستخدم في البحث', searchingMosques:'جارٍ البحث عن المساجد القريبة…', searchAgain:'إعادة البحث', searchingDots:'جارٍ البحث…', unnamedMosque:'مسجد بدون اسم', noMosquesFound:'لم يتم العثور على أي مسجد مسجل في OpenStreetMap ضمن 15 كم. قد تكون البيانات ناقصة في البلدات الصغيرة.', mosqueResultsCount:'%N% نتيجة · تم العثور عليها عبر بيانات OpenStreetMap، مرتبة من الأقرب إلى الأبعد', metersAway:' م', kmAway:' كم', mapServiceUnreachable:'تعذر الوصول إلى خدمة الخرائط حاليًا (قد يكون الاتصال محظورًا). ستمتلئ هذه القائمة عند فتح الملف في متصفح عادي متصل بالإنترنت.', completedJuz:'جزء مكتمل', daysCount:'%N% يوم', fastingStreak:'سلسلة الصيام المتواصلة', suhoorLabel:'السحور (الفجر)', iftarLabel:'الإفطار (المغرب)', thisMonth:'هذا الشهر', fastingDisclaimer:'حدد الأيام التي صمتها لتتبع سلسلتك. يتم الاحتفاظ بهذه البيانات لهذه الجلسة فقط.', kazaDisclaimer:'عداد بسيط لتتبع الصلوات الفائتة (القضاء). يُحفظ لهذه الجلسة.', ajandaPh:'أضف تذكيرًا جديدًا...', amelPh:'اكتب عملًا صالحًا قمت به اليوم...', addBtn:'إضافة', daysLeft:'باقي %N% يوم', religiousDaysDisclaimer:'التواريخ تقريبية باستخدام تقويم هجري جدولي؛ قد تختلف التواريخ الرسمية لليالي/الأعياد الدينية بيوم واحد حسب رؤية الهلال — الإعلان الرسمي هو المعتمد.', ev_hijriNewYear:'رأس السنة الهجرية', ev_ashura:'يوم عاشوراء', ev_mawlid:'المولد النبوي', ev_ragaib:'ليلة الرغائب (تقريبًا)', ev_miraj:'ليلة المعراج', ev_baraat:'ليلة البراءة', ev_ramadanStart:'بداية رمضان (تقريبًا)', ev_qadr:'ليلة القدر (تقريبًا)', ev_eidFitr:'عيد الفطر (تقريبًا)', ev_eidAdha:'عيد الأضحى (تقريبًا)',
     cityTypeHint:'اكتب اسم محافظة أو منطقة أو مدينة (مثال: "قاديكوي"، "قونيا"، "برلين")', cityModalTitle:'اختر مدينة', citySearchPh:'مثال: لندن، القاهرة، جاكرتا…', useMyLocation:'استخدام موقعي', cityNoResults:'لا توجد نتائج. بدون اتصال، يمكن البحث عن مراكز المحافظات فقط.',
     hadithSearchPh:'ابحث في هذا المصدر: كلمة، موضوع، رقم الحديث…', noHadithMatch:'لم يتم العثور على حديث مطابق في هذا المصدر.<br>جرّب كلمة أخرى.', libraryIntro:'اضغط على مصدر حديث لتصفح أحاديثه مرتبة حسب الكتاب/الموضوع، والبحث فيه.', exampleCount:'أكثر من %N% حديث نموذجي', bookmarked:'في العلامات', loadingDots:'جارٍ التحميل…', ayahPlaceholder:'الآية %N% — يمكن قراءة النص من مصدرك المفضل.', noResults:'لا توجد نتائج', juzWord:'الجزء', bookmarksWord:'علامات', noBookmarksYet:'لا توجد علامات مرجعية بعد.<br>اضغط 🔖 أثناء القراءة لإضافة واحدة.', continueFromAyah:'متابعة من الآية %N%', placeMedani:'مدنية', placeMekki:'مكية', readNoteShort:'يتم عرض النص العربي مع معنى مبسط؛ هذا ليس ترجمة رسمية.', readNoteRemote:'تم تحميل النص العربي (بخط المصحف) والترجمة من مصدر عبر الإنترنت.', readNoteLoading:'جارٍ تحميل النص والترجمة…', readNoteFailed:'تعذر تحميل هذه السورة الآن (يبدو أنك غير متصل). ستتم إعادة المحاولة تلقائيًا عند عودة الاتصال.', readNoteDefault:'نصوص الآيات مختصرة في هذه المعاينة. يمكنك استخدام مصدرك المفضل للقرآن للنص الكامل.', ayetUnit:'آيات', ayetUnitSingle:'آية', sureUnit:'سورة', juzCount30:'30 جزءًا', ayahNum:'الآية %N%', mulkSub:'بداية هادئة لقراءة المساء',
     qiblaAligned:'أنت متجه نحو القبلة', qiblaRotate:'أدر هاتفك', qiblaCalculated:'تم حساب زاوية القبلة', qiblaFacingKaaba:'أنت متجه نحو الكعبة', qiblaMoreDeg:'° أخرى', qiblaEnableSensor:'فعّل البوصلة للاتجاه المباشر', compassN:'ش', compassE:'ق', compassS:'ج', compassW:'غ',
@@ -3802,7 +3843,7 @@ const translations = {
     hatimProgressSub:"Markiere die Dschuz, die du gelesen hast",
     targetLabel:"Ziel:",
     resetBtn:"Zurücksetzen",
-    countPlusOne:"Zählen +1",
+    countPlusOne:"Zählen +1", tesbihNext:"Weiter", rtRepeatOff:"Keine Wiederholung", rtRepeatAyah:"Vers wiederholen", rtRepeatAll:"Alles wiederholen", rtSpeed:"Tempo", rtNight:"Nachtmodus", rtPageView:"Seiten", rtListView:"Liste", mushafPage:"Seite %N%", mushafJuz:"Dschuz %N%", menu_halka:"Kreis", hk_intro:"Gemeinsam lesen: Öffne einen Kreis und teile den Link mit Familie und Freunden. Jeder übernimmt einen Teil und markiert ihn nach dem Lesen.", hk_new:"Neuer Kreis", hk_title:"Name des Kreises", hk_titlePh:"z. B. 41 Yasin mit der Familie", hk_kind:"Art", hk_k_hatim:"Hatm (30 Dschuz)", hk_k_yasin:"Yasin", hk_k_custom:"Andere", hk_count:"Wie viele?", hk_unit:"Was wird gelesen?", hk_unitPh:"z. B. Ichlas, Fatiha, Salawat", hk_yourName:"Dein Name (im Kreis sichtbar)", hk_namePh:"z. B. Mama", hk_create:"Kreis öffnen", hk_mine:"Meine Kreise", hk_none:"Du hast noch keinen Kreis. Öffne einen neuen oder tippe auf einen Link, den du bekommen hast.", hk_share:"Teilen", hk_refresh:"Aktualisieren", hk_progress:"%D% / %T% gelesen · %C% vergeben", hk_partJuz:"Dschuz %N%", hk_partYasin:"Yasin %N%", hk_partCustom:"%U% %N%", hk_free:"Frei", hk_tapToTake:"Tippe auf einen freien Teil, um ihn zu übernehmen.", hk_taken:"Du hast: %P%", hk_done:"Gelesen", hk_markDone:"Gelesen", hk_markUndone:"Als ungelesen markieren", hk_releasePart:"Zurückgeben", hk_read:"Lesen", hk_by:"Geöffnet von %N%", hk_deleteHalka:"Kreis löschen", hk_leave:"Aus meiner Liste entfernen", hk_report:"Unangemessene Inhalte melden", hk_shareText:"Mach mit beim Kreis \"%T%\", lesen wir gemeinsam: %L%", hk_errAccount:"Um einem Kreis beizutreten, musst du auf diesem iPhone bei iCloud angemeldet sein (Einstellungen > dein Name > iCloud).", hk_errNet:"Keine Verbindung. Prüfe dein Internet und versuche es erneut.", hk_errTaken:"Diesen Teil hat gerade jemand anderes übernommen.", hk_errNotFound:"Dieser Kreis wurde nicht gefunden, er wurde vielleicht gelöscht.", hk_errOnlyApp:"Kreise funktionieren nur in der iPhone-App.", hk_errName:"Bitte gib deinen Namen ein.", hk_errTitle:"Bitte gib dem Kreis einen Namen.", hk_errWords:"Dieser Text scheint unangemessen, bitte ändere ihn.", hk_errGeneric:"Etwas ist schiefgelaufen, bitte versuche es erneut.", hk_joined:"Du bist dem Kreis beigetreten", hk_confirmDelete:"Der Kreis wird für alle gelöscht. Bist du sicher?", hk_loading:"Wird geladen…", tesbihFinish:"Beenden", tesbihAllDone:"Dhikr abgeschlossen, möge Allah es annehmen",
     zk_cash:"Bargeld / Bank",
     zk_gold:"Wert von Gold / Silber",
     zk_goods:"Handelswaren / Forderungen",
@@ -4383,7 +4424,7 @@ const translations = {
     hatimProgressSub:"Cochez les juz que vous avez lus",
     targetLabel:"Objectif :",
     resetBtn:"Réinitialiser",
-    countPlusOne:"Compter +1",
+    countPlusOne:"Compter +1", tesbihNext:"Suivant", rtRepeatOff:"Sans répétition", rtRepeatAyah:"Répéter le verset", rtRepeatAll:"Tout répéter", rtSpeed:"Vitesse", rtNight:"Mode nuit", rtPageView:"Pages", rtListView:"Liste", mushafPage:"Page %N%", mushafJuz:"Juz %N%", menu_halka:"Cercle", hk_intro:"Lisez ensemble : ouvrez un cercle et partagez son lien avec la famille et les amis. Chacun prend une partie et la coche une fois lue.", hk_new:"Nouveau cercle", hk_title:"Nom du cercle", hk_titlePh:"ex. 41 Yasin en famille", hk_kind:"Type", hk_k_hatim:"Khatm (30 juz)", hk_k_yasin:"Yasin", hk_k_custom:"Autre", hk_count:"Combien ?", hk_unit:"Que va-t-on lire ?", hk_unitPh:"ex. Ikhlas, Fatiha, Salawat", hk_yourName:"Votre nom (visible dans le cercle)", hk_namePh:"ex. Maman", hk_create:"Ouvrir le cercle", hk_mine:"Mes cercles", hk_none:"Vous n'avez pas encore de cercle. Ouvrez-en un ou touchez un lien reçu.", hk_share:"Partager", hk_refresh:"Actualiser", hk_progress:"%D% / %T% lus · %C% pris", hk_partJuz:"Juz %N%", hk_partYasin:"Yasin %N%", hk_partCustom:"%U% %N%", hk_free:"Libre", hk_tapToTake:"Touchez une partie libre pour la prendre.", hk_taken:"Vous avez pris : %P%", hk_done:"Lu", hk_markDone:"Je l'ai lu", hk_markUndone:"Marquer non lu", hk_releasePart:"Rendre", hk_read:"Lire", hk_by:"Ouvert par %N%", hk_deleteHalka:"Supprimer le cercle", hk_leave:"Retirer de ma liste", hk_report:"Signaler un contenu inapproprié", hk_shareText:"Rejoignez le cercle « %T% » et lisons ensemble : %L%", hk_errAccount:"Pour rejoindre un cercle, vous devez être connecté à iCloud sur cet iPhone (Réglages > votre nom > iCloud).", hk_errNet:"Connexion impossible. Vérifiez internet et réessayez.", hk_errTaken:"Quelqu'un vient de prendre cette partie.", hk_errNotFound:"Ce cercle est introuvable, il a peut-être été supprimé.", hk_errOnlyApp:"Les cercles ne fonctionnent que dans l'app iPhone.", hk_errName:"Veuillez saisir votre nom.", hk_errTitle:"Veuillez nommer le cercle.", hk_errWords:"Ce texte ne semble pas approprié, veuillez le modifier.", hk_errGeneric:"Un problème est survenu, réessayez.", hk_joined:"Vous avez rejoint le cercle", hk_confirmDelete:"Le cercle sera supprimé pour tous. Êtes-vous sûr ?", hk_loading:"Chargement…", tesbihFinish:"Terminer", tesbihAllDone:"Dhikr terminé, qu'Allah l'accepte",
     zk_cash:"Liquidités / banque",
     zk_gold:"Valeur de l’or / de l’argent",
     zk_goods:"Marchandises / créances",
@@ -6605,7 +6646,7 @@ function renderAbout(body){
         <circle cx="250" cy="74" r="40" fill="url(#abs)"/><circle cx="250" cy="74" r="13" fill="#FFF3D6"/>
         <path d="M0 200 L0 182 Q40 170 70 182 L70 160 Q80 140 90 160 L90 182 Q120 165 150 176 L150 150 A22 22 0 0 1 194 150 L194 176 Q230 164 262 180 L262 158 Q270 140 278 158 L278 182 Q320 170 360 184 L360 200 Z" fill="#0B1433" opacity=".9"/>
       </svg>
-      <div class="ab-id"><div class="ab-icon">${svgIcon('sunHorizon')}</div><h3>Noorday</h3><span>${escHtml(t('versionLabel'))} 1.0.3 · ${escHtml(t('aboutTagline'))}</span></div>
+      <div class="ab-id"><div class="ab-icon">${svgIcon('sunHorizon')}</div><h3>Noorday</h3><span>${escHtml(t('versionLabel'))} 1.0.4 · ${escHtml(t('aboutTagline'))}</span></div>
     </section>
     <div class="ab-stats">${ABOUT_STATS.map(([n,k])=>[k==='statHadith' && appLang!=='ar' ? '2.500+' : n, k]).map(([n,k])=>`<div><b>${n}</b><small>${escHtml(t(k))}</small></div>`).join('')}</div>
     <p class="ab-text">${escHtml(t('aboutText'))}</p>
@@ -6616,7 +6657,7 @@ function renderAbout(body){
     <h4 class="ab-h">${escHtml(t('aboutSources'))}</h4>
     <ul class="ab-credits">
       <li><b>${escHtml(t('creditTimes'))}</b><span>Diyanet İşleri Başkanlığı (EzanVakti), Aladhan</span></li>
-      <li><b>${escHtml(t('creditQuran'))}</b><span>King Fahd Complex (Hafs) · Tanzil.net · ${escHtml(QURAN_TR_SOURCE[quranTrCode()]||'QuranEnc.com')}</span></li>
+      <li><b>${escHtml(t('creditQuran'))}</b><span>King Fahd Complex (Hafs, KFGQPC Mushaf) · Tanzil.net · ${escHtml(QURAN_TR_SOURCE[quranTrCode()]||'QuranEnc.com')}</span></li>
       <li><b>${escHtml(t('creditAdhan'))}</b><span>${escHtml(t('creditMelodySrc'))}</span></li>
       <li><b>${escHtml(t('creditHadith'))}</b><span>HadeethEnc.com (Rowwad) · fawazahmed0/hadith-api</span></li>
       <li><b>${escHtml(t('creditAudio'))}</b><span>everyayah.com · islamic.network</span></li>
@@ -7130,7 +7171,7 @@ async function openJuz(n){
   const bm=document.getElementById('bmBtn'); if(bm) bm.style.display='none';
   renderReadTools(); applyQScale();
   document.getElementById('ayahList').innerHTML=`<div class="ayah-row"><div class="ayah-text" style="color:var(--muted);">${escHtml(t('loadingDots'))}</div></div>`;
-  showScreen('reading');
+  showScreen('reading'); applyReadView();
   const tc=quranTrCode();
   try{ await Promise.all(segs.map(([idx])=>Promise.all([surahEdition('ar', idx), tc ? surahEdition(tc, idx) : null]))); await loadQuranNotes(tc); }
   catch(e){ if(juzMode===n) document.getElementById('ayahList').innerHTML=`<div class="ayah-row"><div class="ayah-text" style="color:var(--muted);">${escHtml(t('readNoteFailed'))}</div></div>`; return; }
@@ -7172,21 +7213,23 @@ function markJuzPos(pos){
   document.querySelectorAll('#ayahList .ayah-row[data-p]').forEach(r=>{
     const k=+r.dataset.p; r.classList.toggle('done', k<=pos); r.classList.toggle('cur', k===pos);
   });
+  if(readView==='page' && !recitePlaying) mushafFollow(idx, n);
   try{
     document.getElementById('contName').textContent=surahName(idx)+(appLang==='tr'?' Suresi':'');
     document.getElementById('contMeta').textContent=t('ayahNum').replace('%N%',n)+' · '+ayetUnit(SURAHS[idx][3]);
   }catch(e){}
 }
 function playJuzAt(pos){
+  if(juzMode && pos>=juzSeq.length && reciteRepeat==='all') pos=0;
   if(!juzMode || pos>=juzSeq.length){ stopRecitation(); return; }
   const [idx,n]=juzSeq[pos]; const jm=juzMode;
   reciteCurKey='j'+pos;
   document.querySelectorAll('#ayahList .ayah-row.playing').forEach(r=>r.classList.remove('playing'));
   const row=document.querySelector(`#ayahList .ayah-row[data-p="${pos}"]`);
-  if(row){ row.classList.add('playing'); row.scrollIntoView({block:'center', behavior:'smooth'}); }
-  updateReciteBar();
+  if(row && readView!=='page'){ row.classList.add('playing'); row.scrollIntoView({block:'center', behavior:'smooth'}); }
+  updateReciteBar(); mushafFollow(idx, n);
   const nx = pos+1<juzSeq.length ? ayahAudioSources(juzSeq[pos+1][0], juzSeq[pos+1][1])[0] : null;
-  startAyahAudio(ayahAudioSources(idx,n), nx, ()=>{ if(juzMode===jm){ markJuzPos(pos); playJuzAt(pos+1); } });
+  startAyahAudio(ayahAudioSources(idx,n), reciteRepeat==='ayah' ? ayahAudioSources(idx,n)[0] : nx, ()=>{ if(juzMode===jm){ markJuzPos(pos); playJuzAt(reciteRepeat==='ayah' ? pos : pos+1); } });
 }
 function openReading(idx){
   stopRecitation();
@@ -7197,7 +7240,7 @@ function openReading(idx){
   document.getElementById('readMeta').textContent=s[2]+' · '+ayetUnit(s[3])+' · '+t(placeKey);
   updateReadNote();
   renderReadTools(); applyQScale();
-  renderAyahList(true); updateBmBtn(); showScreen('reading');
+  renderAyahList(true); updateBmBtn(); showScreen('reading'); applyReadView();
   ensureSurah(idx);
 }
 function updateReadNote(){
@@ -7242,6 +7285,7 @@ function markAyah(n){
   document.querySelectorAll('#ayahList .ayah-row[data-n]').forEach(r=>{
     const k=+r.dataset.n; r.classList.toggle('done', k<=n); r.classList.toggle('cur', k===n);
   });
+  if(readView==='page' && !recitePlaying) mushafFollow(currentSure, n);
   document.getElementById('contName').textContent=surahName(currentSure)+(appLang==='tr'?' Suresi':'');
   document.getElementById('contMeta').textContent=t('ayahNum').replace('%N%',n)+' · '+ayetUnit(s[3]);
   renderSureList();
@@ -7311,9 +7355,176 @@ function lsGetSafe(k,d){ try{ const v=localStorage.getItem(k); return v==null?d:
 function lsSetSafe(k,v){ try{ localStorage.setItem(k,v); }catch(e){} try{ scheduleCloudBackup(k); }catch(e){} }
 let reciterId = (function(){ let r=lsGetSafe('vakitler_reciter','ar.abdurrahmaansudais'); if(r==='ar.abdulbasitmurattal') r='ar.abdulsamad'; if(r==='ar.minshawi') r='Minshawy_Murattal_128kbps'; return RECITERS.some(x=>(x[0]||x[3])===r) ? r : 'ar.abdurrahmaansudais'; })();
 let qScale = parseFloat(lsGetSafe('vakitler_qscale','1')) || 1;
+const RECITE_RATES = [1, 1.25, 1.5, 0.75];
+let reciteRate = (function(){ const v=parseFloat(lsGetSafe('vakitler_rate','1')); return RECITE_RATES.includes(v) ? v : 1; })();
+let reciteRepeat = (function(){ const v=lsGetSafe('vakitler_repeat','off'); return ['off','ayah','all'].includes(v) ? v : 'off'; })();
+function restartCurrentRecitation(){
+  const cur=playingAyah(); if(!cur) return;
+  stopRecitation(); recitePlaying=true; setListenBtn();
+  if(cur.pos!=null && juzMode) playJuzAt(cur.pos); else if(cur.n) playAyah(cur.n);
+}
+function cycleReciteRate(){
+  reciteRate = RECITE_RATES[(RECITE_RATES.indexOf(reciteRate)+1) % RECITE_RATES.length];
+  lsSetSafe('vakitler_rate', String(reciteRate)); renderReadTools();
+  if(recitePlaying) restartCurrentRecitation();
+}
+function cycleReciteRepeat(){
+  reciteRepeat = {off:'ayah', ayah:'all', all:'off'}[reciteRepeat];
+  lsSetSafe('vakitler_repeat', reciteRepeat); renderReadTools();
+  showToast(t(reciteRepeat==='ayah'?'rtRepeatAyah':reciteRepeat==='all'?'rtRepeatAll':'rtRepeatOff'));
+}
+function toggleReadNight(){ toggleTheme(); renderReadTools(); }
+
+/* ---------- Mushaf page view: the 604 pages of the King Fahd Complex Madinah Mushaf (Hafs) ---------- */
+let readView = lsGetSafe('vakitler_readview','list')==='page' ? 'page' : 'list';
+let mushafReady = null, mushafFs = 0, mushafCurPage = 0, mushafScrollTimer = null, mushafBuilt = false, mushafGoing = 0;
+function mushafLoad(){
+  if(window.MUSHAF_PAGES) return Promise.resolve();
+  if(mushafReady) return mushafReady;
+  mushafReady = new Promise((res, rej)=>{
+    const sc=document.createElement('script'); sc.src='data/mushaf_pages.js';
+    sc.onload=()=> window.MUSHAF_PAGES ? res() : rej(new Error('data'));
+    sc.onerror=()=>{ mushafReady=null; rej(new Error('load')); };
+    document.head.appendChild(sc);
+  }).then(()=> (document.fonts && document.fonts.load) ? document.fonts.load("20px 'KFGQPC Hafs'").catch(()=>{}) : null);
+  return mushafReady;
+}
+function mushafCmp(a, b){ return a[0]-b[0] || a[1]-b[1]; }
+function mushafPageOf(s1, a){ // s1: 1-based surah
+  const st=window.MUSHAF_STARTS; if(!st) return 1;
+  let lo=0, hi=st.length-1;
+  while(lo<hi){ const mid=(lo+hi+1)>>1; if(mushafCmp(st[mid],[s1,a])<=0) lo=mid; else hi=mid-1; }
+  return lo+1;
+}
+function mushafJuzOf(p){ const [s,a]=window.MUSHAF_STARTS[p-1]; let j=1; for(let i=0;i<JUZ_START.length;i++){ if(mushafCmp(JUZ_START[i],[s,a])<=0) j=i+1; } return j; }
+function mushafPageHtml(p){
+  const lines=window.MUSHAF_PAGES[p-1]; let [s,a]=window.MUSHAF_STARTS[p-1];
+  let h='';
+  lines.forEach(L=>{
+    if(L===0){ h+=`<div class="mb">بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ</div>`; return; }
+    if(typeof L==='number'){ s=L-1000; a=1; h+=`<div class="mh">سُورَةُ ${escHtml(SURAHS[s-1][2]||'')}</div>`; return; }
+    const c = L[0]==='~'; const txt = c ? L.slice(1) : L;
+    const parts = txt.split(/([٠-٩]+)/); let line='';
+    for(let i=0;i<parts.length;i+=2){
+      const words=parts[i], num=parts[i+1];
+      if(!words.trim() && !num) continue;
+      line += `<span class="ma" data-k="${s-1}:${a}" onclick="mushafTap(${s-1},${a})">${escHtml(words)}${num?escHtml(num):''}</span>`;
+      if(num) a++;
+    }
+    h+=`<div class="ml${c?' c':''}">${line}</div>`;
+  });
+  return `<div class="mframe">${h}<div class="mfoot"><span>${escHtml(t('mushafJuz').replace('%N%', mushafJuzOf(p)))}</span><span>${escHtml(t('mushafPage').replace('%N%', p))}</span></div></div>`;
+}
+function mushafFit(slot){
+  const fr=slot.querySelector('.mframe'); if(!fr) return;
+  const W=fr.clientWidth-18;
+  if(!mushafFs && W>50){
+    // one size for every page, taken from a full page (page 3): its typical line fills the frame, wider lines are gently narrowed
+    const probe=document.createElement('div'); probe.className='mframe'; probe.style.cssText='position:absolute;visibility:hidden;left:-9999px;width:'+fr.clientWidth+'px';
+    probe.innerHTML=mushafPageHtml(3); document.body.appendChild(probe);
+    const ws=[]; probe.querySelectorAll('.ml').forEach(e=>{ e.style.fontSize='20px'; e.style.display='inline-block'; ws.push(e.scrollWidth); });
+    probe.remove();
+    ws.sort((x,y)=>x-y); const ref = ws.length ? ws[Math.floor(ws.length*0.6)] : 600;
+    mushafFs = Math.max(9, 20*W/ref);
+  }
+  const fs = mushafFs;  // a mushaf page has a fixed layout: the text size follows the screen width
+  fr.querySelectorAll('.ml,.mh,.mb').forEach(e=>{ e.style.fontSize=fs+'px'; e.style.transform=''; });
+  fr.querySelectorAll('.ml').forEach(e=>{ if(e.scrollWidth>e.clientWidth+1) e.style.transform='scaleX('+(e.clientWidth/e.scrollWidth).toFixed(4)+')'; });
+}
+function mushafFill(p){
+  const v=document.getElementById('mushafView'); if(!v) return;
+  for(let q=p-1;q<=p+1;q++){
+    if(q<1||q>604) continue;
+    const slot=v.children[q-1]; if(!slot || slot.dataset.done) continue;
+    slot.innerHTML=mushafPageHtml(q); slot.dataset.done='1'; mushafFit(slot);
+  }
+  mushafApplyMarks();
+}
+function mushafBuild(){
+  const v=document.getElementById('mushafView'); if(!v || mushafBuilt) return;
+  let h=''; for(let p=1;p<=604;p++) h+=`<div class="mpage" data-p="${p}"></div>`;
+  v.innerHTML=h; mushafBuilt=true;
+  v.addEventListener('scroll', ()=>{ clearTimeout(mushafScrollTimer); mushafScrollTimer=setTimeout(mushafOnScroll, 90); }, {passive:true});
+}
+function mushafOnScroll(){
+  const v=document.getElementById('mushafView'); if(!v || !v.clientWidth) return;
+  const p=Math.min(604, Math.max(1, Math.round(Math.abs(v.scrollLeft)/v.clientWidth)+1));
+  if(Date.now()-mushafGoing < 700 && p!==mushafCurPage){ mushafFill(p); return; } // our own scroll is still moving
+  if(p===mushafCurPage) return;
+  mushafCurPage=p; mushafFill(p);
+  if(!juzMode && !recitePlaying){
+    const s1=window.MUSHAF_STARTS[p-1][0];
+    if(s1-1!==currentSure){ currentSure=s1-1; if(!readProgress[currentSure]) readProgress[currentSure]=1; mushafSetTitle(); }
+  }
+}
+function mushafSetTitle(){
+  if(juzMode) return;
+  const s=SURAHS[currentSure]; document.getElementById('readTitle').textContent=surahName(currentSure);
+  document.getElementById('readMeta').textContent=s[2]+' · '+ayetUnit(s[3])+' · '+t(s[4]==='Medeni'?'placeMedani':'placeMekki');
+}
+function mushafGo(p, smooth){
+  const v=document.getElementById('mushafView'); if(!v) return;
+  p=Math.min(604, Math.max(1, p)); mushafCurPage=p; mushafFill(p);
+  const left = -(p-1)*v.clientWidth;  // the pager is right-to-left
+  mushafGoing = Date.now();
+  try{ v.scrollTo({ left, behavior: smooth?'smooth':'auto' }); }catch(e){ v.scrollLeft=left; }
+}
+function mushafCurrentKey(){
+  if(juzMode){ const q=juzSeq[juzPos]; return q ? [q[0], q[1]] : null; }
+  return [currentSure, readProgress[currentSure]||1];
+}
+function mushafApplyMarks(){
+  if(readView!=='page') return;
+  const v=document.getElementById('mushafView'); if(!v) return;
+  const cur=mushafCurrentKey(), pl=playingAyahKey();
+  v.querySelectorAll('.ma.cur,.ma.playing').forEach(e=>e.classList.remove('cur','playing'));
+  if(cur) v.querySelectorAll(`.ma[data-k="${cur[0]}:${cur[1]}"]`).forEach(e=>e.classList.add('cur'));
+  if(pl) v.querySelectorAll(`.ma[data-k="${pl[0]}:${pl[1]}"]`).forEach(e=>e.classList.add('playing'));
+}
+function playingAyahKey(){
+  const c=playingAyah(); if(!c) return null;
+  if(c.pos!=null){ const q=juzSeq[c.pos]; return q ? [q[0],q[1]] : null; }
+  return [c.idx, c.n];
+}
+function mushafFollow(idx, n){ // keep the page of the ayah being read on screen
+  if(readView!=='page' || !window.MUSHAF_STARTS) return;
+  const p=mushafPageOf(idx+1, n);
+  if(p!==mushafCurPage) mushafGo(p, true); else mushafApplyMarks();
+}
+function mushafTap(idx, n){
+  if(juzMode){
+    const pos=juzSeq.findIndex(q=>q[0]===idx && q[1]===n);
+    if(pos<0) return;
+    if(recitePlaying){ juzPlayToggle(pos); return; }
+    markJuzPos(pos); return;
+  }
+  if(idx!==currentSure){ currentSure=idx; mushafSetTitle(); }
+  if(recitePlaying){ ayahPlayToggle(n); return; }
+  markAyah(n);
+}
+function applyReadView(){
+  const sc=document.getElementById('screen-reading'); if(!sc) return;
+  if(readView!=='page'){ sc.classList.remove('mushaf-on'); return; }
+  sc.classList.add('mushaf-on');
+  const v=document.getElementById('mushafView');
+  if(!window.MUSHAF_PAGES && v) v.innerHTML=`<div class="mload">${escHtml(t('loadingDots'))}</div>`;
+  mushafLoad().then(()=>{
+    if(readView!=='page') return;
+    if(v && !mushafBuilt){ v.innerHTML=''; mushafBuild(); }
+    const k=mushafCurrentKey()||[0,1];
+    requestAnimationFrame(()=>mushafGo(mushafPageOf(k[0]+1, k[1]), false));
+  }).catch(()=>{ if(v) v.innerHTML=`<div class="mload">${escHtml(t('readNoteFailed'))}</div>`; });
+}
+function toggleReadView(){
+  readView = readView==='page' ? 'list' : 'page';
+  lsSetSafe('vakitler_readview', readView);
+  renderReadTools(); applyReadView();
+  if(readView==='list'){ renderAyahList(true); }
+}
 let showOkunus = false;
 function applyQScale(){ document.documentElement.style.setProperty('--qs', qScale); }
-function qFont(d){ qScale=Math.max(0.8, Math.min(1.7, Math.round((qScale+d)*10)/10)); lsSetSafe('vakitler_qscale', qScale); applyQScale(); }
+function qFont(d){ qScale=Math.max(0.8, Math.min(1.7, Math.round((qScale+d)*10)/10)); lsSetSafe('vakitler_qscale', qScale); applyQScale();
+  if(readView==='page'){ const v=document.getElementById('mushafView'); if(v) v.querySelectorAll('.mpage[data-done]').forEach(mushafFit); } }
 function setReciter(id){ reciterId=id; lsSetSafe('vakitler_reciter', id); if(recitePlaying){ const cur=readProgress[currentSure]||1; stopRecitation(); recitePlaying=true; setListenBtn(); playAyah(cur); } }
 function toggleOkunus(){
   showOkunus=!showOkunus; lsSetSafe('vakitler_okunus', showOkunus?'1':'0');
@@ -7324,7 +7535,11 @@ function toggleOkunus(){
 function renderReadTools(){
   const w=document.getElementById('readTools'); if(!w) return;
   w.innerHTML = `<button type="button" class="rt-btn" onclick="qFont(-0.1)" aria-label="A-">A−</button><button type="button" class="rt-btn big" onclick="qFont(0.1)" aria-label="A+">A+</button>
-    <label class="rt-sel">${svgIcon('speaker')}<select onchange="setReciter(this.value)" aria-label="${escHtml(t('reciterLbl'))}">${['kaaba','madina','other'].map(gp=>`<optgroup label="${escHtml(t('recGroup_'+gp))}">${RECITERS.filter(r=>r[2]===gp).map(r=>{ const id=r[0]||r[3]; return `<option value="${id}"${id===reciterId?' selected':''}>${escHtml(r[1])}</option>`; }).join('')}</optgroup>`).join('')}</select></label>`;
+    <label class="rt-sel">${svgIcon('speaker')}<select onchange="setReciter(this.value)" aria-label="${escHtml(t('reciterLbl'))}">${['kaaba','madina','other'].map(gp=>`<optgroup label="${escHtml(t('recGroup_'+gp))}">${RECITERS.filter(r=>r[2]===gp).map(r=>{ const id=r[0]||r[3]; return `<option value="${id}"${id===reciterId?' selected':''}>${escHtml(r[1])}</option>`; }).join('')}</optgroup>`).join('')}</select></label>
+    <button type="button" class="rt-btn" onclick="cycleReciteRate()" aria-label="${escHtml(t('rtSpeed'))}" title="${escHtml(t('rtSpeed'))}">${String(reciteRate).replace('.', appLang==='en'?'.':',')}×</button>
+    <button type="button" class="rt-btn${reciteRepeat!=='off'?' on':''}" onclick="cycleReciteRepeat()" aria-label="${escHtml(t(reciteRepeat==='ayah'?'rtRepeatAyah':reciteRepeat==='all'?'rtRepeatAll':'rtRepeatOff'))}" title="${escHtml(t(reciteRepeat==='ayah'?'rtRepeatAyah':reciteRepeat==='all'?'rtRepeatAll':'rtRepeatOff'))}"><svg viewBox="0 0 24 24" width="16" height="16" style="vertical-align:-3px"><path d="M17 2l3 3-3 3M20 5H8a4 4 0 0 0-4 4v1M7 22l-3-3 3-3M4 19h12a4 4 0 0 0 4-4v-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>${reciteRepeat==='ayah'?' 1':''}</button>
+    <button type="button" class="rt-btn${readView==='page'?' on':''}" onclick="toggleReadView()" aria-label="${escHtml(t(readView==='page'?'rtListView':'rtPageView'))}"><svg viewBox="0 0 24 24" width="16" height="16" style="vertical-align:-3px;margin-right:4px"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5v13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>${escHtml(t(readView==='page'?'rtListView':'rtPageView'))}</button>
+    <button type="button" class="rt-btn${darkMode?' on':''}" onclick="toggleReadNight()" aria-label="${escHtml(t('rtNight'))}" title="${escHtml(t('rtNight'))}"><svg viewBox="0 0 24 24" width="16" height="16" style="vertical-align:-3px"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>`;
 }
 // full-text search in the translation (or the Arabic when the app is in Arabic)
 function normAr(s){ return String(s).replace(/[ؐ-ًؚ-ٰٟۖ-ۭـ]/g,'').replace(/[إأآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه'); }
@@ -7363,7 +7578,7 @@ function stopRecitation(){
   try{ waStop(); }catch(e){}
   (recitePool || (reciteAudio ? [reciteAudio] : [])).forEach(x=>{ try{ x.pause(); }catch(e){} x.onended=null; x.ontimeupdate=null; });
   document.querySelectorAll('#ayahList .ayah-row.playing').forEach(r=>r.classList.remove('playing'));
-  setListenBtn(); updateReciteBar();
+  setListenBtn(); updateReciteBar(); try{ mushafApplyMarks(); }catch(e){}
 }
 /* One player for surah and juz reading. Moves on to the next ayah by itself, retries a stalled or
    rejected play(), falls back to the mirror sources, and warms the next ayah so there is no long gap. */
@@ -7396,6 +7611,7 @@ function startAyahAudioHtml(srcs, nextSrc, onEnded){
     started=false;
     if(a.dataset.src!==srcs[ri]){ a.src=srcs[ri]; a.dataset.src=srcs[ri]; try{ a.load(); }catch(e){} }
     try{ a.currentTime=0; }catch(e){}
+    try{ a.preservesPitch=true; a.webkitPreservesPitch=true; a.defaultPlaybackRate=reciteRate; a.playbackRate=reciteRate; }catch(e){}
     const p=a.play();
     if(p && p.catch) p.catch(err=>{
       if(!alive()) return;
@@ -7488,7 +7704,7 @@ function waStop(){
   }
 }
 function startAyahAudio(srcs, nextSrc, onEnded){
-  const ctx = waContext();
+  const ctx = reciteRate!==1 ? null : waContext();   // other speeds use the HTML player, which keeps the voice's pitch
   if(!ctx){ startAyahAudioHtml(srcs, nextSrc, onEnded); return; }
   const token = ++reciteToken; const alive = ()=> token===reciteToken && recitePlaying;
   waStop();
@@ -7518,15 +7734,20 @@ function startAyahAudio(srcs, nextSrc, onEnded){
   });
 }
 function playAyah(n){
-  const s=SURAHS[currentSure]; if(n>s[3]){ stopRecitation(); return; }
+  let s=SURAHS[currentSure];
+  if(n>s[3]){
+    if(reciteRepeat==='all'){ n=1; }
+    else if(readView==='page' && currentSure<113){ currentSure++; s=SURAHS[currentSure]; n=1; if(!readProgress[currentSure]) readProgress[currentSure]=1; mushafSetTitle(); }
+    else { stopRecitation(); return; }
+  }
   const idx=currentSure;
   reciteCurKey='s'+idx+':'+n;
   document.querySelectorAll('#ayahList .ayah-row.playing').forEach(r=>r.classList.remove('playing'));
   const row0=document.querySelector(`#ayahList .ayah-row[data-n="${n}"]`);
-  if(row0){ row0.classList.add('playing'); row0.scrollIntoView({block:'center', behavior:'smooth'}); }
-  updateReciteBar();
+  if(row0 && readView!=='page'){ row0.classList.add('playing'); row0.scrollIntoView({block:'center', behavior:'smooth'}); }
+  updateReciteBar(); mushafFollow(idx, n);
   const nextSrc = n<s[3] ? ayahAudioSources(idx,n+1)[0] : null;
-  startAyahAudio(ayahAudioSources(idx,n), nextSrc, ()=>{ if(idx===currentSure && !juzMode){ markAyah(n); playAyah(n+1); } });
+  startAyahAudio(ayahAudioSources(idx,n), reciteRepeat==='ayah' ? ayahAudioSources(idx,n)[0] : nextSrc, ()=>{ if(idx===currentSure && !juzMode){ markAyah(n); playAyah(reciteRepeat==='ayah' ? n : n+1); } });
 }
 function ayahAudioSources(idx, n){
   const rec = reciterById(reciterId); const isId = rec[0];
@@ -8560,7 +8781,7 @@ const MENU_SECTIONS = [
   { tkey:'menuSecWorship', items:[
     {ic:'bell', tkey:'menu_alarmlar', id:'alarmlar'}, {ic:'history', tkey:'menu_kazalar', id:'kazalar'},
     {ic:'moon', tkey:'menu_oruc', id:'oruc'}, {ic:'chart', tkey:'menu_istatistik', id:'istatistik'}, {ic:'sparkle', tkey:'menu_tesbihat', id:'tesbihat'}, {ic:'beads', tkey:'menu_tesbih', id:'tesbih'},
-    {ic:'bookmarkBook', tkey:'menu_hatim', id:'hatim'} ]},
+    {ic:'bookmarkBook', tkey:'menu_hatim', id:'hatim'}, {ic:'handHeart', tkey:'menu_halka', id:'halka'} ]},
   { tkey:'menuSecKnowledge', items:[
     {ic:'hands', tkey:'menu_dualar', id:'dualar'}, {ic:'scroll', tkey:'menu_hadis', id:'hadis'},
     {ic:'books', tkey:'menu_kutuphane', id:'kutuphane'}, {ic:'star4', tkey:'menu_esma', id:'esma'},
@@ -8614,6 +8835,7 @@ function renderMenuGrid(){
 let subBackAction = () => showScreen('menu');
 let currentSubId = null;
 function openSub(id, title, backAction){
+  if(id==='halka' && currentSubId!=='halka'){ halkaView=null; halkaData=null; }
   currentSubId = id;
   subBackAction = backAction || (() => showScreen('menu'));
   document.getElementById('subTitle').textContent=title;
@@ -8628,7 +8850,7 @@ function openSub(id, title, backAction){
   showScreen('sub');
   maybeShowInterstitial(id); // natural transition point; worship & reading screens are excluded
 }
-function subBack(){ subBackAction(); }
+function subBack(){ if(currentSubId==='halka' && halkaView){ halkaView=null; halkaData=null; halkaRender(); return; } subBackAction(); }
 const HADITH_SOURCE_NAMES = {
   buhari:   { en:'Sahih al-Bukhari', ar:'صحيح البخاري' },
   muslim:   { en:'Sahih Muslim', ar:'صحيح مسلم' },
@@ -8788,7 +9010,7 @@ const SUB_RENDERERS = {
         <div class="list-row" onclick="replayOnboarding()"><div class="ic4" data-icon="sparkle"></div><div class="lt">${t('replayIntro')}<div class="ls">${t('replayIntroSub')}</div></div><div class="chev">›</div></div>
         <div class="list-row" id="wipeRow" onclick="wipeMyData(this)"><div class="ic4" data-icon="trash"></div><div class="lt danger">${t('wipeData')}<div class="ls">${t('wipeDataSub')}</div></div></div>
       </div></div>
-      <div class="disclaimer">Noorday · ${t('versionLabel')} 1.0.3</div>`;
+      <div class="disclaimer">Noorday · ${t('versionLabel')} 1.0.4</div>`;
     document.getElementById('themeSwitch').classList.toggle('on', darkMode);
   },
   istatistik(body){ renderStats(body); },
@@ -8831,11 +9053,12 @@ const SUB_RENDERERS = {
     body.innerHTML = `<div class="addbar"><input id="am_input" data-i18n-ph="amelPh" placeholder="${t('amelPh')}"><button onclick="addAmel()">${t('addBtn')}</button></div><div class="card" id="amelList" style="margin:14px 16px 0;"></div>`;
     renderAmel();
   },
+  halka(body){ halkaRender(body); },
   tesbih(body){
     body.innerHTML = `<div class="tesbih-wrap" style="margin:14px 16px 0;">
       <div class="tesbih-chip" id="tesbihChips"></div>
       <div class="tcircle" id="tcircle" onclick="tapTesbih()" style="--pct:0;"><div class="inner"><div class="cnt" id="tcount">0</div><div class="tgt">${t('targetLabel')} <span id="ttarget">33</span></div></div></div>
-      <div class="tesbih-actions"><button class="btn ghost" onclick="resetTesbih()">${t('resetBtn')}</button><button class="btn primary" onclick="tapTesbih()">${t('countPlusOne')}</button></div>
+      <div class="tesbih-actions"><button class="btn ghost" onclick="resetTesbih()">${t('resetBtn')}</button><button class="btn primary" id="tesbihMain" onclick="tesbihMainTap()">${t('countPlusOne')}</button></div>
     </div>`;
     renderTesbihChips(); updateTesbihUI();
   },
@@ -9304,6 +9527,21 @@ function renderTesbihChips(){
     chip.onclick=()=>{ tesbihLabel=label; resetTesbih(); };
     wrap.appendChild(chip);
   });
+  const on=wrap.querySelector('.tchip.on');
+  if(on){ try{ wrap.scrollTo({ left: on.offsetLeft - (wrap.clientWidth - on.offsetWidth)/2, behavior:'smooth' }); }catch(e){} }
+}
+// when the target is reached the main button moves on to the next dhikr; on the last one it finishes
+function tesbihDoneNow(){ return tesbihCount>=tesbihTarget; }
+function tesbihMainTap(){
+  if(!tesbihDoneNow()){ tapTesbih(); return; }
+  const i=TESBIH_OPTS.indexOf(tesbihLabel);
+  if(i<0 || i>=TESBIH_OPTS.length-1){
+    showToast(t('tesbihAllDone'));
+    tesbihLabel=TESBIH_OPTS[0];
+  } else {
+    tesbihLabel=TESBIH_OPTS[i+1];
+  }
+  resetTesbih();
 }
 function tapTesbih(){
   tesbihCount++; logGoal('zikr', 1);
@@ -9316,6 +9554,187 @@ function updateTesbihUI(){
   c.textContent=tesbihCount; document.getElementById('ttarget').textContent=tesbihTarget;
   const pct=Math.min(100, tesbihCount/tesbihTarget*100);
   document.getElementById('tcircle').style.setProperty('--pct', pct);
+  const b=document.getElementById('tesbihMain');
+  if(b){
+    if(tesbihDoneNow()){
+      const i=TESBIH_OPTS.indexOf(tesbihLabel);
+      b.textContent = (i<0 || i>=TESBIH_OPTS.length-1) ? t('tesbihFinish') : t('tesbihNext')+' ›';
+    } else b.textContent = t('countPlusOne');
+  }
+}
+
+/* =========================================================
+   HALKA: reading together through a shared link (iCloud public database, see HalkaPlugin)
+========================================================= */
+const HALKA_WEB = 'https://taha13-bit.github.io/halka/?c=';
+const HALKA_BAD = /(^|[\s.,!?'"()-])(amk|aq|oç|orospu\S*|piç|sik|siktir|sikik|sikerim|yarr?ak|göt|ibne|pezevenk|kahpe|fuck\S*|shit|bitch|cunt|dick|porn\S*|nigg\S*)(?=$|[\s.,!?'"()-])/i;
+let halkaView = null, halkaData = null, halkaBusy = false;
+function halkaPlugin(){ try{ return window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Halka || null; }catch(e){ return null; } }
+function halkaUid(){ let u=lsGetSafe('vakitler_uid',''); if(!u){ u=Array.from({length:16},()=>'abcdefghjkmnpqrstuvwxyz23456789'[Math.floor(Math.random()*31)]).join(''); lsSetSafe('vakitler_uid', u); } return u; }
+function halkaList(){ try{ const a=JSON.parse(lsGetSafe('vakitler_halkas','[]')); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
+function halkaSaveList(a){ lsSetSafe('vakitler_halkas', JSON.stringify(a.slice(0,40))); }
+function halkaRemember(code, h){ const a=halkaList().filter(x=>x.code!==code); a.unshift({ code, title:h.title, kind:h.kind, total:h.total }); halkaSaveList(a); }
+function halkaForget(code){ halkaSaveList(halkaList().filter(x=>x.code!==code)); }
+function halkaErr(e){
+  const c = (e && (e.code || e.message)) || '';
+  const k = {noAccount:'hk_errAccount', network:'hk_errNet', taken:'hk_errTaken', notFound:'hk_errNotFound'}[c] || 'hk_errGeneric';
+  showToast(t(k)); return c;
+}
+function halkaPartLabel(h, n){
+  if(h.kind==='hatim') return t('hk_partJuz').replace('%N%', n);
+  if(h.kind==='yasin') return t('hk_partYasin').replace('%N%', n);
+  const u = h.kind && h.kind.startsWith('c:') ? h.kind.slice(2) : '';
+  return t('hk_partCustom').replace('%N%', n).replace('%U%', u);
+}
+function halkaKindLabel(h){ return h.kind==='hatim' ? t('hk_k_hatim') : h.kind==='yasin' ? t('hk_k_yasin')+' · '+h.total : ((h.kind||'').slice(2)+' · '+h.total); }
+function halkaRender(body){
+  body = body || document.getElementById('subBody'); if(!body) return;
+  if(halkaView && halkaView.code){ halkaRenderDetail(body); return; }
+  if(halkaView && halkaView.form){ halkaRenderForm(body); return; }
+  const list = halkaList();
+  body.innerHTML = `<div class="hk-wrap">
+    <div class="hk-intro">${escHtml(t('hk_intro'))}</div>
+    <button class="btn primary" onclick="halkaOpenForm()">＋ ${escHtml(t('hk_new'))}</button>
+    ${list.length ? `<div class="sec-h" style="margin:6px 0 0">${escHtml(t('hk_mine'))}</div>` + list.map(h=>`<button type="button" class="hk-card hk-item" onclick="halkaOpen('${h.code}')"><b>${escHtml(h.title)}</b><small>${escHtml(halkaKindLabel(h))}</small></button>`).join('') : `<div class="hk-card hk-intro">${escHtml(t('hk_none'))}</div>`}
+  </div>`;
+}
+function halkaOpenForm(){ halkaView={ form:true, kind:'yasin' }; halkaRender(); }
+function halkaRenderForm(body){
+  const k = halkaView.kind;
+  body.innerHTML = `<div class="hk-wrap"><div class="hk-card">
+    <div class="field-row"><label>${escHtml(t('hk_title'))}</label><input id="hkTitle" maxlength="40" placeholder="${escHtml(t('hk_titlePh'))}"></div>
+    <div class="field-row"><label>${escHtml(t('hk_kind'))}</label><div class="hk-seg">
+      ${['hatim','yasin','custom'].map(x=>`<div class="tchip${x===k?' on':''}" onclick="halkaView.kind='${x}'; halkaKeepForm(); halkaRender();">${escHtml(t('hk_k_'+x))}</div>`).join('')}</div></div>
+    ${k==='custom' ? `<div class="field-row"><label>${escHtml(t('hk_unit'))}</label><input id="hkUnit" maxlength="20" placeholder="${escHtml(t('hk_unitPh'))}"></div>` : ''}
+    ${k!=='hatim' ? `<div class="field-row"><label>${escHtml(t('hk_count'))}</label><input id="hkCount" type="number" inputmode="numeric" min="1" max="300" value="${k==='yasin'?41:100}"></div>` : ''}
+    <div class="field-row"><label>${escHtml(t('hk_yourName'))}</label><input id="hkName" maxlength="24" placeholder="${escHtml(t('hk_namePh'))}"></div>
+    <button class="btn primary" style="width:100%" onclick="halkaCreate()">${escHtml(t('hk_create'))}</button>
+  </div></div>`;
+  const f=halkaView.saved||{}; const set=(id,v)=>{ const e=document.getElementById(id); if(e && v!=null) e.value=v; };
+  set('hkTitle', f.title); set('hkUnit', f.unit); set('hkCount', f.count); set('hkName', f.name!=null ? f.name : lsGetSafe('vakitler_hkname',''));
+}
+function halkaKeepForm(){ const g=id=>{ const e=document.getElementById(id); return e ? e.value : null; }; halkaView.saved={ title:g('hkTitle'), unit:g('hkUnit'), count:g('hkCount'), name:g('hkName') }; }
+function halkaCode(){ const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789'; return Array.from({length:8},()=>A[Math.floor(Math.random()*A.length)]).join(''); }
+async function halkaCreate(){
+  const H=halkaPlugin(); if(!H){ showToast(t('hk_errOnlyApp')); return; }
+  if(halkaBusy) return;
+  const title=(document.getElementById('hkTitle').value||'').trim();
+  const name=(document.getElementById('hkName').value||'').trim();
+  const kind0=halkaView.kind; const unit=kind0==='custom' ? (document.getElementById('hkUnit').value||'').trim() : '';
+  let total = kind0==='hatim' ? 30 : Math.max(1, Math.min(300, parseInt((document.getElementById('hkCount')||{}).value,10)||0));
+  if(!title){ showToast(t('hk_errTitle')); return; }
+  if(!name){ showToast(t('hk_errName')); return; }
+  if(kind0==='custom' && !unit){ showToast(t('hk_unit')); return; }
+  if(HALKA_BAD.test(title) || HALKA_BAD.test(name) || HALKA_BAD.test(unit)){ showToast(t('hk_errWords')); return; }
+  const kind = kind0==='custom' ? 'c:'+unit : kind0;
+  halkaBusy=true;
+  try{
+    const code=halkaCode();
+    await H.create({ code, title, kind, total, owner:name, uid:halkaUid() });
+    lsSetSafe('vakitler_hkname', name);
+    halkaRemember(code, { title, kind, total });
+    halkaView={ code }; halkaData=null; halkaRender(); halkaLoad(code); halkaShare();
+  }catch(e){ halkaErr(e); }
+  finally{ halkaBusy=false; }
+}
+function halkaOpen(code){ halkaView={ code }; halkaData=null; halkaRender(); halkaLoad(code); }
+async function halkaLoad(code){
+  const H=halkaPlugin(); if(!H){ showToast(t('hk_errOnlyApp')); return; }
+  try{
+    const r=await H.get({ code });
+    if(!halkaView || halkaView.code!==code) return;
+    halkaData={ code, h:r.halka, parts:r.parts||[] };
+    halkaRemember(code, r.halka);
+    halkaRender();
+  }catch(e){
+    const c=halkaErr(e);
+    if(c==='notFound'){ halkaForget(code); halkaView=null; halkaRender(); }
+  }
+}
+function halkaRenderDetail(body){
+  const d=halkaData;
+  if(!d || d.code!==halkaView.code){ body.innerHTML=`<div class="hk-wrap"><div class="hk-card hk-intro">${escHtml(t('hk_loading'))}</div></div>`; return; }
+  const h=d.h, uid=halkaUid(), by={}; d.parts.forEach(p=>{ by[p.part]=p; });
+  const done=d.parts.filter(p=>p.done).length, taken=d.parts.length;
+  const mine=d.parts.filter(p=>p.uid===uid).sort((a,b)=>a.part-b.part);
+  let cells=''; for(let n=1;n<=h.total;n++){ const p=by[n];
+    const cls = p ? (p.done?' done':' taken')+(p.uid===uid?' mine':'') : '';
+    cells += `<button type="button" class="hk-cell${cls}" onclick="halkaTap(${n})">${n}<span>${p ? escHtml(p.name||'') : escHtml(t('hk_free'))}</span></button>`; }
+  body.innerHTML = `<div class="hk-wrap">
+    <div class="hk-card"><b style="font-size:17px">${escHtml(h.title)}</b><div class="hk-intro" style="margin-top:2px">${escHtml(halkaKindLabel(h))}${h.owner?' · '+escHtml(t('hk_by').replace('%N%', h.owner)):''}</div>
+      <div class="hk-bar"><i style="width:${h.total?Math.round(done/h.total*100):0}%"></i></div>
+      <div class="hk-intro">${escHtml(t('hk_progress').replace('%D%',done).replace('%T%',h.total).replace('%C%',taken))}</div>
+      <div class="hk-row" style="margin-top:12px"><button class="btn primary" onclick="halkaShare()">${escHtml(t('hk_share'))}</button><button class="btn ghost" onclick="halkaLoad('${d.code}')">${escHtml(t('hk_refresh'))}</button></div></div>
+    ${mine.map(p=>`<div class="hk-card hk-mine"><b>${escHtml(t('hk_taken').replace('%P%', halkaPartLabel(h,p.part)))}</b>${p.done?` · ${escHtml(t('hk_done'))} ✓`:''}
+      <div class="hk-row">${(h.kind==='hatim'||h.kind==='yasin')?`<button class="btn ghost" onclick="halkaRead(${p.part})">${escHtml(t('hk_read'))}</button>`:''}<button class="btn ${p.done?'ghost':'primary'}" onclick="halkaSetDone(${p.part}, ${!p.done})">${escHtml(t(p.done?'hk_markUndone':'hk_markDone'))}</button>${p.done?'':`<button class="btn ghost" onclick="halkaRelease(${p.part})">${escHtml(t('hk_releasePart'))}</button>`}</div></div>`).join('')}
+    <div class="hk-intro">${escHtml(t('hk_tapToTake'))}</div>
+    <div class="hk-grid">${cells}</div>
+    <div class="hk-links">${h.ownerUid===uid?`<button class="danger" onclick="halkaDelete()">${escHtml(t('hk_deleteHalka'))}</button>`:`<button onclick="halkaLeave()">${escHtml(t('hk_leave'))}</button>`}<button onclick="halkaReport()">${escHtml(t('hk_report'))}</button></div>
+  </div>`;
+}
+async function halkaTap(n){
+  const d=halkaData; if(!d || halkaBusy) return;
+  const p=d.parts.find(x=>x.part===n);
+  if(p){ if(p.uid!==halkaUid()) showToast(halkaPartLabel(d.h,n)+' · '+(p.name||'')); return; }
+  let name=lsGetSafe('vakitler_hkname','').trim();
+  if(!name){
+    const el=document.createElement('div'); el.className='hk-card';
+    el.innerHTML=`<div class="field-row"><label>${escHtml(t('hk_yourName'))}</label><input id="hkName2" maxlength="24" placeholder="${escHtml(t('hk_namePh'))}"></div><button class="btn primary" style="width:100%" onclick="halkaSaveName(${n})">${escHtml(halkaPartLabel(d.h,n))} ✓</button>`;
+    const w=document.querySelector('#subBody .hk-wrap'); if(w){ w.insertBefore(el, w.children[1]||null); const i=document.getElementById('hkName2'); if(i) i.focus(); }
+    return;
+  }
+  const H=halkaPlugin(); if(!H) return;
+  halkaBusy=true;
+  try{ await H.claim({ code:d.code, part:n, name, uid:halkaUid() }); showToast(t('hk_taken').replace('%P%', halkaPartLabel(d.h,n))); }
+  catch(e){ halkaErr(e); }
+  finally{ halkaBusy=false; halkaLoad(d.code); }
+}
+function halkaSaveName(n){
+  const v=((document.getElementById('hkName2')||{}).value||'').trim();
+  if(!v){ showToast(t('hk_errName')); return; }
+  if(HALKA_BAD.test(v)){ showToast(t('hk_errWords')); return; }
+  lsSetSafe('vakitler_hkname', v); halkaTap(n);
+}
+async function halkaSetDone(n, done){
+  const d=halkaData, H=halkaPlugin(); if(!d||!H||halkaBusy) return; halkaBusy=true;
+  try{ await H.setDone({ code:d.code, part:n, done }); if(done) logGoal('quran'); }catch(e){ halkaErr(e); }
+  finally{ halkaBusy=false; halkaLoad(d.code); }
+}
+async function halkaRelease(n){
+  const d=halkaData, H=halkaPlugin(); if(!d||!H||halkaBusy) return; halkaBusy=true;
+  try{ await H.release({ code:d.code, part:n }); }catch(e){ halkaErr(e); }
+  finally{ halkaBusy=false; halkaLoad(d.code); }
+}
+function halkaRead(n){ const d=halkaData; if(!d) return; if(d.h.kind==='hatim') openJuz(n); else if(d.h.kind==='yasin') openReading(35); }
+async function halkaShare(){
+  const d=halkaData || (halkaView && halkaView.code ? { code:halkaView.code, h:(halkaList().find(x=>x.code===halkaView.code)||{}) } : null); if(!d) return;
+  const text=t('hk_shareText').replace('%T%', d.h.title||'').replace('%L%', HALKA_WEB+d.code);
+  try{ const S=window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Share; if(S && S.share){ await S.share({ text }); return; } }catch(e){ return; }
+  try{ await navigator.clipboard.writeText(text); showToast('✓'); }catch(e){}
+}
+function halkaLeave(){ if(!halkaData) return; halkaForget(halkaData.code); halkaView=null; halkaData=null; halkaRender(); }
+async function halkaDelete(){
+  const d=halkaData, H=halkaPlugin(); if(!d||!H) return;
+  if(!window.confirm(t('hk_confirmDelete'))) return;
+  try{ await H.remove({ code:d.code }); halkaForget(d.code); halkaView=null; halkaData=null; halkaRender(); }catch(e){ halkaErr(e); }
+}
+function halkaReport(){ const d=halkaData; if(!d) return; location.href=`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('Halka report '+d.code)}&body=${encodeURIComponent((d.h.title||'')+' / '+d.code)}`; }
+// links: noorday://halka/CODE (from the shared web page) or the web link itself
+function halkaHandleUrl(u){
+  if(!u) return;
+  const m=String(u).match(/halka\/?(?:\?c=)?\/?([A-Z2-9]{8})/i); if(!m) return;
+  const code=m[1].toUpperCase();
+  try{ openSub('halka', t('menu_halka')); }catch(e){}
+  halkaOpen(code);
+  showToast(t('hk_joined'));
+}
+function halkaInitLinks(){
+  const H=halkaPlugin(); if(!H) return;
+  let last='';
+  const take=u=>{ if(!u || u===last) return; last=u; setTimeout(()=>halkaHandleUrl(u), 300); };
+  try{ H.addListener('link', ev=>take(ev && ev.url)); }catch(e){}
+  try{ H.takeLink().then(r=>take(r && r.url)).catch(()=>{}); }catch(e){}
+  document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible'){ try{ H.takeLink().then(r=>take(r && r.url)).catch(()=>{}); }catch(e){} } });
 }
 
 /* =========================================================
@@ -9347,6 +9766,7 @@ function boot2(){
   renderSureList();
   updateGreeting();
   initAdMob();
+  halkaInitLinks();
 
   renderDaily();
   document.getElementById('contName').textContent=surahName(lastRead.index)+(appLang==='tr'?' Suresi':'');
@@ -9421,7 +9841,7 @@ async function cloudRestoreIfFresh(){
    UPDATE PROMPT — when the App Store has a newer version, offer to update
    (asks again at most every 2 days if the user taps "Later").
 ========================================================= */
-const APP_VERSION = '1.0.3';
+const APP_VERSION = '1.0.4';
 const APP_STORE_URL = 'https://apps.apple.com/app/id6840728147';
 const UPD_STR = {
   tr:{ title:'Yeni sürüm hazır', body:'Noorday %V yayında. Güncellediğinde ayarların, notların ve kaldığın yerler olduğu gibi kalır.', now:'Güncelle', later:'Sonra' },
