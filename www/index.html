@@ -7806,8 +7806,11 @@ function startAyahAudioHtml(srcs, nextSrc, onEnded){
    downloaded and decoded while the current one plays. If anything here is unavailable, the
    HTML-audio player above takes over.
 ========================================================= */
-const RECITE_GAP = 0.35;          // seconds of quiet between ayahs (a reciter's breath)
-const RECITE_FADE_IN = 0.015, RECITE_FADE_OUT = 0.03;
+// 1.0.5: the ayah files are cut from the reciter's own continuous recording, so each one keeps its
+// natural pause (breath and room sound) and the next starts straight after: the flow is the reciter's own
+const RECITE_GAP = 0.03;          // only a hair of extra quiet between ayahs
+const RECITE_FADE_IN = 0.015, RECITE_FADE_OUT = 0.12;
+const RECITE_LEAD_MAX = 0.25, RECITE_TAIL_MAX = 0.65; // the most natural silence kept before / after the voice
 let waCtx = null, waSrc = null, waGainNode = null, waGapTimer = null, waBroken = false;
 const waCache = new Map();         // url -> Promise<{buf, start, end}>
 function waContext(){
@@ -7836,15 +7839,16 @@ async function waFetchBytes(url){
   return await res.arrayBuffer();
 }
 function waEdges(buf){
-  // first/last moment the voice is above -42 dBFS, with a little natural room kept on both sides
-  const thr = 0.008, sr = buf.sampleRate, n = buf.length, ch = [];
+  // first/last moment the voice is above -48 dBFS (so a fading madd and the breath stay in), with the
+  // recording's own pause kept on both sides up to a limit
+  const thr = 0.004, sr = buf.sampleRate, n = buf.length, ch = [];
   for(let c=0;c<buf.numberOfChannels;c++) ch.push(buf.getChannelData(c));
   const loud = i=>{ for(const d of ch){ if(Math.abs(d[i])>thr) return true; } return false; };
   const step = Math.max(1, Math.floor(sr/2000));
   let a=0; while(a<n && !loud(a)) a+=step;
   let b=n-1; while(b>a && !loud(b)) b-=step;
   if(b<=a) return { start:0, end:buf.duration };
-  return { start: Math.max(0, a/sr - 0.04), end: Math.min(buf.duration, b/sr + 0.12) };
+  return { start: Math.max(0, a/sr - RECITE_LEAD_MAX), end: Math.min(buf.duration, b/sr + RECITE_TAIL_MAX) };
 }
 function waLoadOne(url){
   if(waCache.has(url)) return waCache.get(url);
