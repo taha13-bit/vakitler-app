@@ -3,6 +3,7 @@ import UIKit
 import Capacitor
 import CloudKit
 import WidgetKit
+import AVFoundation
 
 /// Shares the upcoming prayer times with the home-screen widget through the App Group.
 @objc(WidgetBridgePlugin)
@@ -255,5 +256,37 @@ class MainViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(WidgetBridgePlugin())
         bridge?.registerPluginInstance(CloudBackupPlugin())
         bridge?.registerPluginInstance(HalkaPlugin())
+        bridge?.registerPluginInstance(AudioModePlugin())
+    }
+}
+
+
+/// While the Qur'an is being recited the app holds the audio session for itself, so iOS keeps it playing
+/// with the screen locked and shows it on the lock screen and in Control Centre (with previous / next).
+/// When the recitation stops, the session mixes with other apps again, as before.
+
+public class AudioModePlugin: CAPPlugin, CAPBridgedPlugin {
+    public let identifier = "AudioModePlugin"
+    public let jsName = "AudioMode"
+    public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "set", returnType: CAPPluginReturnPromise)
+    ]
+
+    @objc func set(_ call: CAPPluginCall) {
+        let exclusive = call.getBool("exclusive") ?? false
+        DispatchQueue.main.async {
+            let session = AVAudioSession.sharedInstance()
+            do {
+                if exclusive {
+                    try session.setCategory(.playback, mode: .spokenAudio, options: [])
+                    try session.setActive(true)
+                } else {
+                    try session.setCategory(.playback, mode: .spokenAudio, options: [.mixWithOthers])
+                }
+                call.resolve()
+            } catch {
+                call.reject(error.localizedDescription)
+            }
+        }
     }
 }

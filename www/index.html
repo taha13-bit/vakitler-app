@@ -5,15 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <script>
   // returning users: hide the welcome flow before the first paint so it never flashes on launch
-  try{ if(localStorage.getItem('vakitler_onboarded')==='1') document.documentElement.classList.add('onb-skip'); }catch(e){}
+  try{ if(localStorage.getItem('vakitler_onboarded')==='1') document.documentElement.classList.add('onb-skip');
+    // fresh install in the app: first look for an iCloud backup behind a short splash, so the welcome
+    // screen does not flash up and then jump away when the backup comes back
+    else if(window.webkit && window.webkit.messageHandlers){ document.documentElement.classList.add('onb-wait'); setTimeout(function(){ document.documentElement.classList.remove('onb-wait'); }, 8000); } }catch(e){}
   // keep the screen at a fixed size: no double-tap or pinch zoom of the whole page
   document.addEventListener('gesturestart', function(e){ e.preventDefault(); }, {passive:false});
   document.addEventListener('dblclick', function(e){ e.preventDefault(); }, {passive:false});
 </script>
 <style>
   html.onb-skip #onboarding{ display:none !important; }
+  html.onb-wait #onboarding{ visibility:hidden; }
+  html.onb-wait body::before{ content:''; position:fixed; inset:0; z-index:10000; background:#0C1430 url(img/np-art.png) center 42%/92px 92px no-repeat; }
+  html.onb-wait body::after{ content:''; position:fixed; left:50%; top:calc(42% + 70px); width:24px; height:24px; margin-left:-12px; border-radius:50%; border:3px solid rgba(255,255,255,.22); border-top-color:#fff; z-index:10001; animation:onbSpin .9s linear infinite; }
+  @keyframes onbSpin{ to{ transform:rotate(360deg); } }
 
-.upd-sheet{ position:fixed; inset:0; z-index:9999; background:rgba(10,16,40,.45); display:flex; align-items:flex-end; justify-content:center; padding:16px 16px calc(16px + env(safe-area-inset-bottom)); }
+.upd-sheet{ position:fixed; inset:0; z-index:9999; background:rgba(10,16,40,.45); display:flex; align-items:center; justify-content:center; padding:16px 16px calc(16px + env(safe-area-inset-bottom)); }
 .upd-card{ width:100%; max-width:440px; background:var(--card,#fff); color:var(--ink,#14203d); border-radius:20px; padding:20px; box-shadow:0 12px 40px rgba(0,0,0,.25); }
 .upd-title{ font-size:18px; font-weight:700; margin-bottom:8px; }
 .upd-body{ font-size:15px; line-height:1.5; color:var(--muted,#5b6680); margin-bottom:16px; }
@@ -463,6 +470,7 @@
   .alarm-detail{display:flex; gap:8px; flex-wrap:wrap; margin:10px 0 2px 44px;}
   .alarm-sound-chip{padding:6px 11px; border-radius:99px; background:var(--mint); font-size:11px; font-weight:700; color:var(--muted); cursor:pointer;}
   .alarm-sound-chip.on{background:var(--green); color:#fff;}
+  .alarm-sub-h{ font-size:11px; font-weight:700; color:var(--muted); margin:10px 0 -4px 44px; }
   .alarm-offset{margin:8px 0 0 44px; font-size:11px; color:var(--muted); display:flex; align-items:center; gap:8px;}
   .alarm-offset select{border:1px solid var(--line); border-radius:8px; padding:5px 8px; font-size:11px; font-family:var(--font-ui); background:var(--card); color:var(--ink);}
   .alarm-test{margin:8px 0 0 44px; font-size:11px; font-weight:700; color:var(--green); cursor:pointer; display:inline-flex; align-items:center; gap:4px;}
@@ -945,6 +953,126 @@
   .mfoot{ display:flex; justify-content:space-between; font:600 11px var(--font-ui); color:var(--muted); padding:6px 4px 0; }
   .mload{ padding:40px 0; text-align:center; color:var(--muted); font:600 13px var(--font-ui); }
   /* Halka (reading together) */
+
+  /* ---- 1.0.5: sheet, ayah extras, saved, ezber ---- */
+  .nsheet{ position:fixed; inset:0; z-index:9000; background:rgba(8,14,30,0); pointer-events:none; transition:background .22s ease; display:flex; align-items:flex-end; }
+  .nsheet.on{ background:rgba(8,14,30,.42); pointer-events:auto; }
+  .nsheet-card{ width:100%; max-height:82vh; overflow:auto; background:var(--surface); color:var(--ink); border-radius:22px 22px 0 0; padding:8px 16px calc(18px + env(safe-area-inset-bottom)); transform:translateY(105%); transition:transform .26s cubic-bezier(.2,.8,.2,1); }
+  .nsheet.on .nsheet-card{ transform:none; }
+  .nsheet-grip{ width:38px; height:5px; border-radius:9px; background:var(--line); margin:4px auto 12px; }
+  .ns-h{ font-weight:700; font-size:16px; margin:0 2px 12px; }
+  .ns-list{ display:flex; flex-direction:column; }
+  .ns-list button{ display:flex; align-items:center; gap:14px; padding:14px 4px; border:0; border-bottom:1px solid var(--line); background:none; color:var(--ink); font-family:var(--font-ui); font-size:15px; text-align:left; cursor:pointer; }
+  .ns-list button:last-child{ border-bottom:0; }
+  .ns-list svg{ width:20px; height:20px; color:var(--primary); flex:0 0 auto; }
+  .ns-ta{ width:100%; box-sizing:border-box; border:1px solid var(--line); border-radius:14px; padding:12px; font-family:var(--font-ui); font-size:15px; background:var(--bg); color:var(--ink); resize:vertical; }
+  .ns-row{ display:flex; gap:10px; margin-top:12px; } .ns-row .btn{ flex:1; }
+  .ns-pick{ display:flex; flex-direction:column; max-height:56vh; overflow:auto; }
+  .ns-pick button{ display:grid; grid-template-columns:36px 1fr auto; align-items:center; gap:8px; padding:12px 4px; border:0; border-bottom:1px solid var(--line); background:none; color:var(--ink); font-family:var(--font-ui); font-size:15px; text-align:left; cursor:pointer; }
+  .ns-pick b{ color:var(--muted); font-size:12px; } .ns-pick small{ color:var(--muted); font-size:12px; }
+  .ayah-more{ width:32px; height:24px; border-radius:12px; border:0; background:none; color:var(--muted); display:flex; align-items:center; justify-content:center; padding:0; cursor:pointer; }
+  .ayah-extra{ display:flex; align-items:flex-start; gap:8px; margin-top:8px; flex-wrap:wrap; }
+  .ax-fav svg{ width:16px; height:16px; color:var(--accent); }
+  .ax-note{ display:flex; gap:8px; align-items:flex-start; text-align:left; border:0; border-radius:12px; padding:8px 10px; background:var(--tint); color:var(--ink2); font-family:var(--font-ui); font-size:13px; line-height:1.45; cursor:pointer; flex:1; min-width:0; }
+  .ax-note svg{ width:15px; height:15px; color:var(--primary); flex:0 0 auto; margin-top:1px; }
+  .ax-note span{ white-space:pre-wrap; overflow-wrap:anywhere; }
+  .seg .seg-badge{ display:inline-flex; min-width:17px; height:17px; padding:0 4px; margin-left:4px; border-radius:9px; background:var(--accent); color:#fff; font-size:10.5px; font-weight:700; align-items:center; justify-content:center; vertical-align:1px; }
+  .seg .seg-badge[hidden]{ display:none; }
+  .sv-wrap, .ez-home{ display:flex; flex-direction:column; gap:12px; margin-top:6px; }
+  .sv-card, .ez-card{ background:var(--card); border-radius:18px; padding:14px; box-shadow:0 0 0 1px var(--line); }
+  .sv-h, .ez-set-h{ display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:8px; }
+  .sv-h b, .ez-set-h b{ font-size:15px; } .sv-h span, .ez-set-h span{ color:var(--muted); font-size:13px; font-weight:600; }
+  .sv-play{ display:flex; align-items:center; gap:6px; border:0; border-radius:99px; padding:7px 13px 7px 9px; background:var(--primary); color:#fff; font-family:var(--font-ui); font-weight:600; font-size:13px; cursor:pointer; }
+  .sv-play svg{ width:18px; height:18px; }
+  .sv-row{ display:flex; align-items:center; gap:8px; padding:6px 0; border-top:1px solid var(--line); }
+  .sv-num{ width:22px; color:var(--muted); font-size:12px; font-weight:700; text-align:center; }
+  .sv-main{ flex:1; min-width:0; display:flex; flex-direction:column; align-items:flex-start; border:0; background:none; color:var(--ink); font-family:var(--font-ui); padding:4px 0; cursor:pointer; text-align:left; }
+  .sv-main b{ font-size:14.5px; } .sv-main small{ color:var(--muted); font-size:12px; }
+  .sv-ic{ width:34px; height:34px; border-radius:50%; border:1px solid var(--line); background:none; color:var(--ink2); font-size:15px; display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; }
+  .sv-ic svg{ width:14px; height:14px; } .sv-ic[disabled]{ opacity:.3; }
+  .sv-acts{ display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; } .sv-acts .btn{ flex:1; padding:10px; font-size:13px; white-space:nowrap; }
+  .sv-ayah{ display:flex; flex-direction:column; gap:3px; width:100%; text-align:left; border:0; border-top:1px solid var(--line); background:none; color:var(--ink); font-family:var(--font-ui); padding:10px 0; cursor:pointer; }
+  .sv-ayah b{ font-size:13.5px; color:var(--primary); } .sv-ayah span{ font-size:13.5px; color:var(--ink2); line-height:1.45; }
+  .sv-ayah .sv-note{ white-space:pre-wrap; }
+  .sv-empty{ color:var(--muted); font-size:13px; line-height:1.5; padding:4px 0; }
+  .sv-card .sure-list{ margin:0; }
+  .ez-sub{ color:var(--muted); font-size:13px; margin:-2px 0 8px; }
+  .ez-due{ box-shadow:0 0 0 2px var(--accent); }
+  .ez-due-row{ display:flex; align-items:center; gap:10px; width:100%; border:0; border-top:1px solid var(--line); background:none; color:var(--ink); font-family:var(--font-ui); padding:11px 0; cursor:pointer; text-align:left; }
+  .ez-due-row b{ flex:1; font-size:15px; } .ez-due-row small{ color:var(--muted); font-size:12px; } .ez-due-row span{ color:var(--accent); font-weight:700; font-size:13px; }
+  .ez-intro ol{ margin:8px 0 12px; padding-left:20px; color:var(--ink2); font-size:13.5px; line-height:1.6; }
+  .ez-intro .btn{ width:100%; }
+  .ez-chips{ display:flex; flex-wrap:wrap; gap:6px; margin-top:4px; }
+  .ez-chip{ border:0; border-radius:99px; padding:7px 11px; font-family:var(--font-ui); font-size:12.5px; font-weight:600; background:var(--bg); color:var(--ink2); box-shadow:0 0 0 1px var(--line); cursor:pointer; }
+  .ez-chip.part{ background:var(--tint); color:var(--primary); box-shadow:0 0 0 1px var(--primary); }
+  .ez-chip.done{ background:var(--teal); color:#fff; box-shadow:none; }
+  .ez-mine-row{ display:flex; align-items:center; gap:12px; width:100%; border:0; border-top:1px solid var(--line); background:none; color:var(--ink); font-family:var(--font-ui); padding:10px 0; cursor:pointer; text-align:left; }
+  .ez-ring{ --p:0; width:44px; height:44px; border-radius:50%; flex:0 0 auto; display:flex; align-items:center; justify-content:center; background:conic-gradient(var(--teal) calc(var(--p)*1%), var(--tint) 0); }
+  .ez-ring i{ width:34px; height:34px; border-radius:50%; background:var(--card); display:flex; align-items:center; justify-content:center; font-style:normal; font-size:10.5px; font-weight:700; color:var(--ink2); }
+  .ez-mine-tx{ flex:1; min-width:0; display:flex; flex-direction:column; } .ez-mine-tx b{ font-size:14.5px; } .ez-mine-tx small{ color:var(--muted); font-size:12px; }
+  .ez-mine-row .chev{ color:var(--muted); }
+  #ezScreen .subhead h2{ flex:1; }
+  .ez-tag{ font-size:12px; font-weight:700; color:var(--teal); background:var(--teal-tint); padding:4px 10px; border-radius:99px; }
+  .ez-range{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:6px 0 10px; font-size:14px; color:var(--ink2); }
+  .ez-range select{ font-family:var(--font-ui); font-size:15px; font-weight:600; padding:7px 10px; border-radius:10px; border:1px solid var(--line); background:var(--surface); color:var(--ink); }
+  .ez-range small{ color:var(--muted); margin-left:auto; }
+  .ez-opts{ display:flex; flex-direction:column; gap:8px; background:var(--card); border-radius:16px; padding:12px; box-shadow:0 0 0 1px var(--line); }
+  .ez-opt{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .ez-opt > span{ font-size:13px; font-weight:600; color:var(--ink2); flex:0 0 auto; }
+  .ez-ch{ display:flex; gap:5px; flex-wrap:wrap; justify-content:flex-end; }
+  .ez-ch .tchip{ cursor:pointer; padding:6px 10px; font-size:12.5px; }
+  .ez-status{ margin:14px 0 8px; padding:10px 12px; border-radius:12px; background:var(--tint); color:var(--primary); font-weight:600; font-size:13.5px; text-align:center; transition:background .2s, color .2s; }
+  .ez-status.turn{ background:var(--teal); color:#fff; animation:ezPulse 1.6s ease-in-out infinite; }
+  @keyframes ezPulse{ 50%{ opacity:.78; } }
+  @media (prefers-reduced-motion: reduce){ .ez-status.turn{ animation:none; } }
+  .ez-list{ display:flex; flex-direction:column; gap:8px; padding-bottom:6px; }
+  .ez-ayah{ display:flex; gap:12px; background:var(--card); border-radius:16px; padding:12px 12px 12px 10px; box-shadow:0 0 0 1px var(--line); cursor:pointer; transition:box-shadow .2s; }
+  .ez-ayah.cur{ box-shadow:0 0 0 2px var(--primary); }
+  .ez-num{ flex:0 0 28px; height:28px; border-radius:50%; background:var(--tint); color:var(--primary); font-weight:700; font-size:12px; display:flex; align-items:center; justify-content:center; }
+  .ez-tx{ flex:1; min-width:0; }
+  .ez-ayah.veiled .ayah-ar{ color:var(--ink2); }
+  .ez-dots{ color:var(--muted); letter-spacing:2px; }
+  .ez-hidden{ display:inline-block; font-family:var(--font-ui); font-size:13px; color:var(--muted); background:repeating-linear-gradient(90deg, var(--tint) 0 14px, transparent 14px 18px); padding:8px 12px; border-radius:10px; }
+  .ez-ctrl{ display:flex; gap:10px; margin-top:12px; } .ez-ctrl .ayah-step{ flex:0 0 52px; width:52px; padding:0; display:flex; align-items:center; justify-content:center; }
+  .ez-main{ flex:1; display:flex; align-items:center; justify-content:center; gap:8px; }
+  .ez-done{ display:flex; gap:10px; margin-top:10px; } .ez-done .btn{ flex:1; display:flex; align-items:center; justify-content:center; gap:6px; }
+  .ez-done svg{ width:18px; height:18px; }
+  .ez-memo{ color:var(--teal); box-shadow:0 0 0 1.5px var(--teal) inset; }
+
+  /* ---- 1.0.5: live qibla ---- */
+  .q-prox{ position:absolute; inset:0; width:100%; height:100%; pointer-events:none; overflow:visible; }
+  .q-prox circle{ fill:none; stroke-width:5; stroke-linecap:round; }
+  .q-prox-bg{ stroke:transparent; }
+  .compass-wrap.live .q-prox-bg{ stroke:var(--line); opacity:.6; }
+  .q-prox-arc{ stroke:var(--accent); transform-origin:150px 150px; transition:stroke-dasharray .18s linear, transform .18s linear, stroke .3s; }
+  .q-top-mark{ position:absolute; top:-9px; left:50%; width:0; height:0; margin-left:-8px; border-left:8px solid transparent; border-right:8px solid transparent; border-top:12px solid var(--accent); opacity:0; transition:opacity .3s, border-top-color .3s; }
+  .compass-wrap.live .q-top-mark{ opacity:1; }
+  .compass-wrap.aligned .q-top-mark{ border-top-color:var(--teal); }
+  .q-center{ position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); min-width:84px; height:84px; padding:0 8px; box-sizing:border-box; border-radius:42px; background:var(--surface); box-shadow:0 0 0 1px var(--line), 0 6px 18px rgba(10,20,50,.12); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; color:var(--ink); }
+  .q-center b{ font-size:17px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .q-c-ic{ color:var(--accent); display:flex; } .q-c-ic svg{ width:22px; height:22px; }
+  .q-center.ok{ background:var(--teal); color:#fff; box-shadow:0 0 0 6px var(--teal-tint); }
+  .q-center.ok .q-c-ic{ color:#fff; } .q-center.ok b{ font-size:13px; }
+  .compass-wrap.live .center-dot{ opacity:0; }
+  .compass-wrap.aligned .compass-face .dial-ring{ stroke:var(--teal) !important; }
+  .compass-wrap.aligned .qneedle .kaaba-tip{ animation:qGlow 1.4s ease-in-out infinite; }
+  @keyframes qGlow{ 50%{ transform:scale(1.18); filter:drop-shadow(0 0 8px var(--teal)); } }
+  @media (prefers-reduced-motion: reduce){ .compass-wrap.aligned .qneedle .kaaba-tip{ animation:none; } .q-prox-arc{ transition:none; } }
+
+  /* ---- 1.0.5 onboarding: place + times, notifications ---- */
+  .onb-loccard, .onb-alarms{ width:100%; max-width:360px; background:var(--surface); border-radius:22px; padding:16px; box-sizing:border-box; box-shadow:0 0 0 1px var(--line); margin:6px 0 18px; text-align:left; }
+  .olc-top b{ display:block; font-size:26px; font-weight:700; line-height:1.15; color:var(--ink); }
+  .olc-top span{ display:block; font-size:15px; color:var(--ink2); margin-top:2px; }
+  .olc-times{ display:grid; grid-template-columns:repeat(6,1fr); gap:2px; border-top:1px solid var(--line); margin-top:14px; padding-top:12px; text-align:center; }
+  .olc-times span{ display:block; font-size:11px; color:var(--muted); font-weight:600; } .olc-times b{ display:block; font-size:15px; color:var(--ink); font-variant-numeric:tabular-nums; margin-top:2px; }
+  .olc-method{ display:flex; align-items:center; justify-content:space-between; width:100%; margin-top:14px; padding:12px; border:0; border-radius:14px; background:var(--bg); color:var(--ink); font-family:var(--font-ui); text-align:left; cursor:pointer; }
+  .olc-method small{ display:block; font-size:11.5px; color:var(--muted); } .olc-method b{ font-size:14px; } .olc-method i{ font-style:normal; color:var(--muted); font-size:20px; }
+  .oa-row{ display:flex; align-items:center; gap:12px; padding:9px 0; border-bottom:1px solid var(--line); }
+  .oa-ic{ width:34px; height:34px; border-radius:10px; background:var(--tint); color:var(--primary); display:flex; align-items:center; justify-content:center; flex:0 0 auto; } .oa-ic svg{ width:20px; height:20px; }
+  .oa-tx{ flex:1; min-width:0; } .oa-tx b{ display:block; font-size:14.5px; color:var(--ink); } .oa-tx span{ display:block; font-size:12px; color:var(--muted); }
+  .oa-pre{ display:flex; flex-direction:column; gap:8px; padding-top:12px; } .oa-pre > span{ font-size:13px; font-weight:600; color:var(--ink2); }
+  .oa-pre .ez-ch{ justify-content:flex-start; }
+  .oa-note{ font-size:12px; color:var(--muted); margin-top:10px; line-height:1.45; }
   .hk-wrap{ margin:14px 16px 0; display:flex; flex-direction:column; gap:12px; }
   .hk-intro{ color:var(--muted); font-size:13px; line-height:1.5; }
   .hk-card{ background:var(--card); border-radius:16px; padding:14px; box-shadow:0 0 0 1px var(--line); }
@@ -1933,6 +2061,24 @@ svg.leaflet-image-layer.leaflet-interactive path {
       <div class="ostatus" id="onbStatus"></div>
     </div>
 
+    <!-- STEP 7 — the place that was found, today's times and the method (1.0.5) -->
+    <div class="onb-step" id="onbStep7">
+      <div class="onb-dots"><i></i><i></i><i></i><i class="on"></i><i></i><i></i></div>
+      <h2 data-i18n="onb7_title">Konumun ve bugünkü vakitler</h2>
+      <div class="onb-loccard" id="onbLocCard"></div>
+      <button class="obtn p" onclick="onbAfterLoc()" data-i18n="onb7_btn">Doğru, devam et</button>
+      <div class="skiptxt" onclick="openCityModal()" data-i18n="onb7_change">Konumu değiştir</div>
+    </div>
+
+    <!-- STEP 8 — which prayer times to be told about (1.0.5) -->
+    <div class="onb-step" id="onbStep8">
+      <div class="onb-dots"><i></i><i></i><i></i><i class="on"></i><i></i><i></i></div>
+      <h2 data-i18n="onb8_title">Bildirim ayarların</h2>
+      <p data-i18n="onb8_body">Hangi vakitlerde haber verelim?</p>
+      <div class="onb-alarms" id="onbAlarms"></div>
+      <button class="obtn p" onclick="onbGoto(5)" data-i18n="onb8_btn">Tamam</button>
+    </div>
+
     <!-- STEP 5 — privacy / terms consent -->
     <div class="onb-step" id="onbStep5">
       <div class="onb-dots"><i></i><i></i><i></i><i></i><i class="on"></i><i></i></div>
@@ -1945,7 +2091,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       <div class="consent-links"><span onclick="onbShowLegal('gizlilik', t('onb5_privacy'))" data-i18n="onb5_privacy">Gizlilik Politikası</span><span onclick="onbShowLegal('sartlar', t('onb5_terms'))" data-i18n="onb5_terms">Kullanım Şartları</span></div>
       <div class="consent-check" onclick="toggleConsent()"><div class="cb" id="consentCb"></div><span data-i18n="onb5_consent">Uygulamayı kullanarak <b>Gizlilik Politikası</b>'nı ve <b>Kullanım Şartları</b>'nı okuduğumu ve kabul ettiğimi onaylıyorum.</span></div>
       <button class="obtn p" id="consentBtn" onclick="onbFinish()" disabled data-i18n="onb5_btn">Kabul Et ve Devam Et</button>
-      <div class="ostatus">Noorday · Sürüm 1.0.4</div>
+      <div class="ostatus">Noorday · Sürüm 1.0.5</div>
     </div>
 
     <!-- STEP 6 — celebration / ready -->
@@ -2064,7 +2210,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
       <div class="segment">
         <div class="seg active" data-seg="sureler" onclick="setSeg('sureler')" data-i18n="seg_sureler">Sureler</div>
         <div class="seg" data-seg="cuzler" onclick="setSeg('cuzler')" data-i18n="seg_cuzler">Cüzler</div>
-        <div class="seg" data-seg="yerimleri" onclick="setSeg('yerimleri')" data-i18n="seg_yerimleri">Yer İmleri</div>
+        <div class="seg" data-seg="ezber" onclick="setSeg('ezber')"><span data-i18n="seg_ezber">Ezber</span><span class="seg-badge" id="ezBadge" hidden></span></div>
+        <div class="seg" data-seg="kayitli" onclick="setSeg('kayitli')" data-i18n="seg_kayitli">Kayıtlı</div>
       </div>
       <div id="segSureler">
         <div id="ayahResults"></div>
@@ -2076,10 +2223,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
         <div class="sure-head"><span class="section-title" style="margin:0;" data-i18n="seg_cuzler">Cüzler</span><span class="sure-count" id="juzCountLabel">30 cüz</span></div>
         <div class="sure-list" id="cuzList"></div>
       </div>
-      <div id="segYerimleri" style="display:none;">
-        <div class="sure-head"><span class="section-title" style="margin:0;" data-i18n="seg_yerimleri">Yer İmleri</span><span class="sure-count" id="bmCount">0 imleri</span></div>
-        <div class="sure-list" id="bookmarkList"></div>
-      </div>
+      <div id="segEzber" style="display:none;"><div class="ez-home" id="ezHome"></div></div>
+      <div id="segKayitli" style="display:none;"><div class="sv-wrap" id="savedWrap"></div></div>
     </div>
 
     <!-- ================= OKUMA ================= -->
@@ -2100,6 +2245,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
         <div class="note" id="readNote"></div>
       </div>
     </div>
+
+    <!-- ================= EZBER ================= -->
+    <div class="screen" id="screen-ezber"><div class="reading" id="ezScreen"></div></div>
 
     <!-- ================= KIBLE ================= -->
     <div class="screen" id="screen-kible">
@@ -2125,6 +2273,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
         </div>
         <div class="qneedle" id="qNeedle"><div class="kaaba-tip"><span data-icon="kaaba"></span></div><svg viewBox="0 0 4 112" width="4" height="112" preserveAspectRatio="none"><rect x="0.5" y="0" width="3" height="112" rx="1.5" fill="var(--ink)"/></svg></div>
         <div class="center-dot"></div>
+        <svg class="q-prox" viewBox="0 0 300 300" aria-hidden="true"><circle class="q-prox-bg" cx="150" cy="150" r="146"/><circle class="q-prox-arc" id="qProxArc" cx="150" cy="150" r="146"/></svg>
+        <div class="q-top-mark" aria-hidden="true"></div>
+        <div class="q-center" id="qCenter" hidden><span class="q-c-ic" id="qCenterIc"></span><b id="qCenterDeg"></b></div>
       </div>
       <div class="hint" data-i18n="qiblaHint">Telefonu düz ve yatay tutarak yavaşça çevir</div>
       </div>
@@ -2262,8 +2413,10 @@ let weekState = {};
 let notifPrefs = {
   imsak:{on:true, sound:'ezan', offset:0}, ogle:{on:true, sound:'ezan', offset:0},
   ikindi:{on:true, sound:'ezan', offset:0}, aksam:{on:true, sound:'ezan', offset:0},
-  yatsi:{on:true, sound:'ezan', offset:0}
+  yatsi:{on:true, sound:'ezan', offset:0},
+  gunes:{on:false, sound:'bildirim', offset:30, mel:1}   // sunrise: mostly a "the morning prayer time is ending" reminder
 };
+const ALARM_ROWS = ["imsak","gunes","ogle","ikindi","aksam","yatsi"];
 let alarmsMasterOn=true;
 let sahurReminderOn=true; // Ramadan only: 45 min before imsak
 let firedToday = new Set();
@@ -2426,7 +2579,7 @@ async function initAdMob(){
   }catch(e){ admobReady = false; }
 }
 async function showMainBanner(){
-  const AdMob = getAdMob(); if(!AdMob || !admobReady) return;
+  const AdMob = getAdMob(); if(!AdMob || !admobReady || adHoldN>0) return;
   try{
     if(bannerVisible){
       await AdMob.resumeBanner();
@@ -2439,6 +2592,13 @@ async function showMainBanner(){
     bannerVisible = true; bannerShownNow = true;
     if(bannerHeight) setAdSpace(bannerHeight);
   }catch(e){}
+}
+let adHoldN = 0;
+function adHold(on){
+  adHoldN = Math.max(0, adHoldN + (on ? 1 : -1));
+  if(adHoldN>0){ hideMainBanner(); return; }
+  const active=document.querySelector('.screen.active');
+  updateAdsForScreen(active ? active.id.replace('screen-','') : 'vakitler');
 }
 async function hideMainBanner(){
   const AdMob = getAdMob(); if(!AdMob || !bannerVisible) return;
@@ -2577,7 +2737,7 @@ const translations = {
     settings_language:'Dil', settings_calcmethod:'Namaz Vakti Hesaplama Yöntemi',
     settings_privacy:'Gizlilik', settings_privacy_policy:'Gizlilik Politikası', settings_terms:'Kullanım Şartları', settings_about:'Hakkında',
     settings_session_note:'Ayarlar bu oturumda tutulur, sayfa yenilenince sıfırlanır.',
-    asirDisclaimer:'Aşr-ı şerif olarak sıkça bir arada okunan kısa surelerden bir seçki.', hatimProgressTitle:'30 Cüz İlerleme', hatimProgressSub:'Okuduğun cüzleri işaretle', targetLabel:'Hedef:', resetBtn:'Sıfırla', countPlusOne:'Say +1', tesbihNext:'Sonraki', rtRepeatOff:'Tekrar kapalı', rtRepeatAyah:'Ayeti tekrarla', rtRepeatAll:'Tümünü tekrarla', rtSpeed:'Okuma hızı', rtNight:'Gece modu', rtPageView:'Sayfa', rtListView:'Liste', mushafPage:'Sayfa %N%', mushafJuz:'Cüz %N%', menu_halka:"Halka", hk_intro:"Birlikte okuyun: bir halka açın, bağlantısını aile ve dostlarla paylaşın. Herkes bir bölüm alır, okuyunca işaretler.", hk_new:"Yeni halka", hk_title:"Halka adı", hk_titlePh:"Örn. Ailece 41 Yasin", hk_kind:"Tür", hk_k_hatim:"Hatim (30 cüz)", hk_k_yasin:"Yasin", hk_k_custom:"Diğer", hk_count:"Kaç adet?", hk_unit:"Ne okunacak?", hk_unitPh:"Örn. İhlas, Fatiha, Salavat", hk_yourName:"Adın (halkada görünür)", hk_namePh:"Örn. Annem", hk_create:"Halkayı aç", hk_mine:"Halkalarım", hk_none:"Henüz bir halkan yok. Yeni bir halka aç ya da sana gönderilen bağlantıya dokun.", hk_share:"Paylaş", hk_refresh:"Yenile", hk_progress:"%D% / %T% okundu · %C% alındı", hk_partJuz:"%N%. Cüz", hk_partYasin:"%N%. Yasin", hk_partCustom:"%N%. %U%", hk_free:"Boş", hk_tapToTake:"Almak için boş bir bölüme dokun.", hk_taken:"Aldın: %P%", hk_done:"Okundu", hk_markDone:"Okudum", hk_markUndone:"Okunmadı yap", hk_releasePart:"Bırak", hk_read:"Oku", hk_by:"%N% açtı", hk_deleteHalka:"Halkayı sil", hk_leave:"Listemden kaldır", hk_report:"Uygunsuz içeriği bildir", hk_shareText:"\"%T%\" halkasına katıl, birlikte okuyalım: %L%", hk_errAccount:"Halkaya katılmak için iPhone'da iCloud'a giriş yapmış olmalısın (Ayarlar > adın > iCloud).", hk_errNet:"Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.", hk_errTaken:"Bu bölümü az önce başka biri aldı.", hk_errNotFound:"Bu halka bulunamadı, silinmiş olabilir.", hk_errOnlyApp:"Halka yalnızca iPhone uygulamasında çalışır.", hk_errName:"Lütfen adını yaz.", hk_errTitle:"Lütfen halkaya bir ad ver.", hk_errWords:"Bu metin uygun görünmüyor, lütfen değiştir.", hk_errGeneric:"Bir sorun oldu, tekrar dene.", hk_joined:"Halkaya katıldın", hk_confirmDelete:"Halka herkes için silinecek. Emin misin?", hk_loading:"Yükleniyor…", tesbihFinish:'Bitir', tesbihAllDone:'Tesbihat tamamlandı, Allah kabul etsin', zk_cash:'Nakit / banka (₺)', zk_gold:'Altın / gümüş değeri (₺)', zk_goods:'Ticari mal / alacaklar (₺)', zk_debt:'Borçlar (₺)', calculateBtn:'Hesapla', zekatDisclaimer:"Zekât oranı %2,5 olarak hesaplanır. Nisab miktarı güncel piyasa değerine göre değişir; kesin hüküm için bir din görevlisine danışmanı öneririz.", zekatResultLabel:"Tahmini zekât (net varlığın %2,5'i)", calculatingDots:'Hesaplanıyor…', esmaDisclaimer:'99 ismin yaygın sıralaması gösterilmektedir; kaynaklara göre yazım ve sıralama küçük farklar gösterebilir. Bir isme dokunarak büyük gösterip Türkçe anlamını okuyabilirsin.', searchedLocation:'Aranan konum', searchingMosques:'Yakındaki camiler aranıyor…', searchAgain:'Yeniden ara', searchingDots:'Aranıyor…', unnamedMosque:'İsimsiz cami', noMosquesFound:'15 km içinde OpenStreetMap üzerinde kayıtlı cami bulunamadı. Küçük yerleşimlerde veri eksik olabilir.', mosqueResultsCount:'%N% sonuç · OpenStreetMap verisiyle bulundu, en yakından uzağa sıralı', metersAway:' m uzaklıkta', kmAway:' km uzaklıkta', mapServiceUnreachable:'Şu anda harita servisine ulaşılamadı (bağlantı engellenmiş olabilir). Dosyayı indirip normal bir tarayıcıda internetle açtığında bu liste dolar.', completedJuz:'tamamlanan cüz', daysCount:'%N% gün', fastingStreak:'Kesintisiz oruç serisi', suhoorLabel:'Sahur (İmsak)', iftarLabel:'İftar (Akşam)', thisMonth:'Bu ay', fastingDisclaimer:'Oruç tuttuğun günleri işaretleyerek serini takip edebilirsin. Bu veri sadece bu oturumda saklanır.', kazaDisclaimer:'Kaza namazı adetlerini takip etmek için basit bir sayaç. Bu oturumda saklanır.', ajandaPh:'Yeni hatırlatma ekle...', amelPh:'Bugün yaptığın bir hayrı yaz...', addBtn:'Ekle', daysLeft:'%N% gün kaldı', religiousDaysDisclaimer:'Tarihler tabular hicri takvimle yaklaşık hesaplanmıştır; resmi kandil/bayram tarihleri hilal gözlemine göre 1 gün farklı olabilir, Diyanet duyurusu esastır.', ev_hijriNewYear:'Hicri Yılbaşı', ev_ashura:'Aşure Günü', ev_mawlid:'Mevlid Kandili', ev_ragaib:'Regaib Kandili (yaklaşık)', ev_miraj:'Miraç Kandili', ev_baraat:'Berat Kandili', ev_ramadanStart:'Ramazan Başlangıcı (yaklaşık)', ev_qadr:'Kadir Gecesi (yaklaşık)', ev_eidFitr:'Ramazan Bayramı (yaklaşık)', ev_eidAdha:'Kurban Bayramı (yaklaşık)',
+    asirDisclaimer:'Aşr-ı şerif olarak sıkça bir arada okunan kısa surelerden bir seçki.', hatimProgressTitle:'30 Cüz İlerleme', hatimProgressSub:'Okuduğun cüzleri işaretle', targetLabel:'Hedef:', resetBtn:'Sıfırla', countPlusOne:'Say +1', tesbihNext:'Sonraki', rtRepeatOff:'Tekrar kapalı', rtRepeatAyah:'Ayeti tekrarla', rtRepeatAll:'Tümünü tekrarla', rtSpeed:'Okuma hızı', rtNight:'Gece modu', rtPageView:'Sayfa', rtListView:'Liste', mushafPage:'Sayfa %N%', mushafJuz:'Cüz %N%', menu_halka:"Halka",onb7_title:"Konumun ve bugünkü vakitler",onb7_btn:"Doğru, devam et",onb7_change:"Konumu değiştir",onb8_title:"Bildirim ayarların",onb8_body:"Hangi vakitlerde haber verelim?",onb8_pre:"Vakitten önce hatırlat",onb8_note:"Her vakit için ayrı melodi ve hatırlatma sesini daha sonra Menü → Ezan Alarmları’ndan seçebilirsin.",onb8_btn:"Tamam",minShort:"dk",qiblaHere:"Kıbledesin",gunesNotifTitle:"Güneş doğdu",gunesAlarmTitle:"Güneş doğuşu hatırlatması",gunesAlarmSub:"Sabah namazının vakti güneş doğunca çıkar. Önceden hatırlatma, namazı kaçırmamana yardım eder.",gunesPreBody:"Sabah namazının vakti çıkmak üzere · Güneş %TIME%",atTimeSound:"Vakit girince",preSound:"Hatırlatma sesi",deleteWord:"Sil",saveWord:"Kaydet",onWord:"Açık",moreWord:"Diğer",seg_ezber:"Ezber",seg_kayitli:"Kayıtlı",favAdd:"Favorilere ekle",favRemove:"Favorilerden çıkar",favAdded:"Favorilere eklendi",favRemoved:"Favorilerden çıkarıldı",favTitle:"Favori ayetler",favEmpty:"Bir ayetin yanındaki ⋯ düğmesine dokun ve favorilere ekle.",noteAdd:"Not ekle",noteEdit:"Notu düzenle",notePh:"Bu ayetle ilgili notun…",noteSaved:"Not kaydedildi",noteDeleted:"Not silindi",notesTitle:"Notlarım",notesEmpty:"Bir ayetin yanındaki ⋯ düğmesinden not ekleyebilirsin.",plTitle:"Okuma listem",plListen:"Sırayla dinle",plEmpty:"Sık okuduğun sureleri ekle, tek dokunuşla sırayla dinle.",plAddSurah:"Okuma listesine ekle",plRemoveSurah:"Okuma listesinden çıkar",plAdded:"%NAME% okuma listene eklendi",pickSurah:"Sure seç",ezFromHere:"Buradan ezberle",ezSet_namaz:"Namaz Sureleri",ezSet_amme:"Amme Cüzü",ezDueNow:"Tekrar zamanı",ezDueIn:"Tekrar: %N% gün sonra",ezDueTitle:"Bugün tekrar et",ezDueSub:"Unutmamak için bu sureleri bugün bir kez kendini sınayarak oku.",ezAyahCount:"%N% ayet",ezAyahOf:"%A%/%B% ayet",ezReviewBtn:"Tekrar et",ezHowTitle:"Ezber nasıl kolaylaşır?",ezHow1:"Birkaç ayet seç, her ayeti birkaç kez dinle.",ezHow2:"Sıra sana gelince ayeti arkasından sen oku.",ezHow3:"Metni gizle, ilk kelimeden hatırlamaya çalış.",ezHow4:"\"Ezberledim\" de; tekrar zamanı gelince uygulama hatırlatır.",ezPick:"Hangi sureyi ezberlemek istersin?",ezStartNew:"Bir sure ezberlemeye başla",ezMine:"Ezberlerim",ezTag:"Ezber",ezReviewTag:"Tekrar",ezRange:"Ayetler",ezRep:"Her ayet",ezGap:"Sıra sende arası",ezLoop:"Tümünü tekrarla",ezText:"Metin",ezModeFull:"Tam",ezModeHint:"İpucu",ezModeHide:"Gizli",ezHard:"Zorlandım",ezReviewed:"Tekrar ettim",ezMemorised:"Bu ayetleri ezberledim",ezNote:"Doğru okuyuş (tecvid) için bir hocadan dinleyip okumanı da öneririz.",ezTapShow:"Göstermek için dokun",ezPause:"Duraklat",ezAgain:"Yeniden başla",ezStart:"Başlat",ezAllDone:"Tamamlandı. Şimdi metni gizleyip kendini sına.",ezYourTurn:"Sıra sende, oku",ezListen:"Dinle",ezRepOf:"%A%/%B%. tekrar",ezLoopOf:"tur %A%/%B%",ezReady:"Ayarları seç ve Başlat’a bas",ezSurahDone:"Maşallah! %NAME% suresinin tamamını ezberledin.",ezSaved:"Kaydedildi. Sıradaki ayetlere geçiyoruz.",ezReviewOk:"Harika, bir sonraki tekrar daha ileride.",ezReviewHard:"Sorun değil, yarın tekrar karşına çıkacak.", hk_intro:"Birlikte okuyun: bir halka açın, bağlantısını aile ve dostlarla paylaşın. Herkes bir bölüm alır, okuyunca işaretler.", hk_new:"Yeni halka", hk_title:"Halka adı", hk_titlePh:"Örn. Ailece 41 Yasin", hk_kind:"Tür", hk_k_hatim:"Hatim (30 cüz)", hk_k_yasin:"Yasin", hk_k_custom:"Diğer", hk_count:"Kaç adet?", hk_unit:"Ne okunacak?", hk_unitPh:"Örn. İhlas, Fatiha, Salavat", hk_yourName:"Adın (halkada görünür)", hk_namePh:"Örn. Annem", hk_create:"Halkayı aç", hk_mine:"Halkalarım", hk_none:"Henüz bir halkan yok. Yeni bir halka aç ya da sana gönderilen bağlantıya dokun.", hk_share:"Paylaş", hk_refresh:"Yenile", hk_progress:"%D% / %T% okundu · %C% alındı", hk_partJuz:"%N%. Cüz", hk_partYasin:"%N%. Yasin", hk_partCustom:"%N%. %U%", hk_free:"Boş", hk_tapToTake:"Almak için boş bir bölüme dokun.", hk_taken:"Aldın: %P%", hk_done:"Okundu", hk_markDone:"Okudum", hk_markUndone:"Okunmadı yap", hk_releasePart:"Bırak", hk_read:"Oku", hk_by:"%N% açtı", hk_deleteHalka:"Halkayı sil", hk_leave:"Listemden kaldır", hk_report:"Uygunsuz içeriği bildir", hk_shareText:"\"%T%\" halkasına katıl, birlikte okuyalım: %L%", hk_errAccount:"Halkaya katılmak için iPhone'da iCloud'a giriş yapmış olmalısın (Ayarlar > adın > iCloud).", hk_errNet:"Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.", hk_errTaken:"Bu bölümü az önce başka biri aldı.", hk_errNotFound:"Bu halka bulunamadı, silinmiş olabilir.", hk_errOnlyApp:"Halka yalnızca iPhone uygulamasında çalışır.", hk_errName:"Lütfen adını yaz.", hk_errTitle:"Lütfen halkaya bir ad ver.", hk_errWords:"Bu metin uygun görünmüyor, lütfen değiştir.", hk_errGeneric:"Bir sorun oldu, tekrar dene.", hk_joined:"Halkaya katıldın", hk_confirmDelete:"Halka herkes için silinecek. Emin misin?", hk_loading:"Yükleniyor…", tesbihFinish:'Bitir', tesbihAllDone:'Tesbihat tamamlandı, Allah kabul etsin', zk_cash:'Nakit / banka (₺)', zk_gold:'Altın / gümüş değeri (₺)', zk_goods:'Ticari mal / alacaklar (₺)', zk_debt:'Borçlar (₺)', calculateBtn:'Hesapla', zekatDisclaimer:"Zekât oranı %2,5 olarak hesaplanır. Nisab miktarı güncel piyasa değerine göre değişir; kesin hüküm için bir din görevlisine danışmanı öneririz.", zekatResultLabel:"Tahmini zekât (net varlığın %2,5'i)", calculatingDots:'Hesaplanıyor…', esmaDisclaimer:'99 ismin yaygın sıralaması gösterilmektedir; kaynaklara göre yazım ve sıralama küçük farklar gösterebilir. Bir isme dokunarak büyük gösterip Türkçe anlamını okuyabilirsin.', searchedLocation:'Aranan konum', searchingMosques:'Yakındaki camiler aranıyor…', searchAgain:'Yeniden ara', searchingDots:'Aranıyor…', unnamedMosque:'İsimsiz cami', noMosquesFound:'15 km içinde OpenStreetMap üzerinde kayıtlı cami bulunamadı. Küçük yerleşimlerde veri eksik olabilir.', mosqueResultsCount:'%N% sonuç · OpenStreetMap verisiyle bulundu, en yakından uzağa sıralı', metersAway:' m uzaklıkta', kmAway:' km uzaklıkta', mapServiceUnreachable:'Şu anda harita servisine ulaşılamadı (bağlantı engellenmiş olabilir). Dosyayı indirip normal bir tarayıcıda internetle açtığında bu liste dolar.', completedJuz:'tamamlanan cüz', daysCount:'%N% gün', fastingStreak:'Kesintisiz oruç serisi', suhoorLabel:'Sahur (İmsak)', iftarLabel:'İftar (Akşam)', thisMonth:'Bu ay', fastingDisclaimer:'Oruç tuttuğun günleri işaretleyerek serini takip edebilirsin. Bu veri sadece bu oturumda saklanır.', kazaDisclaimer:'Kaza namazı adetlerini takip etmek için basit bir sayaç. Bu oturumda saklanır.', ajandaPh:'Yeni hatırlatma ekle...', amelPh:'Bugün yaptığın bir hayrı yaz...', addBtn:'Ekle', daysLeft:'%N% gün kaldı', religiousDaysDisclaimer:'Tarihler tabular hicri takvimle yaklaşık hesaplanmıştır; resmi kandil/bayram tarihleri hilal gözlemine göre 1 gün farklı olabilir, Diyanet duyurusu esastır.', ev_hijriNewYear:'Hicri Yılbaşı', ev_ashura:'Aşure Günü', ev_mawlid:'Mevlid Kandili', ev_ragaib:'Regaib Kandili (yaklaşık)', ev_miraj:'Miraç Kandili', ev_baraat:'Berat Kandili', ev_ramadanStart:'Ramazan Başlangıcı (yaklaşık)', ev_qadr:'Kadir Gecesi (yaklaşık)', ev_eidFitr:'Ramazan Bayramı (yaklaşık)', ev_eidAdha:'Kurban Bayramı (yaklaşık)',
     cityTypeHint:'İl, ilçe veya şehir adı yaz (ör. "Kadıköy", "Konya", "Berlin")', cityModalTitle:'İl / İlçe / Şehir seç', citySearchPh:'Örn: Kadıköy, Konya, Berlin…', useMyLocation:'Konumumu kullan', cityNoResults:'Sonuç bulunamadı. Bağlantı yoksa sadece il merkezleri aranabilir.',
     hadithSearchPh:'Bu kaynakta ara: kelime, konu, hadis no…', noHadithMatch:'Bu kaynakta eşleşen bir hadis bulunamadı.<br>Farklı bir kelime deneyebilirsin.', libraryIntro:'Bir hadis kaynağına dokunarak o kaynağın hadislerini kitap/konu başlıklarına göre düzenli bir şekilde görebilir, içinde arama yapabilirsin.', exampleCount:'%N%+ örnek hadis', bookmarked:'Yer iminde', loadingDots:'Yükleniyor…', ayahPlaceholder:'%N%. ayet — metin, tercih ettiğin kaynaktan okunabilir.', noResults:'Sonuç bulunamadı', juzWord:'Cüz', bookmarksWord:'imleri', noBookmarksYet:'Henüz yer imi yok.<br>Bir sureyi okurken 🔖 ile ekleyebilirsin.', continueFromAyah:'%N%. ayetten devam', placeMedani:'Medeni', placeMekki:'Mekki', readNoteShort:'Arapça metin ve sadeleştirilmiş Türkçe anlam gösteriliyor; resmi meal değildir.', readNoteRemote:'Arapça metin (Kur\'an-ı Kerim, Osmanlı hattı) ve Diyanet meali çevrimiçi kaynaktan yüklendi.', readNoteLoading:'Arapça metin ve meal yükleniyor…', readNoteFailed:'Bu sure için metin şu an yüklenemedi (bağlantı yok gibi görünüyor). Bağlantın gelince otomatik tekrar denenir.', readNoteDefault:"Ayet metinleri bu önizlemede kısaltılmıştır. Tam metin için tercih ettiğin Kur'an kaynağını kullanabilirsin.", ayetUnit:'ayet', ayetUnitSingle:'ayet', sureUnit:'sure', juzCount30:'30 cüz', ayahNum:'%N%. ayet', mulkSub:'Akşam okumak için sakin bir başlangıç',
     qiblaAligned:'Kıble yönündesin', qiblaRotate:'Telefonunu çevir', qiblaCalculated:'Kıble açısı hesaplandı', qiblaFacingKaaba:'Kâbe yönüne dönüldün', qiblaMoreDeg:'° daha çevir', qiblaEnableSensor:'Canlı yön için pusulayı etkinleştir', compassN:'K', compassE:'D', compassS:'G', compassW:'B',
@@ -2979,7 +3139,7 @@ const translations = {
     settings_language:'Language', settings_calcmethod:'Prayer Time Calculation Method',
     settings_privacy:'Privacy', settings_privacy_policy:'Privacy Policy', settings_terms:'Terms of Use', settings_about:'About',
     settings_session_note:'Settings are kept for this session and reset on page reload.',
-    asirDisclaimer:'A selection of short surahs often read together as an "ashr-i sharif".', hatimProgressTitle:'30-Juz Progress', hatimProgressSub:'Mark the juz you have read', targetLabel:'Target:', resetBtn:'Reset', countPlusOne:'Count +1', tesbihNext:'Next', rtRepeatOff:'Repeat off', rtRepeatAyah:'Repeat ayah', rtRepeatAll:'Repeat all', rtSpeed:'Speed', rtNight:'Night mode', rtPageView:'Pages', rtListView:'List', mushafPage:'Page %N%', mushafJuz:'Juz %N%', menu_halka:"Circle", hk_intro:"Read together: open a circle and share its link with family and friends. Everyone takes a part and marks it once read.", hk_new:"New circle", hk_title:"Circle name", hk_titlePh:"e.g. 41 Yasin with family", hk_kind:"Type", hk_k_hatim:"Khatm (30 juz)", hk_k_yasin:"Yasin", hk_k_custom:"Other", hk_count:"How many?", hk_unit:"What will be read?", hk_unitPh:"e.g. Ikhlas, Fatiha, Salawat", hk_yourName:"Your name (shown in the circle)", hk_namePh:"e.g. Mum", hk_create:"Open circle", hk_mine:"My circles", hk_none:"You don't have a circle yet. Open a new one or tap a link someone sent you.", hk_share:"Share", hk_refresh:"Refresh", hk_progress:"%D% / %T% read · %C% taken", hk_partJuz:"Juz %N%", hk_partYasin:"Yasin %N%", hk_partCustom:"%U% %N%", hk_free:"Free", hk_tapToTake:"Tap a free part to take it.", hk_taken:"You took: %P%", hk_done:"Read", hk_markDone:"I read it", hk_markUndone:"Mark as unread", hk_releasePart:"Give back", hk_read:"Read", hk_by:"Opened by %N%", hk_deleteHalka:"Delete circle", hk_leave:"Remove from my list", hk_report:"Report inappropriate content", hk_shareText:"Join the \"%T%\" circle and let us read together: %L%", hk_errAccount:"To join a circle you need to be signed in to iCloud on this iPhone (Settings > your name > iCloud).", hk_errNet:"Could not connect. Check your internet and try again.", hk_errTaken:"Someone else just took this part.", hk_errNotFound:"This circle could not be found. It may have been deleted.", hk_errOnlyApp:"Circles work only in the iPhone app.", hk_errName:"Please enter your name.", hk_errTitle:"Please give the circle a name.", hk_errWords:"This text does not look appropriate, please change it.", hk_errGeneric:"Something went wrong, please try again.", hk_joined:"You joined the circle", hk_confirmDelete:"The circle will be deleted for everyone. Are you sure?", hk_loading:"Loading…", tesbihFinish:'Finish', tesbihAllDone:'Dhikr completed, may Allah accept it', zk_cash:'Cash / bank', zk_gold:'Gold / silver value', zk_goods:'Trade goods / receivables', zk_debt:'Debts', calculateBtn:'Calculate', zekatDisclaimer:'Zakat is calculated at 2.5%. The nisab threshold varies with current market value; please consult a religious scholar for a definitive ruling.', zekatResultLabel:'Estimated zakat (2.5% of net assets)', calculatingDots:'Calculating…', esmaDisclaimer:'A commonly used ordering of the 99 Names is shown; spelling and order may vary slightly by source. Tap a name to see it enlarged with its meaning.', searchedLocation:'Searched location', searchingMosques:'Searching for nearby mosques…', searchAgain:'Search again', searchingDots:'Searching…', unnamedMosque:'Unnamed mosque', noMosquesFound:'No mosque registered on OpenStreetMap was found within 15 km. Data may be incomplete in smaller towns.', mosqueResultsCount:'%N% results · found via OpenStreetMap data, sorted nearest to farthest', metersAway:' m away', kmAway:' km away', mapServiceUnreachable:'The map service could not be reached right now (connection may be blocked). This list will fill in once you open the file in a regular browser with internet access.', completedJuz:'juz completed', daysCount:'%N% days', fastingStreak:'Current fasting streak', suhoorLabel:'Suhoor (Fajr)', iftarLabel:'Iftar (Maghrib)', thisMonth:'This month', fastingDisclaimer:'Mark the days you fasted to track your streak. This data is only kept for this session.', kazaDisclaimer:'A simple counter to track missed (qada) prayers. Kept for this session.', ajandaPh:'Add a new reminder...', amelPh:'Write a good deed you did today...', addBtn:'Add', daysLeft:'%N% days left', religiousDaysDisclaimer:'Dates are approximated using a tabular Hijri calendar; official dates for religious nights/holidays may differ by a day based on moon sighting — the official announcement is authoritative.', ev_hijriNewYear:'Islamic New Year', ev_ashura:'Day of Ashura', ev_mawlid:'Mawlid an-Nabi', ev_ragaib:'Night of Ragaib (approx.)', ev_miraj:'Night of Mi\'raj', ev_baraat:'Night of Baraat', ev_ramadanStart:'Start of Ramadan (approx.)', ev_qadr:'Night of Qadr (approx.)', ev_eidFitr:'Eid al-Fitr (approx.)', ev_eidAdha:'Eid al-Adha (approx.)',
+    asirDisclaimer:'A selection of short surahs often read together as an "ashr-i sharif".', hatimProgressTitle:'30-Juz Progress', hatimProgressSub:'Mark the juz you have read', targetLabel:'Target:', resetBtn:'Reset', countPlusOne:'Count +1', tesbihNext:'Next', rtRepeatOff:'Repeat off', rtRepeatAyah:'Repeat ayah', rtRepeatAll:'Repeat all', rtSpeed:'Speed', rtNight:'Night mode', rtPageView:'Pages', rtListView:'List', mushafPage:'Page %N%', mushafJuz:'Juz %N%', menu_halka:"Circle",onb7_title:"Your location and today’s times",onb7_btn:"Looks right, continue",onb7_change:"Change location",onb8_title:"Your notifications",onb8_body:"Which prayer times should we tell you about?",onb8_pre:"Remind me before each prayer",onb8_note:"You can choose a melody and reminder sound for each prayer later in Menu → Prayer Alarms.",onb8_btn:"Done",minShort:"min",qiblaHere:"Facing Qibla",gunesNotifTitle:"The sun has risen",gunesAlarmTitle:"Sunrise reminder",gunesAlarmSub:"The time for the dawn prayer ends at sunrise. A reminder beforehand helps you not to miss it.",gunesPreBody:"The dawn prayer time is about to end · Sunrise %TIME%",atTimeSound:"At the prayer time",preSound:"Reminder sound",deleteWord:"Delete",saveWord:"Save",onWord:"On",moreWord:"More",seg_ezber:"Memorise",seg_kayitli:"Saved",favAdd:"Add to favourites",favRemove:"Remove from favourites",favAdded:"Added to favourites",favRemoved:"Removed from favourites",favTitle:"Favourite verses",favEmpty:"Tap ⋯ next to a verse and add it to your favourites.",noteAdd:"Add a note",noteEdit:"Edit note",notePh:"Your note on this verse…",noteSaved:"Note saved",noteDeleted:"Note deleted",notesTitle:"My notes",notesEmpty:"Add a note from the ⋯ button next to a verse.",plTitle:"My reading list",plListen:"Play in order",plEmpty:"Add the surahs you read often and play them in order with one tap.",plAddSurah:"Add to reading list",plRemoveSurah:"Remove from reading list",plAdded:"%NAME% added to your reading list",pickSurah:"Choose a surah",ezFromHere:"Memorise from here",ezSet_namaz:"Prayer surahs",ezSet_amme:"Juz ʿAmma",ezDueNow:"Due for review",ezDueIn:"Review in %N% days",ezDueTitle:"Review today",ezDueSub:"Test yourself on these surahs once today so they stay with you.",ezAyahCount:"%N% verses",ezAyahOf:"%A%/%B% verses",ezReviewBtn:"Review",ezHowTitle:"How memorising gets easier",ezHow1:"Pick a few verses and listen to each one several times.",ezHow2:"When it’s your turn, recite the verse after the reciter.",ezHow3:"Hide the text and recall it from the first word.",ezHow4:"Tap “Memorised”; the app reminds you when it’s time to review.",ezPick:"Which surah would you like to memorise?",ezStartNew:"Start memorising a surah",ezMine:"My memorisation",ezTag:"Memorise",ezReviewTag:"Review",ezRange:"Verses",ezRep:"Each verse",ezGap:"Your turn pause",ezLoop:"Repeat all",ezText:"Text",ezModeFull:"Full",ezModeHint:"Hint",ezModeHide:"Hidden",ezHard:"It was hard",ezReviewed:"Reviewed",ezMemorised:"I memorised these verses",ezNote:"For correct recitation (tajwid), we also recommend reciting to a teacher.",ezTapShow:"Tap to show",ezPause:"Pause",ezAgain:"Start again",ezStart:"Start",ezAllDone:"Done. Now hide the text and test yourself.",ezYourTurn:"Your turn, recite",ezListen:"Listen",ezRepOf:"repeat %A%/%B%",ezLoopOf:"round %A%/%B%",ezReady:"Choose your settings and press Start",ezSurahDone:"Mashallah! You memorised all of %NAME%.",ezSaved:"Saved. On to the next verses.",ezReviewOk:"Great, the next review is further away.",ezReviewHard:"No problem, it will come back tomorrow.", hk_intro:"Read together: open a circle and share its link with family and friends. Everyone takes a part and marks it once read.", hk_new:"New circle", hk_title:"Circle name", hk_titlePh:"e.g. 41 Yasin with family", hk_kind:"Type", hk_k_hatim:"Khatm (30 juz)", hk_k_yasin:"Yasin", hk_k_custom:"Other", hk_count:"How many?", hk_unit:"What will be read?", hk_unitPh:"e.g. Ikhlas, Fatiha, Salawat", hk_yourName:"Your name (shown in the circle)", hk_namePh:"e.g. Mum", hk_create:"Open circle", hk_mine:"My circles", hk_none:"You don't have a circle yet. Open a new one or tap a link someone sent you.", hk_share:"Share", hk_refresh:"Refresh", hk_progress:"%D% / %T% read · %C% taken", hk_partJuz:"Juz %N%", hk_partYasin:"Yasin %N%", hk_partCustom:"%U% %N%", hk_free:"Free", hk_tapToTake:"Tap a free part to take it.", hk_taken:"You took: %P%", hk_done:"Read", hk_markDone:"I read it", hk_markUndone:"Mark as unread", hk_releasePart:"Give back", hk_read:"Read", hk_by:"Opened by %N%", hk_deleteHalka:"Delete circle", hk_leave:"Remove from my list", hk_report:"Report inappropriate content", hk_shareText:"Join the \"%T%\" circle and let us read together: %L%", hk_errAccount:"To join a circle you need to be signed in to iCloud on this iPhone (Settings > your name > iCloud).", hk_errNet:"Could not connect. Check your internet and try again.", hk_errTaken:"Someone else just took this part.", hk_errNotFound:"This circle could not be found. It may have been deleted.", hk_errOnlyApp:"Circles work only in the iPhone app.", hk_errName:"Please enter your name.", hk_errTitle:"Please give the circle a name.", hk_errWords:"This text does not look appropriate, please change it.", hk_errGeneric:"Something went wrong, please try again.", hk_joined:"You joined the circle", hk_confirmDelete:"The circle will be deleted for everyone. Are you sure?", hk_loading:"Loading…", tesbihFinish:'Finish', tesbihAllDone:'Dhikr completed, may Allah accept it', zk_cash:'Cash / bank', zk_gold:'Gold / silver value', zk_goods:'Trade goods / receivables', zk_debt:'Debts', calculateBtn:'Calculate', zekatDisclaimer:'Zakat is calculated at 2.5%. The nisab threshold varies with current market value; please consult a religious scholar for a definitive ruling.', zekatResultLabel:'Estimated zakat (2.5% of net assets)', calculatingDots:'Calculating…', esmaDisclaimer:'A commonly used ordering of the 99 Names is shown; spelling and order may vary slightly by source. Tap a name to see it enlarged with its meaning.', searchedLocation:'Searched location', searchingMosques:'Searching for nearby mosques…', searchAgain:'Search again', searchingDots:'Searching…', unnamedMosque:'Unnamed mosque', noMosquesFound:'No mosque registered on OpenStreetMap was found within 15 km. Data may be incomplete in smaller towns.', mosqueResultsCount:'%N% results · found via OpenStreetMap data, sorted nearest to farthest', metersAway:' m away', kmAway:' km away', mapServiceUnreachable:'The map service could not be reached right now (connection may be blocked). This list will fill in once you open the file in a regular browser with internet access.', completedJuz:'juz completed', daysCount:'%N% days', fastingStreak:'Current fasting streak', suhoorLabel:'Suhoor (Fajr)', iftarLabel:'Iftar (Maghrib)', thisMonth:'This month', fastingDisclaimer:'Mark the days you fasted to track your streak. This data is only kept for this session.', kazaDisclaimer:'A simple counter to track missed (qada) prayers. Kept for this session.', ajandaPh:'Add a new reminder...', amelPh:'Write a good deed you did today...', addBtn:'Add', daysLeft:'%N% days left', religiousDaysDisclaimer:'Dates are approximated using a tabular Hijri calendar; official dates for religious nights/holidays may differ by a day based on moon sighting — the official announcement is authoritative.', ev_hijriNewYear:'Islamic New Year', ev_ashura:'Day of Ashura', ev_mawlid:'Mawlid an-Nabi', ev_ragaib:'Night of Ragaib (approx.)', ev_miraj:'Night of Mi\'raj', ev_baraat:'Night of Baraat', ev_ramadanStart:'Start of Ramadan (approx.)', ev_qadr:'Night of Qadr (approx.)', ev_eidFitr:'Eid al-Fitr (approx.)', ev_eidAdha:'Eid al-Adha (approx.)',
     cityTypeHint:'Type a province, district or city name (e.g. "Kadikoy", "Konya", "Berlin")', cityModalTitle:'Choose a city', citySearchPh:'e.g. London, Cairo, Jakarta…', useMyLocation:'Use my location', cityNoResults:'No results found. Without a connection, only province centers can be searched.',
     hadithSearchPh:'Search this source: word, topic, hadith no…', noHadithMatch:'No matching hadith found in this source.<br>Try a different word.', libraryIntro:'Tap a hadith source to browse its hadiths organized by book/topic, and search within it.', exampleCount:'%N%+ sample hadiths', bookmarked:'Bookmarked', loadingDots:'Loading…', ayahPlaceholder:'Verse %N% — text can be read from your preferred source.', noResults:'No results found', juzWord:'Juz', bookmarksWord:'bookmarks', noBookmarksYet:'No bookmarks yet.<br>Tap 🔖 while reading a surah to add one.', continueFromAyah:'Continuing from verse %N%', placeMedani:'Medinan', placeMekki:'Meccan', readNoteShort:'Showing the Arabic text with a simplified meaning; this is not an official translation.', readNoteRemote:'Arabic text (Mushaf script) and translation loaded from an online source.', readNoteLoading:'Loading Arabic text and translation…', readNoteFailed:'This surah could not be loaded right now (looks like you are offline). It will retry automatically once you are back online.', readNoteDefault:'Verse texts are shortened in this preview. You can use your preferred Qur\'an source for the full text.', ayetUnit:'verses', ayetUnitSingle:'verse', sureUnit:'surahs', juzCount30:'30 juz', ayahNum:'Verse %N%', mulkSub:'A calm way to begin your evening reading',
     qiblaAligned:'You are facing the Qibla', qiblaRotate:'Turn your phone', qiblaCalculated:'Qibla angle calculated', qiblaFacingKaaba:"You're facing the Kaaba", qiblaMoreDeg:'° more to go', qiblaEnableSensor:'Enable the compass for live direction', compassN:'N', compassE:'E', compassS:'S', compassW:'W',
@@ -3382,7 +3542,7 @@ const translations = {
     settings_language:'اللغة', settings_calcmethod:'طريقة حساب مواقيت الصلاة',
     settings_privacy:'الخصوصية', settings_privacy_policy:'سياسة الخصوصية', settings_terms:'شروط الاستخدام', settings_about:'حول',
     settings_session_note:'يتم الاحتفاظ بالإعدادات لهذه الجلسة وتُعاد ضبطها عند إعادة تحميل الصفحة.',
-    asirDisclaimer:'مجموعة مختارة من السور القصيرة التي تُقرأ معًا غالبًا كـ"عشر شريف".', hatimProgressTitle:'تقدم الأجزاء الثلاثين', hatimProgressSub:'حدد الأجزاء التي قرأتها', targetLabel:'الهدف:', resetBtn:'إعادة ضبط', countPlusOne:'عدّ +1', tesbihNext:'التالي', rtRepeatOff:'بدون تكرار', rtRepeatAyah:'تكرار الآية', rtRepeatAll:'تكرار الكل', rtSpeed:'السرعة', rtNight:'الوضع الليلي', rtPageView:'الصفحات', rtListView:'القائمة', mushafPage:'صفحة %N%', mushafJuz:'الجزء %N%', menu_halka:"الحلقة", hk_intro:"اقرؤوا معًا: افتح حلقة وشارك رابطها مع العائلة والأصدقاء. يأخذ كل واحد جزءًا ويعلّمه عند الانتهاء.", hk_new:"حلقة جديدة", hk_title:"اسم الحلقة", hk_titlePh:"مثلًا: ٤١ يس مع العائلة", hk_kind:"النوع", hk_k_hatim:"ختمة (٣٠ جزءًا)", hk_k_yasin:"يس", hk_k_custom:"أخرى", hk_count:"كم العدد؟", hk_unit:"ماذا سيُقرأ؟", hk_unitPh:"مثلًا: الإخلاص، الفاتحة، الصلاة على النبي", hk_yourName:"اسمك (يظهر في الحلقة)", hk_namePh:"مثلًا: أمي", hk_create:"افتح الحلقة", hk_mine:"حلقاتي", hk_none:"ليست لديك حلقة بعد. افتح حلقة جديدة أو اضغط على رابط أُرسل إليك.", hk_share:"مشاركة", hk_refresh:"تحديث", hk_progress:"قُرئ %D% من %T% · أُخذ %C%", hk_partJuz:"الجزء %N%", hk_partYasin:"يس %N%", hk_partCustom:"%U% %N%", hk_free:"متاح", hk_tapToTake:"اضغط على جزء متاح لتأخذه.", hk_taken:"أخذتَ: %P%", hk_done:"قُرئ", hk_markDone:"قرأته", hk_markUndone:"اجعله غير مقروء", hk_releasePart:"أعِده", hk_read:"اقرأ", hk_by:"فتحها %N%", hk_deleteHalka:"احذف الحلقة", hk_leave:"أزلها من قائمتي", hk_report:"أبلغ عن محتوى غير لائق", hk_shareText:"انضم إلى حلقة \"%T%\" ولنقرأ معًا: %L%", hk_errAccount:"للانضمام إلى حلقة يجب تسجيل الدخول إلى iCloud على هذا الآيفون (الإعدادات > اسمك > iCloud).", hk_errNet:"تعذّر الاتصال. تحقق من الإنترنت وحاول مجددًا.", hk_errTaken:"أخذ شخص آخر هذا الجزء للتو.", hk_errNotFound:"لم يُعثر على هذه الحلقة، ربما حُذفت.", hk_errOnlyApp:"الحلقات تعمل في تطبيق الآيفون فقط.", hk_errName:"يرجى كتابة اسمك.", hk_errTitle:"يرجى تسمية الحلقة.", hk_errWords:"يبدو هذا النص غير لائق، يرجى تغييره.", hk_errGeneric:"حدث خطأ، حاول مجددًا.", hk_joined:"انضممت إلى الحلقة", hk_confirmDelete:"ستُحذف الحلقة للجميع. هل أنت متأكد؟", hk_loading:"جارٍ التحميل…", tesbihFinish:'إنهاء', tesbihAllDone:'اكتمل الذكر، تقبّل الله', zk_cash:'نقد / بنك', zk_gold:'قيمة الذهب / الفضة', zk_goods:'بضائع تجارية / ديون مستحقة', zk_debt:'الديون', calculateBtn:'احسب', zekatDisclaimer:'تُحسب الزكاة بنسبة 2.5%. يختلف النصاب حسب القيمة السوقية الحالية؛ يُرجى استشارة عالم دين للحصول على حكم قاطع.', zekatResultLabel:'الزكاة التقديرية (2.5% من صافي الأصول)', calculatingDots:'جارٍ الحساب…', esmaDisclaimer:'يُعرض ترتيب شائع للأسماء الـ99؛ قد يختلف التهجئة والترتيب قليلاً حسب المصدر. اضغط على اسم لعرضه بشكل أكبر مع معناه.', searchedLocation:'الموقع المستخدم في البحث', searchingMosques:'جارٍ البحث عن المساجد القريبة…', searchAgain:'إعادة البحث', searchingDots:'جارٍ البحث…', unnamedMosque:'مسجد بدون اسم', noMosquesFound:'لم يتم العثور على أي مسجد مسجل في OpenStreetMap ضمن 15 كم. قد تكون البيانات ناقصة في البلدات الصغيرة.', mosqueResultsCount:'%N% نتيجة · تم العثور عليها عبر بيانات OpenStreetMap، مرتبة من الأقرب إلى الأبعد', metersAway:' م', kmAway:' كم', mapServiceUnreachable:'تعذر الوصول إلى خدمة الخرائط حاليًا (قد يكون الاتصال محظورًا). ستمتلئ هذه القائمة عند فتح الملف في متصفح عادي متصل بالإنترنت.', completedJuz:'جزء مكتمل', daysCount:'%N% يوم', fastingStreak:'سلسلة الصيام المتواصلة', suhoorLabel:'السحور (الفجر)', iftarLabel:'الإفطار (المغرب)', thisMonth:'هذا الشهر', fastingDisclaimer:'حدد الأيام التي صمتها لتتبع سلسلتك. يتم الاحتفاظ بهذه البيانات لهذه الجلسة فقط.', kazaDisclaimer:'عداد بسيط لتتبع الصلوات الفائتة (القضاء). يُحفظ لهذه الجلسة.', ajandaPh:'أضف تذكيرًا جديدًا...', amelPh:'اكتب عملًا صالحًا قمت به اليوم...', addBtn:'إضافة', daysLeft:'باقي %N% يوم', religiousDaysDisclaimer:'التواريخ تقريبية باستخدام تقويم هجري جدولي؛ قد تختلف التواريخ الرسمية لليالي/الأعياد الدينية بيوم واحد حسب رؤية الهلال — الإعلان الرسمي هو المعتمد.', ev_hijriNewYear:'رأس السنة الهجرية', ev_ashura:'يوم عاشوراء', ev_mawlid:'المولد النبوي', ev_ragaib:'ليلة الرغائب (تقريبًا)', ev_miraj:'ليلة المعراج', ev_baraat:'ليلة البراءة', ev_ramadanStart:'بداية رمضان (تقريبًا)', ev_qadr:'ليلة القدر (تقريبًا)', ev_eidFitr:'عيد الفطر (تقريبًا)', ev_eidAdha:'عيد الأضحى (تقريبًا)',
+    asirDisclaimer:'مجموعة مختارة من السور القصيرة التي تُقرأ معًا غالبًا كـ"عشر شريف".', hatimProgressTitle:'تقدم الأجزاء الثلاثين', hatimProgressSub:'حدد الأجزاء التي قرأتها', targetLabel:'الهدف:', resetBtn:'إعادة ضبط', countPlusOne:'عدّ +1', tesbihNext:'التالي', rtRepeatOff:'بدون تكرار', rtRepeatAyah:'تكرار الآية', rtRepeatAll:'تكرار الكل', rtSpeed:'السرعة', rtNight:'الوضع الليلي', rtPageView:'الصفحات', rtListView:'القائمة', mushafPage:'صفحة %N%', mushafJuz:'الجزء %N%', menu_halka:"الحلقة",onb7_title:"موقعك ومواقيت اليوم",onb7_btn:"صحيح، متابعة",onb7_change:"غيّر الموقع",onb8_title:"إشعاراتك",onb8_body:"في أي أوقات نُعلمك؟",onb8_pre:"ذكّرني قبل كل صلاة",onb8_note:"يمكنك لاحقًا اختيار نغمة وصوت تذكير لكل صلاة من القائمة ← تنبيهات الأذان.",onb8_btn:"تم",minShort:"د",qiblaHere:"نحو القبلة",gunesNotifTitle:"أشرقت الشمس",gunesAlarmTitle:"تذكير الشروق",gunesAlarmSub:"ينتهي وقت صلاة الفجر بشروق الشمس. يساعدك التذكير المسبق على ألا تفوتك.",gunesPreBody:"وقت صلاة الفجر على وشك الانتهاء · الشروق %TIME%",atTimeSound:"عند دخول الوقت",preSound:"صوت التذكير",deleteWord:"حذف",saveWord:"حفظ",onWord:"تشغيل",moreWord:"المزيد",seg_ezber:"الحفظ",seg_kayitli:"المحفوظات",favAdd:"أضف إلى المفضلة",favRemove:"أزل من المفضلة",favAdded:"أضيفت إلى المفضلة",favRemoved:"أزيلت من المفضلة",favTitle:"الآيات المفضلة",favEmpty:"اضغط ⋯ بجانب الآية وأضفها إلى المفضلة.",noteAdd:"أضف ملاحظة",noteEdit:"عدّل الملاحظة",notePh:"ملاحظتك على هذه الآية…",noteSaved:"حُفظت الملاحظة",noteDeleted:"حُذفت الملاحظة",notesTitle:"ملاحظاتي",notesEmpty:"أضف ملاحظة من زر ⋯ بجانب الآية.",plTitle:"قائمة قراءتي",plListen:"استمع بالترتيب",plEmpty:"أضف السور التي تقرؤها كثيرًا واستمع إليها بالترتيب بلمسة واحدة.",plAddSurah:"أضف إلى قائمة القراءة",plRemoveSurah:"أزل من قائمة القراءة",plAdded:"أضيفت سورة %NAME% إلى قائمة قراءتك",pickSurah:"اختر سورة",ezFromHere:"احفظ من هنا",ezSet_namaz:"سور الصلاة",ezSet_amme:"جزء عمّ",ezDueNow:"حان وقت المراجعة",ezDueIn:"المراجعة بعد %N% يوم",ezDueTitle:"راجع اليوم",ezDueSub:"اختبر نفسك في هذه السور مرة اليوم حتى تبقى في ذاكرتك.",ezAyahCount:"%N% آية",ezAyahOf:"%A%/%B% آية",ezReviewBtn:"راجع",ezHowTitle:"كيف يصبح الحفظ أسهل؟",ezHow1:"اختر بضع آيات واستمع إلى كل آية عدة مرات.",ezHow2:"عندما يأتي دورك، اقرأ الآية بعد القارئ.",ezHow3:"أخفِ النص وحاول التذكر من الكلمة الأولى.",ezHow4:"اضغط «حفظتُ»، وسيذكّرك التطبيق عندما يحين وقت المراجعة.",ezPick:"أي سورة تريد أن تحفظ؟",ezStartNew:"ابدأ حفظ سورة",ezMine:"محفوظاتي",ezTag:"حفظ",ezReviewTag:"مراجعة",ezRange:"الآيات",ezRep:"كل آية",ezGap:"وقفة لدورك",ezLoop:"كرّر الكل",ezText:"النص",ezModeFull:"كامل",ezModeHint:"تلميح",ezModeHide:"مخفي",ezHard:"وجدتها صعبة",ezReviewed:"راجعتُ",ezMemorised:"حفظتُ هذه الآيات",ezNote:"لإتقان التلاوة (التجويد) ننصح أيضًا بالقراءة على معلّم.",ezTapShow:"اضغط للإظهار",ezPause:"إيقاف مؤقت",ezAgain:"ابدأ من جديد",ezStart:"ابدأ",ezAllDone:"انتهى. الآن أخفِ النص واختبر نفسك.",ezYourTurn:"دورك، اقرأ",ezListen:"استمع",ezRepOf:"التكرار %A%/%B%",ezLoopOf:"الدورة %A%/%B%",ezReady:"اختر الإعدادات واضغط ابدأ",ezSurahDone:"ما شاء الله! حفظتَ سورة %NAME% كاملة.",ezSaved:"حُفظ. ننتقل إلى الآيات التالية.",ezReviewOk:"رائع، المراجعة القادمة بعد مدة أطول.",ezReviewHard:"لا بأس، ستعود إليك غدًا.", hk_intro:"اقرؤوا معًا: افتح حلقة وشارك رابطها مع العائلة والأصدقاء. يأخذ كل واحد جزءًا ويعلّمه عند الانتهاء.", hk_new:"حلقة جديدة", hk_title:"اسم الحلقة", hk_titlePh:"مثلًا: ٤١ يس مع العائلة", hk_kind:"النوع", hk_k_hatim:"ختمة (٣٠ جزءًا)", hk_k_yasin:"يس", hk_k_custom:"أخرى", hk_count:"كم العدد؟", hk_unit:"ماذا سيُقرأ؟", hk_unitPh:"مثلًا: الإخلاص، الفاتحة، الصلاة على النبي", hk_yourName:"اسمك (يظهر في الحلقة)", hk_namePh:"مثلًا: أمي", hk_create:"افتح الحلقة", hk_mine:"حلقاتي", hk_none:"ليست لديك حلقة بعد. افتح حلقة جديدة أو اضغط على رابط أُرسل إليك.", hk_share:"مشاركة", hk_refresh:"تحديث", hk_progress:"قُرئ %D% من %T% · أُخذ %C%", hk_partJuz:"الجزء %N%", hk_partYasin:"يس %N%", hk_partCustom:"%U% %N%", hk_free:"متاح", hk_tapToTake:"اضغط على جزء متاح لتأخذه.", hk_taken:"أخذتَ: %P%", hk_done:"قُرئ", hk_markDone:"قرأته", hk_markUndone:"اجعله غير مقروء", hk_releasePart:"أعِده", hk_read:"اقرأ", hk_by:"فتحها %N%", hk_deleteHalka:"احذف الحلقة", hk_leave:"أزلها من قائمتي", hk_report:"أبلغ عن محتوى غير لائق", hk_shareText:"انضم إلى حلقة \"%T%\" ولنقرأ معًا: %L%", hk_errAccount:"للانضمام إلى حلقة يجب تسجيل الدخول إلى iCloud على هذا الآيفون (الإعدادات > اسمك > iCloud).", hk_errNet:"تعذّر الاتصال. تحقق من الإنترنت وحاول مجددًا.", hk_errTaken:"أخذ شخص آخر هذا الجزء للتو.", hk_errNotFound:"لم يُعثر على هذه الحلقة، ربما حُذفت.", hk_errOnlyApp:"الحلقات تعمل في تطبيق الآيفون فقط.", hk_errName:"يرجى كتابة اسمك.", hk_errTitle:"يرجى تسمية الحلقة.", hk_errWords:"يبدو هذا النص غير لائق، يرجى تغييره.", hk_errGeneric:"حدث خطأ، حاول مجددًا.", hk_joined:"انضممت إلى الحلقة", hk_confirmDelete:"ستُحذف الحلقة للجميع. هل أنت متأكد؟", hk_loading:"جارٍ التحميل…", tesbihFinish:'إنهاء', tesbihAllDone:'اكتمل الذكر، تقبّل الله', zk_cash:'نقد / بنك', zk_gold:'قيمة الذهب / الفضة', zk_goods:'بضائع تجارية / ديون مستحقة', zk_debt:'الديون', calculateBtn:'احسب', zekatDisclaimer:'تُحسب الزكاة بنسبة 2.5%. يختلف النصاب حسب القيمة السوقية الحالية؛ يُرجى استشارة عالم دين للحصول على حكم قاطع.', zekatResultLabel:'الزكاة التقديرية (2.5% من صافي الأصول)', calculatingDots:'جارٍ الحساب…', esmaDisclaimer:'يُعرض ترتيب شائع للأسماء الـ99؛ قد يختلف التهجئة والترتيب قليلاً حسب المصدر. اضغط على اسم لعرضه بشكل أكبر مع معناه.', searchedLocation:'الموقع المستخدم في البحث', searchingMosques:'جارٍ البحث عن المساجد القريبة…', searchAgain:'إعادة البحث', searchingDots:'جارٍ البحث…', unnamedMosque:'مسجد بدون اسم', noMosquesFound:'لم يتم العثور على أي مسجد مسجل في OpenStreetMap ضمن 15 كم. قد تكون البيانات ناقصة في البلدات الصغيرة.', mosqueResultsCount:'%N% نتيجة · تم العثور عليها عبر بيانات OpenStreetMap، مرتبة من الأقرب إلى الأبعد', metersAway:' م', kmAway:' كم', mapServiceUnreachable:'تعذر الوصول إلى خدمة الخرائط حاليًا (قد يكون الاتصال محظورًا). ستمتلئ هذه القائمة عند فتح الملف في متصفح عادي متصل بالإنترنت.', completedJuz:'جزء مكتمل', daysCount:'%N% يوم', fastingStreak:'سلسلة الصيام المتواصلة', suhoorLabel:'السحور (الفجر)', iftarLabel:'الإفطار (المغرب)', thisMonth:'هذا الشهر', fastingDisclaimer:'حدد الأيام التي صمتها لتتبع سلسلتك. يتم الاحتفاظ بهذه البيانات لهذه الجلسة فقط.', kazaDisclaimer:'عداد بسيط لتتبع الصلوات الفائتة (القضاء). يُحفظ لهذه الجلسة.', ajandaPh:'أضف تذكيرًا جديدًا...', amelPh:'اكتب عملًا صالحًا قمت به اليوم...', addBtn:'إضافة', daysLeft:'باقي %N% يوم', religiousDaysDisclaimer:'التواريخ تقريبية باستخدام تقويم هجري جدولي؛ قد تختلف التواريخ الرسمية لليالي/الأعياد الدينية بيوم واحد حسب رؤية الهلال — الإعلان الرسمي هو المعتمد.', ev_hijriNewYear:'رأس السنة الهجرية', ev_ashura:'يوم عاشوراء', ev_mawlid:'المولد النبوي', ev_ragaib:'ليلة الرغائب (تقريبًا)', ev_miraj:'ليلة المعراج', ev_baraat:'ليلة البراءة', ev_ramadanStart:'بداية رمضان (تقريبًا)', ev_qadr:'ليلة القدر (تقريبًا)', ev_eidFitr:'عيد الفطر (تقريبًا)', ev_eidAdha:'عيد الأضحى (تقريبًا)',
     cityTypeHint:'اكتب اسم محافظة أو منطقة أو مدينة (مثال: "قاديكوي"، "قونيا"، "برلين")', cityModalTitle:'اختر مدينة', citySearchPh:'مثال: لندن، القاهرة، جاكرتا…', useMyLocation:'استخدام موقعي', cityNoResults:'لا توجد نتائج. بدون اتصال، يمكن البحث عن مراكز المحافظات فقط.',
     hadithSearchPh:'ابحث في هذا المصدر: كلمة، موضوع، رقم الحديث…', noHadithMatch:'لم يتم العثور على حديث مطابق في هذا المصدر.<br>جرّب كلمة أخرى.', libraryIntro:'اضغط على مصدر حديث لتصفح أحاديثه مرتبة حسب الكتاب/الموضوع، والبحث فيه.', exampleCount:'أكثر من %N% حديث نموذجي', bookmarked:'في العلامات', loadingDots:'جارٍ التحميل…', ayahPlaceholder:'الآية %N% — يمكن قراءة النص من مصدرك المفضل.', noResults:'لا توجد نتائج', juzWord:'الجزء', bookmarksWord:'علامات', noBookmarksYet:'لا توجد علامات مرجعية بعد.<br>اضغط 🔖 أثناء القراءة لإضافة واحدة.', continueFromAyah:'متابعة من الآية %N%', placeMedani:'مدنية', placeMekki:'مكية', readNoteShort:'يتم عرض النص العربي مع معنى مبسط؛ هذا ليس ترجمة رسمية.', readNoteRemote:'تم تحميل النص العربي (بخط المصحف) والترجمة من مصدر عبر الإنترنت.', readNoteLoading:'جارٍ تحميل النص والترجمة…', readNoteFailed:'تعذر تحميل هذه السورة الآن (يبدو أنك غير متصل). ستتم إعادة المحاولة تلقائيًا عند عودة الاتصال.', readNoteDefault:'نصوص الآيات مختصرة في هذه المعاينة. يمكنك استخدام مصدرك المفضل للقرآن للنص الكامل.', ayetUnit:'آيات', ayetUnitSingle:'آية', sureUnit:'سورة', juzCount30:'30 جزءًا', ayahNum:'الآية %N%', mulkSub:'بداية هادئة لقراءة المساء',
     qiblaAligned:'أنت متجه نحو القبلة', qiblaRotate:'أدر هاتفك', qiblaCalculated:'تم حساب زاوية القبلة', qiblaFacingKaaba:'أنت متجه نحو الكعبة', qiblaMoreDeg:'° أخرى', qiblaEnableSensor:'فعّل البوصلة للاتجاه المباشر', compassN:'ش', compassE:'ق', compassS:'ج', compassW:'غ',
@@ -3843,7 +4003,7 @@ const translations = {
     hatimProgressSub:"Markiere die Dschuz, die du gelesen hast",
     targetLabel:"Ziel:",
     resetBtn:"Zurücksetzen",
-    countPlusOne:"Zählen +1", tesbihNext:"Weiter", rtRepeatOff:"Keine Wiederholung", rtRepeatAyah:"Vers wiederholen", rtRepeatAll:"Alles wiederholen", rtSpeed:"Tempo", rtNight:"Nachtmodus", rtPageView:"Seiten", rtListView:"Liste", mushafPage:"Seite %N%", mushafJuz:"Dschuz %N%", menu_halka:"Kreis", hk_intro:"Gemeinsam lesen: Öffne einen Kreis und teile den Link mit Familie und Freunden. Jeder übernimmt einen Teil und markiert ihn nach dem Lesen.", hk_new:"Neuer Kreis", hk_title:"Name des Kreises", hk_titlePh:"z. B. 41 Yasin mit der Familie", hk_kind:"Art", hk_k_hatim:"Hatm (30 Dschuz)", hk_k_yasin:"Yasin", hk_k_custom:"Andere", hk_count:"Wie viele?", hk_unit:"Was wird gelesen?", hk_unitPh:"z. B. Ichlas, Fatiha, Salawat", hk_yourName:"Dein Name (im Kreis sichtbar)", hk_namePh:"z. B. Mama", hk_create:"Kreis öffnen", hk_mine:"Meine Kreise", hk_none:"Du hast noch keinen Kreis. Öffne einen neuen oder tippe auf einen Link, den du bekommen hast.", hk_share:"Teilen", hk_refresh:"Aktualisieren", hk_progress:"%D% / %T% gelesen · %C% vergeben", hk_partJuz:"Dschuz %N%", hk_partYasin:"Yasin %N%", hk_partCustom:"%U% %N%", hk_free:"Frei", hk_tapToTake:"Tippe auf einen freien Teil, um ihn zu übernehmen.", hk_taken:"Du hast: %P%", hk_done:"Gelesen", hk_markDone:"Gelesen", hk_markUndone:"Als ungelesen markieren", hk_releasePart:"Zurückgeben", hk_read:"Lesen", hk_by:"Geöffnet von %N%", hk_deleteHalka:"Kreis löschen", hk_leave:"Aus meiner Liste entfernen", hk_report:"Unangemessene Inhalte melden", hk_shareText:"Mach mit beim Kreis \"%T%\", lesen wir gemeinsam: %L%", hk_errAccount:"Um einem Kreis beizutreten, musst du auf diesem iPhone bei iCloud angemeldet sein (Einstellungen > dein Name > iCloud).", hk_errNet:"Keine Verbindung. Prüfe dein Internet und versuche es erneut.", hk_errTaken:"Diesen Teil hat gerade jemand anderes übernommen.", hk_errNotFound:"Dieser Kreis wurde nicht gefunden, er wurde vielleicht gelöscht.", hk_errOnlyApp:"Kreise funktionieren nur in der iPhone-App.", hk_errName:"Bitte gib deinen Namen ein.", hk_errTitle:"Bitte gib dem Kreis einen Namen.", hk_errWords:"Dieser Text scheint unangemessen, bitte ändere ihn.", hk_errGeneric:"Etwas ist schiefgelaufen, bitte versuche es erneut.", hk_joined:"Du bist dem Kreis beigetreten", hk_confirmDelete:"Der Kreis wird für alle gelöscht. Bist du sicher?", hk_loading:"Wird geladen…", tesbihFinish:"Beenden", tesbihAllDone:"Dhikr abgeschlossen, möge Allah es annehmen",
+    countPlusOne:"Zählen +1", tesbihNext:"Weiter", rtRepeatOff:"Keine Wiederholung", rtRepeatAyah:"Vers wiederholen", rtRepeatAll:"Alles wiederholen", rtSpeed:"Tempo", rtNight:"Nachtmodus", rtPageView:"Seiten", rtListView:"Liste", mushafPage:"Seite %N%", mushafJuz:"Dschuz %N%", menu_halka:"Kreis",onb7_title:"Dein Ort und die heutigen Zeiten",onb7_btn:"Stimmt, weiter",onb7_change:"Ort ändern",onb8_title:"Deine Benachrichtigungen",onb8_body:"Bei welchen Gebetszeiten sollen wir dich erinnern?",onb8_pre:"Vor jedem Gebet erinnern",onb8_note:"Melodie und Erinnerungston pro Gebet kannst du später unter Menü → Gebetsalarme wählen.",onb8_btn:"Fertig",minShort:"Min.",qiblaHere:"Richtung Qibla",gunesNotifTitle:"Die Sonne ist aufgegangen",gunesAlarmTitle:"Erinnerung an den Sonnenaufgang",gunesAlarmSub:"Die Zeit des Morgengebets endet mit dem Sonnenaufgang. Eine Erinnerung vorher hilft, es nicht zu verpassen.",gunesPreBody:"Die Zeit des Morgengebets endet bald · Sonnenaufgang %TIME%",atTimeSound:"Zur Gebetszeit",preSound:"Erinnerungston",deleteWord:"Löschen",saveWord:"Speichern",onWord:"An",moreWord:"Mehr",seg_ezber:"Auswendig",seg_kayitli:"Gespeichert",favAdd:"Zu Favoriten",favRemove:"Aus Favoriten entfernen",favAdded:"Zu Favoriten hinzugefügt",favRemoved:"Aus Favoriten entfernt",favTitle:"Lieblingsverse",favEmpty:"Tippe neben einem Vers auf ⋯ und füge ihn zu den Favoriten hinzu.",noteAdd:"Notiz hinzufügen",noteEdit:"Notiz bearbeiten",notePh:"Deine Notiz zu diesem Vers…",noteSaved:"Notiz gespeichert",noteDeleted:"Notiz gelöscht",notesTitle:"Meine Notizen",notesEmpty:"Notizen fügst du über ⋯ neben einem Vers hinzu.",plTitle:"Meine Leseliste",plListen:"Der Reihe nach hören",plEmpty:"Füge Suren hinzu, die du oft liest, und höre sie mit einem Tippen nacheinander.",plAddSurah:"Zur Leseliste",plRemoveSurah:"Aus der Leseliste entfernen",plAdded:"%NAME% wurde zur Leseliste hinzugefügt",pickSurah:"Sure wählen",ezFromHere:"Ab hier auswendig lernen",ezSet_namaz:"Gebetssuren",ezSet_amme:"Juz ʿAmma",ezDueNow:"Wiederholung fällig",ezDueIn:"Wiederholung in %N% Tagen",ezDueTitle:"Heute wiederholen",ezDueSub:"Prüfe dich heute einmal mit diesen Suren, damit sie dir bleiben.",ezAyahCount:"%N% Verse",ezAyahOf:"%A%/%B% Verse",ezReviewBtn:"Wiederholen",ezHowTitle:"So wird Auswendiglernen leichter",ezHow1:"Wähle ein paar Verse und höre jeden mehrmals.",ezHow2:"Wenn du dran bist, sprich den Vers nach.",ezHow3:"Blende den Text aus und erinnere dich ab dem ersten Wort.",ezHow4:"Tippe auf „Gelernt“ – die App erinnert dich an die Wiederholung.",ezPick:"Welche Sure möchtest du lernen?",ezStartNew:"Eine Sure lernen",ezMine:"Mein Auswendiglernen",ezTag:"Lernen",ezReviewTag:"Wiederholung",ezRange:"Verse",ezRep:"Jeder Vers",ezGap:"Pause zum Nachsprechen",ezLoop:"Alles wiederholen",ezText:"Text",ezModeFull:"Ganz",ezModeHint:"Hinweis",ezModeHide:"Verborgen",ezHard:"War schwer",ezReviewed:"Wiederholt",ezMemorised:"Diese Verse kann ich",ezNote:"Für die richtige Rezitation (Tadschwid) empfehlen wir auch, einem Lehrer vorzutragen.",ezTapShow:"Zum Anzeigen tippen",ezPause:"Pause",ezAgain:"Neu starten",ezStart:"Start",ezAllDone:"Fertig. Blende jetzt den Text aus und prüfe dich.",ezYourTurn:"Du bist dran",ezListen:"Hören",ezRepOf:"Wiederholung %A%/%B%",ezLoopOf:"Runde %A%/%B%",ezReady:"Wähle die Einstellungen und tippe auf Start",ezSurahDone:"Maschallah! Du kannst %NAME% ganz auswendig.",ezSaved:"Gespeichert. Weiter mit den nächsten Versen.",ezReviewOk:"Super, die nächste Wiederholung ist später.",ezReviewHard:"Kein Problem, morgen kommt sie wieder.", hk_intro:"Gemeinsam lesen: Öffne einen Kreis und teile den Link mit Familie und Freunden. Jeder übernimmt einen Teil und markiert ihn nach dem Lesen.", hk_new:"Neuer Kreis", hk_title:"Name des Kreises", hk_titlePh:"z. B. 41 Yasin mit der Familie", hk_kind:"Art", hk_k_hatim:"Hatm (30 Dschuz)", hk_k_yasin:"Yasin", hk_k_custom:"Andere", hk_count:"Wie viele?", hk_unit:"Was wird gelesen?", hk_unitPh:"z. B. Ichlas, Fatiha, Salawat", hk_yourName:"Dein Name (im Kreis sichtbar)", hk_namePh:"z. B. Mama", hk_create:"Kreis öffnen", hk_mine:"Meine Kreise", hk_none:"Du hast noch keinen Kreis. Öffne einen neuen oder tippe auf einen Link, den du bekommen hast.", hk_share:"Teilen", hk_refresh:"Aktualisieren", hk_progress:"%D% / %T% gelesen · %C% vergeben", hk_partJuz:"Dschuz %N%", hk_partYasin:"Yasin %N%", hk_partCustom:"%U% %N%", hk_free:"Frei", hk_tapToTake:"Tippe auf einen freien Teil, um ihn zu übernehmen.", hk_taken:"Du hast: %P%", hk_done:"Gelesen", hk_markDone:"Gelesen", hk_markUndone:"Als ungelesen markieren", hk_releasePart:"Zurückgeben", hk_read:"Lesen", hk_by:"Geöffnet von %N%", hk_deleteHalka:"Kreis löschen", hk_leave:"Aus meiner Liste entfernen", hk_report:"Unangemessene Inhalte melden", hk_shareText:"Mach mit beim Kreis \"%T%\", lesen wir gemeinsam: %L%", hk_errAccount:"Um einem Kreis beizutreten, musst du auf diesem iPhone bei iCloud angemeldet sein (Einstellungen > dein Name > iCloud).", hk_errNet:"Keine Verbindung. Prüfe dein Internet und versuche es erneut.", hk_errTaken:"Diesen Teil hat gerade jemand anderes übernommen.", hk_errNotFound:"Dieser Kreis wurde nicht gefunden, er wurde vielleicht gelöscht.", hk_errOnlyApp:"Kreise funktionieren nur in der iPhone-App.", hk_errName:"Bitte gib deinen Namen ein.", hk_errTitle:"Bitte gib dem Kreis einen Namen.", hk_errWords:"Dieser Text scheint unangemessen, bitte ändere ihn.", hk_errGeneric:"Etwas ist schiefgelaufen, bitte versuche es erneut.", hk_joined:"Du bist dem Kreis beigetreten", hk_confirmDelete:"Der Kreis wird für alle gelöscht. Bist du sicher?", hk_loading:"Wird geladen…", tesbihFinish:"Beenden", tesbihAllDone:"Dhikr abgeschlossen, möge Allah es annehmen",
     zk_cash:"Bargeld / Bank",
     zk_gold:"Wert von Gold / Silber",
     zk_goods:"Handelswaren / Forderungen",
@@ -4424,7 +4584,7 @@ const translations = {
     hatimProgressSub:"Cochez les juz que vous avez lus",
     targetLabel:"Objectif :",
     resetBtn:"Réinitialiser",
-    countPlusOne:"Compter +1", tesbihNext:"Suivant", rtRepeatOff:"Sans répétition", rtRepeatAyah:"Répéter le verset", rtRepeatAll:"Tout répéter", rtSpeed:"Vitesse", rtNight:"Mode nuit", rtPageView:"Pages", rtListView:"Liste", mushafPage:"Page %N%", mushafJuz:"Juz %N%", menu_halka:"Cercle", hk_intro:"Lisez ensemble : ouvrez un cercle et partagez son lien avec la famille et les amis. Chacun prend une partie et la coche une fois lue.", hk_new:"Nouveau cercle", hk_title:"Nom du cercle", hk_titlePh:"ex. 41 Yasin en famille", hk_kind:"Type", hk_k_hatim:"Khatm (30 juz)", hk_k_yasin:"Yasin", hk_k_custom:"Autre", hk_count:"Combien ?", hk_unit:"Que va-t-on lire ?", hk_unitPh:"ex. Ikhlas, Fatiha, Salawat", hk_yourName:"Votre nom (visible dans le cercle)", hk_namePh:"ex. Maman", hk_create:"Ouvrir le cercle", hk_mine:"Mes cercles", hk_none:"Vous n'avez pas encore de cercle. Ouvrez-en un ou touchez un lien reçu.", hk_share:"Partager", hk_refresh:"Actualiser", hk_progress:"%D% / %T% lus · %C% pris", hk_partJuz:"Juz %N%", hk_partYasin:"Yasin %N%", hk_partCustom:"%U% %N%", hk_free:"Libre", hk_tapToTake:"Touchez une partie libre pour la prendre.", hk_taken:"Vous avez pris : %P%", hk_done:"Lu", hk_markDone:"Je l'ai lu", hk_markUndone:"Marquer non lu", hk_releasePart:"Rendre", hk_read:"Lire", hk_by:"Ouvert par %N%", hk_deleteHalka:"Supprimer le cercle", hk_leave:"Retirer de ma liste", hk_report:"Signaler un contenu inapproprié", hk_shareText:"Rejoignez le cercle « %T% » et lisons ensemble : %L%", hk_errAccount:"Pour rejoindre un cercle, vous devez être connecté à iCloud sur cet iPhone (Réglages > votre nom > iCloud).", hk_errNet:"Connexion impossible. Vérifiez internet et réessayez.", hk_errTaken:"Quelqu'un vient de prendre cette partie.", hk_errNotFound:"Ce cercle est introuvable, il a peut-être été supprimé.", hk_errOnlyApp:"Les cercles ne fonctionnent que dans l'app iPhone.", hk_errName:"Veuillez saisir votre nom.", hk_errTitle:"Veuillez nommer le cercle.", hk_errWords:"Ce texte ne semble pas approprié, veuillez le modifier.", hk_errGeneric:"Un problème est survenu, réessayez.", hk_joined:"Vous avez rejoint le cercle", hk_confirmDelete:"Le cercle sera supprimé pour tous. Êtes-vous sûr ?", hk_loading:"Chargement…", tesbihFinish:"Terminer", tesbihAllDone:"Dhikr terminé, qu'Allah l'accepte",
+    countPlusOne:"Compter +1", tesbihNext:"Suivant", rtRepeatOff:"Sans répétition", rtRepeatAyah:"Répéter le verset", rtRepeatAll:"Tout répéter", rtSpeed:"Vitesse", rtNight:"Mode nuit", rtPageView:"Pages", rtListView:"Liste", mushafPage:"Page %N%", mushafJuz:"Juz %N%", menu_halka:"Cercle",onb7_title:"Votre lieu et les horaires du jour",onb7_btn:"C’est bon, continuer",onb7_change:"Changer de lieu",onb8_title:"Vos notifications",onb8_body:"Pour quelles prières vous prévenir ?",onb8_pre:"Me rappeler avant chaque prière",onb8_note:"Vous pourrez choisir plus tard une mélodie et un son de rappel pour chaque prière dans Menu → Alarmes.",onb8_btn:"Terminé",minShort:"min",qiblaHere:"Face à la Qibla",gunesNotifTitle:"Le soleil s’est levé",gunesAlarmTitle:"Rappel du lever du soleil",gunesAlarmSub:"Le temps de la prière de l’aube se termine au lever du soleil. Un rappel avant vous aide à ne pas la manquer.",gunesPreBody:"La prière de l’aube se termine bientôt · Lever du soleil %TIME%",atTimeSound:"À l’heure de la prière",preSound:"Son du rappel",deleteWord:"Supprimer",saveWord:"Enregistrer",onWord:"Activé",moreWord:"Plus",seg_ezber:"Mémoriser",seg_kayitli:"Enregistrés",favAdd:"Ajouter aux favoris",favRemove:"Retirer des favoris",favAdded:"Ajouté aux favoris",favRemoved:"Retiré des favoris",favTitle:"Versets favoris",favEmpty:"Touchez ⋯ à côté d’un verset pour l’ajouter aux favoris.",noteAdd:"Ajouter une note",noteEdit:"Modifier la note",notePh:"Votre note sur ce verset…",noteSaved:"Note enregistrée",noteDeleted:"Note supprimée",notesTitle:"Mes notes",notesEmpty:"Ajoutez une note avec le bouton ⋯ à côté d’un verset.",plTitle:"Ma liste de lecture",plListen:"Écouter dans l’ordre",plEmpty:"Ajoutez les sourates que vous lisez souvent et écoutez-les à la suite d’une seule touche.",plAddSurah:"Ajouter à la liste",plRemoveSurah:"Retirer de la liste",plAdded:"%NAME% ajoutée à votre liste",pickSurah:"Choisir une sourate",ezFromHere:"Mémoriser à partir d’ici",ezSet_namaz:"Sourates de la prière",ezSet_amme:"Juz ʿAmma",ezDueNow:"À réviser",ezDueIn:"Révision dans %N% jours",ezDueTitle:"À réviser aujourd’hui",ezDueSub:"Testez-vous une fois aujourd’hui sur ces sourates pour ne pas les oublier.",ezAyahCount:"%N% versets",ezAyahOf:"%A%/%B% versets",ezReviewBtn:"Réviser",ezHowTitle:"Mémoriser plus facilement",ezHow1:"Choisissez quelques versets et écoutez chacun plusieurs fois.",ezHow2:"Quand c’est votre tour, récitez le verset après le récitateur.",ezHow3:"Masquez le texte et retrouvez-le à partir du premier mot.",ezHow4:"Touchez « Mémorisé » : l’app vous rappelle quand réviser.",ezPick:"Quelle sourate voulez-vous mémoriser ?",ezStartNew:"Commencer une sourate",ezMine:"Mes mémorisations",ezTag:"Mémoriser",ezReviewTag:"Révision",ezRange:"Versets",ezRep:"Chaque verset",ezGap:"Pause pour réciter",ezLoop:"Tout répéter",ezText:"Texte",ezModeFull:"Complet",ezModeHint:"Indice",ezModeHide:"Masqué",ezHard:"C’était difficile",ezReviewed:"Révisé",ezMemorised:"J’ai mémorisé ces versets",ezNote:"Pour une récitation correcte (tajwid), récitez aussi devant un enseignant.",ezTapShow:"Touchez pour afficher",ezPause:"Pause",ezAgain:"Recommencer",ezStart:"Démarrer",ezAllDone:"Terminé. Masquez le texte et testez-vous.",ezYourTurn:"À vous, récitez",ezListen:"Écoutez",ezRepOf:"répétition %A%/%B%",ezLoopOf:"tour %A%/%B%",ezReady:"Choisissez vos réglages et touchez Démarrer",ezSurahDone:"Machallah ! Vous avez mémorisé toute la sourate %NAME%.",ezSaved:"Enregistré. Passons aux versets suivants.",ezReviewOk:"Bravo, la prochaine révision est plus tard.",ezReviewHard:"Pas de souci, elle reviendra demain.", hk_intro:"Lisez ensemble : ouvrez un cercle et partagez son lien avec la famille et les amis. Chacun prend une partie et la coche une fois lue.", hk_new:"Nouveau cercle", hk_title:"Nom du cercle", hk_titlePh:"ex. 41 Yasin en famille", hk_kind:"Type", hk_k_hatim:"Khatm (30 juz)", hk_k_yasin:"Yasin", hk_k_custom:"Autre", hk_count:"Combien ?", hk_unit:"Que va-t-on lire ?", hk_unitPh:"ex. Ikhlas, Fatiha, Salawat", hk_yourName:"Votre nom (visible dans le cercle)", hk_namePh:"ex. Maman", hk_create:"Ouvrir le cercle", hk_mine:"Mes cercles", hk_none:"Vous n'avez pas encore de cercle. Ouvrez-en un ou touchez un lien reçu.", hk_share:"Partager", hk_refresh:"Actualiser", hk_progress:"%D% / %T% lus · %C% pris", hk_partJuz:"Juz %N%", hk_partYasin:"Yasin %N%", hk_partCustom:"%U% %N%", hk_free:"Libre", hk_tapToTake:"Touchez une partie libre pour la prendre.", hk_taken:"Vous avez pris : %P%", hk_done:"Lu", hk_markDone:"Je l'ai lu", hk_markUndone:"Marquer non lu", hk_releasePart:"Rendre", hk_read:"Lire", hk_by:"Ouvert par %N%", hk_deleteHalka:"Supprimer le cercle", hk_leave:"Retirer de ma liste", hk_report:"Signaler un contenu inapproprié", hk_shareText:"Rejoignez le cercle « %T% » et lisons ensemble : %L%", hk_errAccount:"Pour rejoindre un cercle, vous devez être connecté à iCloud sur cet iPhone (Réglages > votre nom > iCloud).", hk_errNet:"Connexion impossible. Vérifiez internet et réessayez.", hk_errTaken:"Quelqu'un vient de prendre cette partie.", hk_errNotFound:"Ce cercle est introuvable, il a peut-être été supprimé.", hk_errOnlyApp:"Les cercles ne fonctionnent que dans l'app iPhone.", hk_errName:"Veuillez saisir votre nom.", hk_errTitle:"Veuillez nommer le cercle.", hk_errWords:"Ce texte ne semble pas approprié, veuillez le modifier.", hk_errGeneric:"Un problème est survenu, réessayez.", hk_joined:"Vous avez rejoint le cercle", hk_confirmDelete:"Le cercle sera supprimé pour tous. Êtes-vous sûr ?", hk_loading:"Chargement…", tesbihFinish:"Terminer", tesbihAllDone:"Dhikr terminé, qu'Allah l'accepte",
     zk_cash:"Liquidités / banque",
     zk_gold:"Valeur de l’or / de l’argent",
     zk_goods:"Marchandises / créances",
@@ -5751,7 +5911,7 @@ async function scheduleNotifications(force){
       if(stale.length){ try{ await LN.cancel({ notifications: stale }); }catch(e){} }
     };
     if(!alarmsMasterOn){ await swap([]); notifLastSig = sig; notifLastAt = Date.now(); nativeNotifActive=false; return; }
-    const keys = excusedMode ? [] : FARDH.filter(k=>notifPrefs[k] && notifPrefs[k].on);
+    const keys = excusedMode ? [] : ALARM_ROWS.filter(k=>notifPrefs[k] && notifPrefs[k].on);
     if(!keys.length){ await swap([]); notifLastSig = sig; notifLastAt = Date.now(); nativeNotifActive=false; return; }
     const perDay = keys.reduce((a,k)=>a + 1 + (notifPrefs[k].offset>0 ? 1 : 0), 0) + (sahurReminderOn ? 1 : 0);
     const nDays = Math.max(1, Math.min(NOTIF_MAX_DAYS, Math.floor(NOTIF_BUDGET/perDay)));
@@ -5773,13 +5933,14 @@ async function scheduleNotifications(force){
         const pref = notifPrefs[k];
         if(at.getTime() > now + 5000){
           const snd = pref.sound==='ezan' ? { sound:melodyFile(pref) } : pref.sound==='sessiz' ? { sound:'sessiz.wav' } : {};
-          list.push({ ...snd, id: 1000 + di*20 + ki*2, title: t('notifTitleV').replace('%NAME%', name), body: t('notifBodyV').replace('%WHERE%', place ? place+' · '+fmt(tm) : fmt(tm)),
+          list.push({ ...snd, id: 1000 + di*20 + ki*2, title: k==='gunes' ? t('gunesNotifTitle') : t('notifTitleV').replace('%NAME%', name), body: k==='gunes' ? (place ? place+' · '+fmt(tm) : fmt(tm)) : t('notifBodyV').replace('%WHERE%', place ? place+' · '+fmt(tm) : fmt(tm)),
             schedule:{ at, allowWhileIdle:true }, threadIdentifier:'vakit', actionTypeId:'VAKIT', extra:{k, dk: dateKey(at)} });
         }
         if(pref.offset>0){
           const pre = new Date(at.getTime() - pref.offset*60000);
           if(pre.getTime() > now + 5000){
-            list.push({ id: 1000 + di*20 + ki*2 + 1, title: t('toastMinLeft').replace('%NAME%', name).replace('%MIN%', pref.offset), body: fmt(tm),
+            const psnd = pref.psnd>0 ? { sound: MELODY_FILES[pref.psnd] || 'vakit.wav' } : {};
+            list.push({ ...psnd, id: 1000 + di*20 + ki*2 + 1, title: t('toastMinLeft').replace('%NAME%', name).replace('%MIN%', pref.offset), body: k==='gunes' ? t('gunesPreBody').replace('%TIME%', fmt(tm)) : fmt(tm),
               schedule:{ at: pre, allowWhileIdle:true }, threadIdentifier:'vakit', extra:{k, pre:1} });
           }
         }
@@ -6123,7 +6284,7 @@ function drawScene(ctx, occ, v, p, W, H){
 }
 
 /* ---- photo cards (Unsplash / Pexels licence): each occasion has its own pool, picked at random ---- */
-const GREET_PHOTOS = {"ramazan": ["top", "top", "bottom", "bottom", "bottom"], "kadir": ["top", "top", "bottom", "bottom", "top"], "kandil": ["bottom", "bottom", "top", "top", "bottom", "bottom", "top"], "ramazanBayrami": ["bottom", "bottom", "top", "top", "bottom"], "kurbanBayrami": ["bottom", "top", "bottom", "top", "bottom"], "cuma": ["top", "bottom", "top", "bottom", "bottom", "bottom", "top", "top", "top", "top", "top", "top"], "hicri": ["top", "top", "top", "bottom", "top", "bottom"]};  // occ -> text position per photo ('top'|'bottom')
+const GREET_PHOTOS = {"ramazan": ["top", "top", "bottom", "bottom", "bottom", "bottom", "top", "top", "bottom", "top", "top", "top", "bottom", "top", "top", "top", "bottom", "top", "top", "top", "top", "top"], "kadir": ["top", "top", "bottom", "bottom", "top", "bottom", "bottom", "bottom", "top", "bottom", "top", "bottom", "top", "bottom", "bottom"], "kandil": ["bottom", "bottom", "top", "top", "bottom", "bottom", "top", "top", "top", "top", "bottom", "top", "bottom", "bottom", "top", "top", "top", "top", "top", "bottom", "bottom", "top", "bottom"], "ramazanBayrami": ["bottom", "bottom", "top", "top", "bottom", "top", "bottom", "bottom", "top", "top", "bottom"], "kurbanBayrami": ["bottom", "top", "bottom", "top", "bottom", "bottom", "top", "top", "top", "top", "top", "top", "top", "top", "top", "top", "top", "top", "top", "top", "top", "top", "bottom", "bottom", "bottom", "top", "top", "bottom"], "cuma": ["top", "bottom", "top", "bottom", "bottom", "bottom", "top", "top", "top", "top", "top", "top", "top", "top", "bottom", "top", "top", "top", "bottom", "top", "top", "top"], "hicri": ["top", "top", "top", "bottom", "top", "bottom", "top", "top", "bottom", "top", "top", "top", "bottom"]};  // occ -> text position per photo ('top'|'bottom')
 const GREET_TINT = { ramazan:'40,18,70', kadir:'6,14,40', kandil:'40,20,4', ramazanBayrami:'60,20,30', kurbanBayrami:'6,36,28', cuma:'8,20,44', hicri:'10,16,30' };
 const GREET_ACC = { ramazan:'#F7CE7A', kadir:'#BFD7FF', kandil:'#FFC56B', ramazanBayrami:'#FFD7C2', kurbanBayrami:'#F4D58D', cuma:'#F5D58A', hicri:'#BDEFE6' };
 const greetImgCache = {};
@@ -6646,7 +6807,7 @@ function renderAbout(body){
         <circle cx="250" cy="74" r="40" fill="url(#abs)"/><circle cx="250" cy="74" r="13" fill="#FFF3D6"/>
         <path d="M0 200 L0 182 Q40 170 70 182 L70 160 Q80 140 90 160 L90 182 Q120 165 150 176 L150 150 A22 22 0 0 1 194 150 L194 176 Q230 164 262 180 L262 158 Q270 140 278 158 L278 182 Q320 170 360 184 L360 200 Z" fill="#0B1433" opacity=".9"/>
       </svg>
-      <div class="ab-id"><div class="ab-icon">${svgIcon('sunHorizon')}</div><h3>Noorday</h3><span>${escHtml(t('versionLabel'))} 1.0.4 · ${escHtml(t('aboutTagline'))}</span></div>
+      <div class="ab-id"><div class="ab-icon">${svgIcon('sunHorizon')}</div><h3>Noorday</h3><span>${escHtml(t('versionLabel'))} 1.0.5 · ${escHtml(t('aboutTagline'))}</span></div>
     </section>
     <div class="ab-stats">${ABOUT_STATS.map(([n,k])=>[k==='statHadith' && appLang!=='ar' ? '2.500+' : n, k]).map(([n,k])=>`<div><b>${n}</b><small>${escHtml(t(k))}</small></div>`).join('')}</div>
     <p class="ab-text">${escHtml(t('aboutText'))}</p>
@@ -6906,7 +7067,7 @@ function checkChimes(vd){
   if(!alarmsMasterOn) return;
   const now=new Date(); const hhmm=now.getHours()*60+now.getMinutes();
   vd.forEach(v=>{
-    if(!v.fardh) return;
+    if(!v.fardh && v.key!=='gunes') return;
     const pref=notifPrefs[v.key]; if(!pref || !pref.on) return;
     // pre-reminder (offset minutes before the vakit)
     if(pref.offset>0){
@@ -6920,7 +7081,7 @@ function checkChimes(vd){
     const fireKey=dateKey(now)+'-'+v.key;
     if(v.t.total===hhmm && !firedToday.has(fireKey)){
       firedToday.add(fireKey); playChime(pref.sound, pref.mel); if(navigator.vibrate) navigator.vibrate([80,50,80,50,80]);
-      showToast(t('toastTimeIn').replace('%NAME%',v.name));
+      showToast(v.key==='gunes' ? t('gunesNotifTitle') : t('toastTimeIn').replace('%NAME%',v.name));
     }
   });
 }
@@ -7070,7 +7231,7 @@ function renderCuzList(){
   }
 }
 function renderBookmarks(){
-  const wrap=document.getElementById('bookmarkList');
+  const wrap=document.getElementById('bookmarkList'); if(!wrap) return;
   document.getElementById('bmCount').textContent=bookmarks.size+' '+t('bookmarksWord');
   if(bookmarks.size===0){ wrap.innerHTML=`<div class="empty">${t('noBookmarksYet')}</div>`; return; }
   wrap.innerHTML='';
@@ -7084,9 +7245,12 @@ function setSeg(seg){
   document.querySelectorAll('.seg').forEach(el=>el.classList.toggle('active', el.dataset.seg===seg));
   document.getElementById('segSureler').style.display=seg==='sureler'?'':'none';
   document.getElementById('segCuzler').style.display=seg==='cuzler'?'':'none';
-  document.getElementById('segYerimleri').style.display=seg==='yerimleri'?'':'none';
+  document.getElementById('segEzber').style.display=seg==='ezber'?'':'none';
+  document.getElementById('segKayitli').style.display=(seg==='kayitli'||seg==='yerimleri')?'':'none';
+  if(seg==='yerimleri'){ document.querySelectorAll('.seg').forEach(el=>el.classList.toggle('active', el.dataset.seg==='kayitli')); }
   if(seg==='cuzler') renderCuzList();
-  if(seg==='yerimleri') renderBookmarks();
+  if(seg==='ezber') renderEzberHome();
+  if(seg==='kayitli'||seg==='yerimleri') renderSaved();
 }
 /* =========================================================
    QUR'AN READER — full text bundled with the app (works offline)
@@ -7193,9 +7357,9 @@ function renderJuzList(scroll){
     }
     const [ar,tr]=txt[n-1]||['',''];
     const fn = notes && notes[idx+':'+(n-1)];
-    html += `<div class="ayah-row${pos<=juzPos?' done':''}${pos===juzPos?' cur':''}" data-p="${pos}" onclick="markJuzPos(${pos})">
-      <div class="ayah-side"><div class="ayah-badge">${n}</div><button class="ayah-play" type="button" aria-label="${escHtml(t('listenBtn'))}" onclick="event.stopPropagation();juzPlayToggle(${pos})"><svg class="i-play" viewBox="0 0 24 24" width="16" height="16"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg><svg class="i-pause" viewBox="0 0 24 24" width="16" height="16"><rect x="6.5" y="5.5" width="4" height="13" rx="1" fill="currentColor"/><rect x="13.5" y="5.5" width="4" height="13" rx="1" fill="currentColor"/></svg></button></div>
-      <div class="ayah-text"><div class="ayah-ar" dir="rtl" lang="ar">${escHtml(ar)}</div>${tr?`<div class="ayah-tr">${trHtml(tr)}</div>`:''}${fn?`<details class="ayah-fn" onclick="event.stopPropagation()"><summary>${escHtml(t('footnote'))}</summary><p>${escHtml(fn)}</p></details>`:''}</div>
+    html += `<div class="ayah-row${pos<=juzPos?' done':''}${pos===juzPos?' cur':''}" data-p="${pos}" data-k="${idx}:${n}" onclick="markJuzPos(${pos})">
+      <div class="ayah-side"><div class="ayah-badge">${n}</div><button class="ayah-play" type="button" aria-label="${escHtml(t('listenBtn'))}" onclick="event.stopPropagation();juzPlayToggle(${pos})"><svg class="i-play" viewBox="0 0 24 24" width="16" height="16"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg><svg class="i-pause" viewBox="0 0 24 24" width="16" height="16"><rect x="6.5" y="5.5" width="4" height="13" rx="1" fill="currentColor"/><rect x="13.5" y="5.5" width="4" height="13" rx="1" fill="currentColor"/></svg></button><button class="ayah-more" type="button" aria-label="${escHtml(t('moreWord'))}" onclick="event.stopPropagation();ayahMenu(${idx},${n})">${ICO_MORE}</button></div>
+      <div class="ayah-text"><div class="ayah-ar" dir="rtl" lang="ar">${escHtml(ar)}</div>${tr?`<div class="ayah-tr">${trHtml(tr)}</div>`:''}${fn?`<details class="ayah-fn" onclick="event.stopPropagation()"><summary>${escHtml(t('footnote'))}</summary><p>${escHtml(fn)}</p></details>`:''}<div class="ayah-xslot">${ayahExtraHtml(idx,n)}</div></div>
     </div>`;
   });
   wrap.innerHTML=html;
@@ -7267,9 +7431,9 @@ function renderAyahList(scrollToCurrent){
   const trHtml = tr => escHtml(tr).replace(/\[(\d+)\]/g,'<sup class="fn-ref">$1</sup>');
   wrap.innerHTML = bism + txt.map(([ar,tr],i)=>{
     const n=i+1; const fn = notes && notes[idx+':'+i];
-    return `<div class="ayah-row${n<=cur?' done':''}${n===cur?' cur':''}" data-n="${n}" onclick="markAyah(${n})">
-      <div class="ayah-side"><div class="ayah-badge">${n}</div><button class="ayah-play" type="button" aria-label="${escHtml(t('listenBtn'))}" onclick="event.stopPropagation();ayahPlayToggle(${n})"><svg class="i-play" viewBox="0 0 24 24" width="16" height="16"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg><svg class="i-pause" viewBox="0 0 24 24" width="16" height="16"><rect x="6.5" y="5.5" width="4" height="13" rx="1" fill="currentColor"/><rect x="13.5" y="5.5" width="4" height="13" rx="1" fill="currentColor"/></svg></button></div>
-      <div class="ayah-text"><div class="ayah-ar" dir="rtl" lang="ar">${escHtml(ar)}</div>${ok&&ok[i]?`<div class="ayah-ok">${escHtml(ok[i])}</div>`:''}${tr?`<div class="ayah-tr">${trHtml(tr)}</div>`:''}${fn?`<details class="ayah-fn" onclick="event.stopPropagation()"><summary>${escHtml(t('footnote'))}</summary><p>${escHtml(fn).replace(/\n/g,'<br>')}</p></details>`:''}</div>
+    return `<div class="ayah-row${n<=cur?' done':''}${n===cur?' cur':''}" data-n="${n}" data-k="${idx}:${n}" onclick="markAyah(${n})">
+      <div class="ayah-side"><div class="ayah-badge">${n}</div><button class="ayah-play" type="button" aria-label="${escHtml(t('listenBtn'))}" onclick="event.stopPropagation();ayahPlayToggle(${n})"><svg class="i-play" viewBox="0 0 24 24" width="16" height="16"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg><svg class="i-pause" viewBox="0 0 24 24" width="16" height="16"><rect x="6.5" y="5.5" width="4" height="13" rx="1" fill="currentColor"/><rect x="13.5" y="5.5" width="4" height="13" rx="1" fill="currentColor"/></svg></button><button class="ayah-more" type="button" aria-label="${escHtml(t('moreWord'))}" onclick="event.stopPropagation();ayahMenu(${idx},${n})">${ICO_MORE}</button></div>
+      <div class="ayah-text"><div class="ayah-ar" dir="rtl" lang="ar">${escHtml(ar)}</div>${ok&&ok[i]?`<div class="ayah-ok">${escHtml(ok[i])}</div>`:''}${tr?`<div class="ayah-tr">${trHtml(tr)}</div>`:''}${fn?`<details class="ayah-fn" onclick="event.stopPropagation()"><summary>${escHtml(t('footnote'))}</summary><p>${escHtml(fn).replace(/\n/g,'<br>')}</p></details>`:''}<div class="ayah-xslot">${ayahExtraHtml(idx,n)}</div></div>
     </div>`;
   }).join('');
   if(readFocusAyah){ focusAyahIfReady(); }
@@ -7575,6 +7739,7 @@ function setListenBtn(){
 }
 function stopRecitation(){
   recitePlaying=false; reciteToken++; reciteCurKey=''; clearTimeout(reciteWatchdog);
+  plPlaying=false; if(ezPlaying){ ezPlaying=false; ezTok++; clearTimeout(ezGapTimer); ezKeepAlive(false); if(ez.phase!=='done') ez.phase='idle'; try{ ezRenderStatus(); }catch(e){} }
   try{ waStop(); }catch(e){}
   (recitePool || (reciteAudio ? [reciteAudio] : [])).forEach(x=>{ try{ x.pause(); }catch(e){} x.onended=null; x.ontimeupdate=null; });
   document.querySelectorAll('#ayahList .ayah-row.playing').forEach(r=>r.classList.remove('playing'));
@@ -7703,8 +7868,12 @@ function waStop(){
     try{ const t=waCtx.currentTime; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t+0.04); src.onended=null; src.stop(t+0.05); }catch(e){ try{ src.stop(); }catch(_){} }
   }
 }
+let lastAyahCall = null;
 function startAyahAudio(srcs, nextSrc, onEnded){
-  const ctx = reciteRate!==1 ? null : waContext();   // other speeds use the HTML player, which keeps the voice's pitch
+  lastAyahCall = { srcs, nextSrc, onEnded, token: reciteToken+1 };
+  // other speeds use the HTML player (keeps the voice's pitch); so does the background, where it keeps
+  // playing with the screen locked and shows on the lock screen
+  const ctx = (reciteRate!==1 || document.hidden) ? null : waContext();
   if(!ctx){ startAyahAudioHtml(srcs, nextSrc, onEnded); return; }
   const token = ++reciteToken; const alive = ()=> token===reciteToken && recitePlaying;
   waStop();
@@ -7737,6 +7906,7 @@ function playAyah(n){
   let s=SURAHS[currentSure];
   if(n>s[3]){
     if(reciteRepeat==='all'){ n=1; }
+    else if(plPlaying && plAdvance()){ return; }
     else if(readView==='page' && currentSure<113){ currentSure++; s=SURAHS[currentSure]; n=1; if(!readProgress[currentSure]) readProgress[currentSure]=1; mushafSetTitle(); }
     else { stopRecitation(); return; }
   }
@@ -7786,6 +7956,7 @@ function updateReciteBar(){
     }
     lab.textContent=txt;
   }
+  nowPlayingUpdate();
 }
 function listenAyahs(){
   if(recitePlaying){ stopRecitation(); return; }
@@ -7793,6 +7964,468 @@ function listenAyahs(){
   if(juzMode){ playJuzAt(juzPos); return; }
   const cur=readProgress[currentSure]||1;
   playAyah(cur);
+}
+
+
+/* =========================================================
+   1.0.5 — EZBER (memorisation), favourite ayahs, ayah notes, reading list
+   Everything is stored on the phone (vakitler_* keys, so it is also in the iCloud backup).
+========================================================= */
+function lsJSON(k, d){ try{ const v=lsGet(k); if(v==null) return d; const o=JSON.parse(v); return o==null?d:o; }catch(e){ return d; } }
+function lsPut(k, v){ try{ lsSet(k, JSON.stringify(v)); }catch(e){} }
+let favAyahs = lsJSON('vakitler_fav', []);       // ['idx:n', ...] newest first
+let ayahNotes = lsJSON('vakitler_anotes', {});    // 'idx:n' -> {t, at}
+let readList  = lsJSON('vakitler_plist', []);     // [surahIdx, ...]
+let ezState   = lsJSON('vakitler_ezber', {});     // surahIdx -> {r:[[from,to],...], st, due, at}
+let ezCfg = Object.assign({ rep:3, gap:true, loop:1, mode:'hint', tr:true }, lsJSON('vakitler_ezcfg', {}));
+const EZ_DAYS = [1,3,7,14,30,60];
+const EZ_SETS = { namaz:[0,104,105,106,107,108,109,110,111,112,113], amme:Array.from({length:37},(_,i)=>77+i) };
+const DAY_MS = 86400000;
+const akey = (idx,n)=> idx+':'+n;
+const ICO_PLAY = '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';
+const ICO_PAUSE = '<svg viewBox="0 0 24 24" width="22" height="22"><rect x="6.5" y="5.5" width="4" height="13" rx="1" fill="currentColor"/><rect x="13.5" y="5.5" width="4" height="13" rx="1" fill="currentColor"/></svg>';
+const ICO_MORE = '<svg viewBox="0 0 24 24" width="16" height="16"><circle cx="5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="19" cy="12" r="1.8" fill="currentColor"/></svg>';
+
+/* ---- bottom sheet (one at a time) ---- */
+function openNSheet(html){
+  let el=document.getElementById('nSheet');
+  if(!el){ el=document.createElement('div'); el.id='nSheet'; el.className='nsheet'; el.onclick=e=>{ if(e.target===el) closeNSheet(); }; (document.getElementById('phoneRoot')||document.body).appendChild(el); }
+  el.innerHTML=`<div class="nsheet-card" role="dialog"><div class="nsheet-grip"></div>${html}</div>`;
+  if(!el.classList.contains('on')) adHold(true);
+  requestAnimationFrame(()=>el.classList.add('on'));
+  return el;
+}
+function closeNSheet(){ const el=document.getElementById('nSheet'); if(el){ if(el.classList.contains('on')) adHold(false); el.classList.remove('on'); setTimeout(()=>{ if(!el.classList.contains('on')) el.innerHTML=''; }, 250); } }
+
+/* ---- favourites and notes ---- */
+function isFav(idx,n){ return favAyahs.indexOf(akey(idx,n))>=0; }
+function toggleFav(idx,n){
+  const k=akey(idx,n), i=favAyahs.indexOf(k);
+  if(i>=0) favAyahs.splice(i,1); else favAyahs.unshift(k);
+  lsPut('vakitler_fav', favAyahs); showToast(t(i>=0?'favRemoved':'favAdded')); refreshAyahExtra(idx,n);
+}
+function ayahExtraHtml(idx,n){
+  const k=akey(idx,n), note=ayahNotes[k], fav=isFav(idx,n);
+  if(!note && !fav) return '';
+  return `<div class="ayah-extra">${fav?`<span class="ax-fav">${svgIcon('heart')}</span>`:''}${note?`<button type="button" class="ax-note" onclick="event.stopPropagation();editAyahNote(${idx},${n})">${svgIcon('note')}<span>${escHtml(note.t)}</span></button>`:''}</div>`;
+}
+function refreshAyahExtra(idx,n){
+  document.querySelectorAll(`[data-k="${akey(idx,n)}"] .ayah-xslot`).forEach(el=>{ el.innerHTML=ayahExtraHtml(idx,n); });
+  if(document.getElementById('segKayitli') && document.getElementById('segKayitli').style.display!=='none') renderSaved();
+}
+function editAyahNote(idx,n){
+  const k=akey(idx,n), cur=(ayahNotes[k]&&ayahNotes[k].t)||'';
+  openNSheet(`<div class="ns-h">${escHtml(surahName(idx))} ${n}</div>
+    <textarea id="noteTa" class="ns-ta" rows="5" maxlength="2000" placeholder="${escHtml(t('notePh'))}">${escHtml(cur)}</textarea>
+    <div class="ns-row">${cur?`<button type="button" class="btn ghost" onclick="saveAyahNote(${idx},${n},'')">${svgIcon('trash')}<span>${escHtml(t('deleteWord'))}</span></button>`:''}
+    <button type="button" class="btn primary" onclick="saveAyahNote(${idx},${n},document.getElementById('noteTa').value)">${escHtml(t('saveWord'))}</button></div>`);
+  setTimeout(()=>{ const ta=document.getElementById('noteTa'); if(ta) ta.focus(); }, 280);
+}
+function saveAyahNote(idx,n,txt){
+  const k=akey(idx,n); txt=String(txt||'').trim();
+  if(txt) ayahNotes[k]={ t:txt, at:Date.now() }; else delete ayahNotes[k];
+  lsPut('vakitler_anotes', ayahNotes); closeNSheet(); showToast(t(txt?'noteSaved':'noteDeleted')); refreshAyahExtra(idx,n);
+}
+function ayahPlain(idx,n){
+  const txt=surahText(idx); const row=txt&&txt[n-1]; if(!row) return '';
+  return row[0]+(row[1]?'\n\n'+stripFn(row[1]):'')+'\n— '+surahName(idx)+' '+(idx+1)+':'+n;
+}
+function ayahMenu(idx,n){
+  const fav=isFav(idx,n), hasNote=!!ayahNotes[akey(idx,n)], inList=readList.indexOf(idx)>=0;
+  const total=SURAHS[idx][3];
+  openNSheet(`<div class="ns-h">${escHtml(surahName(idx))} · ${escHtml(t('ayahNum').replace('%N%',n))}</div>
+    <div class="ns-list">
+      <button type="button" onclick="closeNSheet();toggleFav(${idx},${n})">${svgIcon('heart')}<span>${escHtml(t(fav?'favRemove':'favAdd'))}</span></button>
+      <button type="button" onclick="editAyahNote(${idx},${n})">${svgIcon('note')}<span>${escHtml(t(hasNote?'noteEdit':'noteAdd'))}</span></button>
+      <button type="button" onclick="closeNSheet();openEzber(${idx},${n},${Math.min(total,n+4)})">${svgIcon('refresh')}<span>${escHtml(t('ezFromHere'))}</span></button>
+      <button type="button" onclick="closeNSheet();${inList?`plRemove(${idx})`:`plAdd(${idx})`}">${svgIcon('play')}<span>${escHtml(t(inList?'plRemoveSurah':'plAddSurah'))}</span></button>
+      <button type="button" onclick="closeNSheet();copyText(ayahPlain(${idx},${n}))">${svgIcon('copy')}<span>${escHtml(t('greetCopy'))}</span></button>
+    </div>`);
+}
+
+/* ---- reading list: chosen surahs, listened one after another ---- */
+let plPlaying=false;
+function plSave(){ lsPut('vakitler_plist', readList); }
+function plAdd(idx){ if(readList.indexOf(idx)<0){ readList.push(idx); plSave(); } showToast(t('plAdded').replace('%NAME%', surahName(idx))); renderSavedIfOpen(); }
+function plRemove(idx){ readList=readList.filter(x=>x!==idx); plSave(); renderSavedIfOpen(); }
+function plMove(i,d){ const j=i+d; if(j<0||j>=readList.length) return; const x=readList[i]; readList[i]=readList[j]; readList[j]=x; plSave(); renderSaved(); }
+function plAddSet(name){ (EZ_SETS[name]||[]).forEach(i=>{ if(readList.indexOf(i)<0) readList.push(i); }); plSave(); renderSaved(); }
+function plStart(from){
+  if(!readList.length) return;
+  const idx=readList[Math.max(0,Math.min(readList.length-1, from||0))];
+  openReading(idx); plPlaying=true; recitePlaying=true; setListenBtn(); markAyah(1); playAyah(1);
+}
+// called by playAyah when a surah ends; true = the list moved on
+function plAdvance(){
+  if(!plPlaying) return false;
+  const i=readList.indexOf(currentSure);
+  if(i<0 || i>=readList.length-1){ plPlaying=false; return false; }
+  const nx=readList[i+1];
+  openReading(nx); plPlaying=true; recitePlaying=true; setListenBtn(); markAyah(1); playAyah(1);
+  return true;
+}
+function surahPicker(onPick, title){
+  window.__pick=onPick;
+  openNSheet(`<div class="ns-h">${escHtml(title||t('pickSurah'))}</div>
+    <div class="search" style="margin:0 0 8px"><span class="ico">${svgIcon('search')}</span><input id="pickQ" placeholder="${escHtml(t('quranSearchPh'))}" oninput="renderPicker(this.value)"></div>
+    <div class="ns-pick" id="pickList"></div>`);
+  renderPicker('');
+}
+function renderPicker(q){
+  const w=document.getElementById('pickList'); if(!w) return; const fq=foldText(String(q||'').trim());
+  w.innerHTML=SURAHS.filter(s=>!fq||foldText(surahName(s[0]-1)+' '+s[1]).includes(fq)||String(s[0])===fq).map(s=>`<button type="button" onclick="closeNSheet();window.__pick(${s[0]-1})"><b>${s[0]}</b><span>${escHtml(surahName(s[0]-1))}</span><small>${escHtml(ayetUnit(s[3]))}</small></button>`).join('');
+}
+
+/* ---- saved: reading list, favourite ayahs, notes, bookmarks ---- */
+function renderSavedIfOpen(){ const s=document.getElementById('segKayitli'); if(s && s.style.display!=='none') renderSaved(); }
+function renderSaved(){
+  const w=document.getElementById('savedWrap'); if(!w) return;
+  const short = s => { s=String(s||''); return s.length>140 ? s.slice(0,140)+'…' : s; };
+  const trOf = (idx,n)=>{ const x=surahText(idx); return x && x[n-1] ? stripFn(x[n-1][1]||x[n-1][0]) : ''; };
+  // make sure the texts we quote are loaded
+  const need=new Set([...favAyahs, ...Object.keys(ayahNotes)].map(k=>+k.split(':')[0]));
+  const missing=[...need].filter(i=>!surahText(i));
+  if(missing.length && !renderSaved._busy){ renderSaved._busy=true; Promise.all(missing.map(i=>ensureSurah(i))).finally(()=>{ renderSaved._busy=false; renderSaved(); }); }
+  const noteKeys=Object.keys(ayahNotes).sort((a,b)=>(ayahNotes[b].at||0)-(ayahNotes[a].at||0));
+  w.innerHTML = `
+    <div class="sv-card">
+      <div class="sv-h"><b>${escHtml(t('plTitle'))}</b>${readList.length?`<button type="button" class="sv-play" onclick="plStart(0)">${ICO_PLAY}<span>${escHtml(t('plListen'))}</span></button>`:''}</div>
+      ${readList.length ? readList.map((idx,i)=>`<div class="sv-row"><span class="sv-num">${i+1}</span><button type="button" class="sv-main" onclick="openReading(${idx})"><b>${escHtml(surahName(idx))}</b><small>${escHtml(ayetUnit(SURAHS[idx][3]))}</small></button>
+        <button type="button" class="sv-ic" aria-label="up" onclick="plMove(${i},-1)" ${i?'':'disabled'}>↑</button><button type="button" class="sv-ic" aria-label="remove" onclick="plRemove(${idx})">${svgIcon('x')}</button></div>`).join('') : `<div class="sv-empty">${escHtml(t('plEmpty'))}</div>`}
+      <div class="sv-acts"><button type="button" class="btn ghost" onclick="surahPicker(i=>plAdd(i), t('plAddSurah'))">＋ ${escHtml(t('plAddSurah'))}</button><button type="button" class="btn ghost" onclick="plAddSet('namaz')">＋ ${escHtml(t('ezSet_namaz'))}</button></div>
+    </div>
+    <div class="sv-card">
+      <div class="sv-h"><b>${escHtml(t('favTitle'))}</b><span>${favAyahs.length}</span></div>
+      ${favAyahs.length ? favAyahs.map(k=>{ const [i,n]=k.split(':').map(Number); return `<button type="button" class="sv-ayah" onclick="openReadingAt(${i},${n})"><b>${escHtml(surahName(i))} ${n}</b><span>${escHtml(short(trOf(i,n)))}</span></button>`; }).join('') : `<div class="sv-empty">${escHtml(t('favEmpty'))}</div>`}
+    </div>
+    <div class="sv-card">
+      <div class="sv-h"><b>${escHtml(t('notesTitle'))}</b><span>${noteKeys.length}</span></div>
+      ${noteKeys.length ? noteKeys.map(k=>{ const [i,n]=k.split(':').map(Number); return `<button type="button" class="sv-ayah" onclick="openReadingAt(${i},${n})"><b>${escHtml(surahName(i))} ${n}</b><span class="sv-note">${escHtml(short(ayahNotes[k].t))}</span></button>`; }).join('') : `<div class="sv-empty">${escHtml(t('notesEmpty'))}</div>`}
+    </div>
+    <div class="sv-card">
+      <div class="sv-h"><b>${escHtml(t('seg_yerimleri'))}</b><span id="bmCount"></span></div>
+      <div class="sure-list" id="bookmarkList"></div>
+    </div>`;
+  renderBookmarks();
+}
+
+/* ---- EZBER: progress records and spaced review ---- */
+function ezRanges(idx){ const s=ezState[idx]; return (s && Array.isArray(s.r)) ? s.r : []; }
+function ezCount(idx){ return ezRanges(idx).reduce((a,[f,to])=>a+to-f+1, 0); }
+function ezDone(idx){ return ezCount(idx)>=SURAHS[idx][3]; }
+function ezMergeRange(r, f, to){
+  const all=[...r, [f,to]].sort((a,b)=>a[0]-b[0]); const out=[];
+  all.forEach(([a,b])=>{ const last=out[out.length-1]; if(last && a<=last[1]+1) last[1]=Math.max(last[1],b); else out.push([a,b]); });
+  return out;
+}
+function ezMark(idx, f, to){
+  const s=ezState[idx] || { r:[], st:0 };
+  const had=ezCount(idx);
+  s.r=ezMergeRange(s.r||[], f, to); s.at=Date.now();
+  if(!had){ s.st=0; s.due=Date.now()+EZ_DAYS[0]*DAY_MS; }
+  ezState[idx]=s; lsPut('vakitler_ezber', ezState);
+}
+function ezReviewed(idx, ok){
+  const s=ezState[idx]; if(!s) return;
+  s.st = ok ? Math.min(EZ_DAYS.length-1, (s.st||0)+1) : 0;
+  s.due = Date.now() + EZ_DAYS[ok ? s.st : 0]*DAY_MS; s.last=Date.now();
+  lsPut('vakitler_ezber', ezState);
+}
+function ezDueList(){ const now=Date.now(); return Object.keys(ezState).map(Number).filter(i=>ezCount(i)>0 && (ezState[i].due||0)<=now).sort((a,b)=>ezState[a].due-ezState[b].due); }
+function ezDueLabel(idx){
+  const s=ezState[idx]; if(!s||!s.due) return '';
+  const d=Math.ceil((s.due-Date.now())/DAY_MS);
+  return d<=0 ? t('ezDueNow') : t('ezDueIn').replace('%N%', d);
+}
+function ezSetProgress(name){ const set=EZ_SETS[name]; const done=set.filter(ezDone).length; return { done, total:set.length }; }
+function ezUpdateBadge(){ const b=document.getElementById('ezBadge'); if(!b) return; const n=ezDueList().length; b.textContent=n||''; b.hidden=!n; }
+
+function renderEzberHome(){
+  const w=document.getElementById('ezHome'); if(!w) return;
+  const due=ezDueList();
+  const mine=Object.keys(ezState).map(Number).filter(i=>ezCount(i)>0).sort((a,b)=>a-b);
+  const setCard = name => { const p=ezSetProgress(name); return `<div class="ez-card">
+      <div class="ez-set-h"><b>${escHtml(t('ezSet_'+name))}</b><span>${p.done}/${p.total}</span></div>
+      <div class="hk-bar"><i style="width:${Math.round(p.done/p.total*100)}%"></i></div>
+      <div class="ez-chips">${EZ_SETS[name].map(i=>{ const c=ezCount(i), all=SURAHS[i][3]; return `<button type="button" class="ez-chip${c>=all?' done':c?' part':''}" onclick="openEzber(${i})">${escHtml(surahName(i))}</button>`; }).join('')}</div></div>`; };
+  w.innerHTML = `
+    ${due.length ? `<div class="ez-card ez-due"><div class="ez-set-h"><b>${escHtml(t('ezDueTitle'))}</b><span>${due.length}</span></div><div class="ez-sub">${escHtml(t('ezDueSub'))}</div>
+      ${due.map(i=>`<button type="button" class="ez-due-row" onclick="openEzber(${i},null,null,true)"><b>${escHtml(surahName(i))}</b><small>${escHtml(t('ezAyahCount').replace('%N%', ezCount(i)))}</small><span>${escHtml(t('ezReviewBtn'))} ›</span></button>`).join('')}</div>` : ''}
+    <div class="ez-card ez-intro"><b>${escHtml(t('ezHowTitle'))}</b><ol><li>${escHtml(t('ezHow1'))}</li><li>${escHtml(t('ezHow2'))}</li><li>${escHtml(t('ezHow3'))}</li><li>${escHtml(t('ezHow4'))}</li></ol>
+      <button type="button" class="btn primary" onclick="surahPicker(i=>openEzber(i), t('ezPick'))">${escHtml(t('ezStartNew'))}</button></div>
+    ${setCard('namaz')}${setCard('amme')}
+    ${mine.length ? `<div class="ez-card"><div class="ez-set-h"><b>${escHtml(t('ezMine'))}</b><span>${mine.length}</span></div>
+      ${mine.map(i=>{ const c=ezCount(i), all=SURAHS[i][3]; return `<button type="button" class="ez-mine-row" onclick="openEzber(${i})"><span class="ez-ring" style="--p:${Math.round(c/all*100)}"><i>${Math.round(c/all*100)}%</i></span><span class="ez-mine-tx"><b>${escHtml(surahName(i))}</b><small>${escHtml(t('ezAyahOf').replace('%A%',c).replace('%B%',all))} · ${escHtml(ezDueLabel(i))}</small></span><span class="chev">›</span></button>`; }).join('')}</div>` : ''}`;
+  ezUpdateBadge();
+}
+
+/* ---- EZBER screen: listen, repeat, your turn, hide, test yourself ---- */
+let ez = { idx:0, from:1, to:5, cur:1, repDone:0, loopDone:0, phase:'idle', review:false };
+let ezPlaying=false, ezTok=0, ezGapTimer=null;
+const ezRevealed = new Set();
+function ezSaveCfg(){ lsPut('vakitler_ezcfg', ezCfg); }
+async function openEzber(idx, from, to, review){
+  stopRecitation();
+  const total=SURAHS[idx][3]; const r=ezRanges(idx);
+  if(review){ from=r.length?r[0][0]:1; to=r.length?r[r.length-1][1]:total; }
+  if(!from){ // continue after what is already memorised
+    let next=1; for(const [a,b] of r){ if(a<=next) next=Math.max(next,b+1); }
+    from = next>total ? 1 : next;
+  }
+  if(!to) to = Math.min(total, from + (total<=7 ? total : 4));
+  ez = { idx, from:Math.max(1,Math.min(total,from)), to:Math.max(1,Math.min(total,to)), cur:0, repDone:0, loopDone:0, phase:'idle', review:!!review };
+  if(ez.to<ez.from) ez.to=ez.from; ez.cur=ez.from;
+  ezRevealed.clear();
+  if(review && ezCfg.mode==='full') ezCfg.mode='hint';
+  showScreen('ezber');
+  renderEzberScreen();
+  await ensureSurah(idx); renderEzberScreen();
+}
+function ezOptions(n, cur){ let o=''; for(let i=1;i<=n;i++) o+=`<option value="${i}"${i===cur?' selected':''}>${i}</option>`; return o; }
+function renderEzberScreen(){
+  const w=document.getElementById('ezScreen'); if(!w) return;
+  const idx=ez.idx, total=SURAHS[idx][3];
+  const js = v => typeof v==='string' ? `'${v}'` : String(v);
+  const chips=(key, vals)=>vals.map(v=>`<button type="button" class="tchip${ezCfg[key]===v[0]?' on':''}" onclick="ezSet('${key}', ${js(v[0])})">${escHtml(v[1])}</button>`).join('');
+  w.innerHTML = `
+    <div class="subhead" style="padding:0 0 6px;"><button class="back-btn" type="button" onclick="ezBack()" aria-label="back">${svgIcon('chevL')}</button><h2>${escHtml(surahName(idx))}</h2><span class="ez-tag">${escHtml(t(ez.review?'ezReviewTag':'ezTag'))}</span></div>
+    <div class="ez-range"><span>${escHtml(t('ezRange'))}</span>
+      <select onchange="ezSetRange(+this.value, null)">${ezOptions(total, ez.from)}</select><span>–</span>
+      <select onchange="ezSetRange(null, +this.value)">${ezOptions(total, ez.to)}</select>
+      <small>${escHtml(t('ezAyahCount').replace('%N%', ez.to-ez.from+1))}</small></div>
+    <div class="ez-opts">
+      <div class="ez-opt"><span>${escHtml(t('ezRep'))}</span><div class="ez-ch">${chips('rep', [[1,'1×'],[3,'3×'],[5,'5×'],[10,'10×']])}</div></div>
+      <div class="ez-opt"><span>${escHtml(t('ezGap'))}</span><div class="ez-ch">${chips('gap', [[true,t('onWord')],[false,t('offWord')]])}</div></div>
+      <div class="ez-opt"><span>${escHtml(t('ezLoop'))}</span><div class="ez-ch">${chips('loop', [[1,'1×'],[3,'3×'],[0,'∞']])}</div></div>
+      <div class="ez-opt"><span>${escHtml(t('ezText'))}</span><div class="ez-ch">${chips('mode', [['full',t('ezModeFull')],['hint',t('ezModeHint')],['hide',t('ezModeHide')]])}</div></div>
+    </div>
+    <div class="ez-status" id="ezStatus"></div>
+    <div class="ez-list" id="ezList"></div>
+    <div class="ez-ctrl">
+      <button type="button" class="btn ghost ayah-step" onclick="ezStep(-1)" aria-label="${escHtml(t('prevAyah'))}"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button type="button" class="btn primary ez-main" id="ezMainBtn" onclick="ezToggle()"></button>
+      <button type="button" class="btn ghost ayah-step" onclick="ezStep(1)" aria-label="${escHtml(t('nextAyah'))}"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+    <div class="ez-done">${ez.review
+      ? `<button type="button" class="btn ghost" onclick="ezFinishReview(false)">${escHtml(t('ezHard'))}</button><button type="button" class="btn primary" onclick="ezFinishReview(true)">${svgIcon('check')}<span>${escHtml(t('ezReviewed'))}</span></button>`
+      : `<button type="button" class="btn ghost ez-memo" onclick="ezMemorised()">${svgIcon('check')}<span>${escHtml(t('ezMemorised'))}</span></button>`}</div>
+    <div class="disclaimer">${escHtml(t('ezNote'))}</div>`;
+  renderEzList(); ezRenderStatus();
+}
+function renderEzList(){
+  const w=document.getElementById('ezList'); if(!w) return;
+  const txt=surahText(ez.idx);
+  if(!txt){ w.innerHTML=`<div class="empty">${escHtml(t(ayahFailed[ez.idx]?'readNoteFailed':'loadingDots'))}</div>`; return; }
+  let html='';
+  for(let n=ez.from;n<=ez.to;n++){
+    const [ar,tr]=txt[n-1]||['',''];
+    const shown = ezCfg.mode==='full' || ezRevealed.has(n) || (ezPlaying && ez.cur===n && ez.phase==='listen');
+    const words=String(ar).split(/\s+/).filter(Boolean);
+    const arHtml = shown ? escHtml(ar) : ezCfg.mode==='hint' ? `${escHtml(words[0]||'')} <span class="ez-dots">${'· '.repeat(Math.min(6, Math.max(1, words.length-1)))}</span>` : `<span class="ez-hidden">${escHtml(t('ezTapShow'))}</span>`;
+    html += `<div class="ez-ayah${n===ez.cur?' cur':''}${shown?'':' veiled'}" data-n="${n}" onclick="ezTapAyah(${n})">
+      <div class="ez-num">${n}</div>
+      <div class="ez-tx"><div class="ayah-ar" dir="rtl" lang="ar">${arHtml}</div>${ezCfg.tr && tr && shown ? `<div class="ayah-tr">${escHtml(stripFn(tr))}</div>` : ''}</div></div>`;
+  }
+  w.innerHTML=html;
+}
+function ezTapAyah(n){
+  if(ezCfg.mode!=='full'){ if(ezRevealed.has(n)) ezRevealed.delete(n); else ezRevealed.add(n); }
+  if(!ezPlaying){ ez.cur=n; ez.repDone=0; }
+  renderEzList(); ezRenderStatus();
+}
+function ezRenderStatus(){
+  const s=document.getElementById('ezStatus'), b=document.getElementById('ezMainBtn');
+  if(b) b.innerHTML = ezPlaying ? `${ICO_PAUSE}<span>${escHtml(t('ezPause'))}</span>` : `${ICO_PLAY}<span>${escHtml(t(ez.phase==='done'?'ezAgain':'ezStart'))}</span>`;
+  if(!s) return;
+  let msg='';
+  if(ez.phase==='done') msg=t('ezAllDone');
+  else if(ezPlaying){
+    msg = (ez.phase==='turn' ? t('ezYourTurn') : t('ezListen')) + ' · ' + t('ayahNum').replace('%N%', ez.cur) + (ezCfg.rep>1 ? ' · '+t('ezRepOf').replace('%A%', ez.repDone+1).replace('%B%', ezCfg.rep) : '');
+    if(ezCfg.loop!==1) msg += ' · '+t('ezLoopOf').replace('%A%', ez.loopDone+1).replace('%B%', ezCfg.loop||'∞');
+  } else msg = t('ezReady');
+  s.textContent=msg; s.className='ez-status'+(ez.phase==='turn'&&ezPlaying?' turn':'');
+  document.querySelectorAll('#ezList .ez-ayah').forEach(el=>el.classList.toggle('cur', +el.dataset.n===ez.cur));
+}
+function ezSet(key, v){
+  ezCfg[key]=v; ezSaveCfg();
+  if(key==='mode') ezRevealed.clear();
+  renderEzberScreen();
+}
+function ezSetRange(f, to){
+  if(f!=null) ez.from=f; if(to!=null) ez.to=to;
+  if(ez.to<ez.from){ if(f!=null) ez.to=ez.from; else ez.from=ez.to; }
+  ezStop(); ez.cur=ez.from; ez.repDone=0; ez.loopDone=0; ez.phase='idle';
+  renderEzberScreen();
+}
+function ezStop(){
+  ezTok++; clearTimeout(ezGapTimer); ezKeepAlive(false);
+  if(ezPlaying){ ezPlaying=false; stopRecitation(); }
+  if(ez.phase!=='done') ez.phase='idle';
+  ezRenderStatus(); renderEzList();
+}
+function ezToggle(){
+  if(ezPlaying){ ezStop(); return; }
+  if(ez.phase==='done' || ez.cur<ez.from || ez.cur>ez.to){ ez.cur=ez.from; ez.loopDone=0; }
+  ez.repDone=0;
+  stopRecitation(); recitePlaying=true; ezPlaying=true; const tok=++ezTok;
+  logGoal('quran');
+  ezPlayCur(tok);
+}
+function ezStep(d){
+  const n=Math.max(ez.from, Math.min(ez.to, ez.cur+d));
+  ez.cur=n; ez.repDone=0;
+  if(ezPlaying){ clearTimeout(ezGapTimer); const tok=++ezTok; ezPlayCur(tok); }
+  else { renderEzList(); ezRenderStatus(); }
+  const el=document.querySelector(`#ezList .ez-ayah[data-n="${n}"]`); if(el) el.scrollIntoView({block:'center', behavior:'smooth'});
+}
+// a silent loop keeps the app awake during the "your turn" pause when the phone is locked
+let ezKeep=null;
+function ezKeepAlive(on){
+  try{
+    if(on){ if(!document.hidden) return; if(!ezKeep){ ezKeep=new Audio('sounds/silence.wav'); ezKeep.loop=true; ezKeep.setAttribute('playsinline',''); } const p=ezKeep.play(); if(p&&p.catch) p.catch(()=>{}); }
+    else if(ezKeep && !ezKeep.paused) ezKeep.pause();
+  }catch(e){}
+}
+function ezAyahSeconds(srcs, fallback){
+  try{
+    if(waCache.has(srcs[0])) return waCache.get(srcs[0]).then(x=>Math.max(0.5, x.end-x.start)).catch(()=>fallback);
+  }catch(e){}
+  const a=reciteAudio; if(a && isFinite(a.duration) && a.duration>0.5) return Promise.resolve(a.duration);
+  return Promise.resolve(fallback);
+}
+function ezPlayCur(tok){
+  if(tok!==ezTok || !ezPlaying) return;
+  if(!recitePlaying) recitePlaying=true;
+  ez.phase='listen'; renderEzList(); ezRenderStatus();
+  const el=document.querySelector(`#ezList .ez-ayah[data-n="${ez.cur}"]`); if(el) el.scrollIntoView({block:'center', behavior:'smooth'});
+  const idx=ez.idx, n=ez.cur, srcs=ayahAudioSources(idx,n);
+  const lastRep = ez.repDone+1>=ezCfg.rep;
+  const nextN = lastRep ? (n<ez.to ? n+1 : ez.from) : n;
+  reciteCurKey='s'+idx+':'+n; nowPlayingUpdate();
+  const t0=performance.now();
+  startAyahAudio(srcs, ayahAudioSources(idx,nextN)[0], ()=>{
+    if(tok!==ezTok || !ezPlaying) return;
+    const elapsed=(performance.now()-t0)/1000;
+    const advance=()=>{
+      ezKeepAlive(false);
+      if(tok!==ezTok || !ezPlaying) return;
+      ez.repDone++;
+      if(ez.repDone<ezCfg.rep){ ezPlayCur(tok); return; }
+      ez.repDone=0;
+      if(ez.cur<ez.to){ ez.cur++; ezPlayCur(tok); return; }
+      ez.loopDone++;
+      if(ezCfg.loop===0 || ez.loopDone<ezCfg.loop){ ez.cur=ez.from; ezPlayCur(tok); return; }
+      ezPlaying=false; ez.phase='done'; stopRecitation(); ezRenderStatus(); renderEzList();
+      try{ if(navigator.vibrate) navigator.vibrate([20,60,20]); }catch(e){}
+    };
+    if(!ezCfg.gap){ advance(); return; }
+    ez.phase='turn'; renderEzList(); ezRenderStatus(); ezKeepAlive(true);
+    ezAyahSeconds(srcs, elapsed).then(sec=>{
+      if(tok!==ezTok || !ezPlaying) return;
+      const wait=Math.min(40, Math.max(2, sec/(reciteRate||1) + 0.8));
+      ezGapTimer=setTimeout(advance, wait*1000);
+    });
+  });
+}
+function ezMemorised(){
+  ezStop(); ezMark(ez.idx, ez.from, ez.to);
+  const total=SURAHS[ez.idx][3];
+  try{ if(navigator.vibrate) navigator.vibrate(25); }catch(e){}
+  showToast(ezDone(ez.idx) ? t('ezSurahDone').replace('%NAME%', surahName(ez.idx)) : t('ezSaved'));
+  if(ezDone(ez.idx)) maybeAskReview();
+  if(!ezDone(ez.idx) && ez.to<total){ // offer the next block straight away
+    const span=ez.to-ez.from+1; const f=ez.to+1; openEzber(ez.idx, f, Math.min(total, f+span-1));
+  } else ezBack();
+}
+function ezFinishReview(ok){ ezStop(); ezReviewed(ez.idx, ok); showToast(t(ok?'ezReviewOk':'ezReviewHard')); ezBack(); if(ok) maybeAskReview(); }
+function ezBack(){ ezStop(); showScreen('kuran'); setSeg('ezber'); }
+
+
+/* ---- onboarding (1.0.5): show the place found with today's times, then which times to be told about ---- */
+async function onbShowLoc(){
+  renderOnbLoc(); onbGoto(7);
+}
+async function renderOnbLoc(){
+  const w=document.getElementById('onbLocCard'); if(!w) return;
+  recomputeMethod();
+  const keys=['imsak','gunes','ogle','ikindi','aksam','yatsi'];
+  const full=locDisplayName(); const top=(typeof locShortName==='function' && locShortName()) || full.split(',')[0];
+  const rest=full.split(',').map(x=>x.trim()).filter(x=>x && x!==top).join(', ');
+  const paint = tm => { w.innerHTML = `<div class="olc-top"><b>${escHtml(top)}</b><span>${escHtml(rest)}</span></div>
+    <div class="olc-times">${keys.map(k=>`<div><span>${escHtml(t('vakit_'+k))}</span><b>${tm && tm[k] ? fmt(tm[k]) : '--:--'}</b></div>`).join('')}</div>
+    <button type="button" class="olc-method" onclick="openMethodModal(renderOnbLoc)"><span><small>${escHtml(t('settings_calcmethod'))}</small><b>${escHtml(methodLabel(CALC_METHODS[calcMethod]))}</b></span><i>›</i></button>`; };
+  paint(null);
+  try{ const days=await upcomingDays(1); paint(days[0] && days[0].tm); }catch(e){}
+}
+function onbAfterLoc(){
+  if(onbNotifGranted){ renderOnbAlarms(); onbGoto(8); } else onbGoto(5);
+}
+function renderOnbAlarms(){
+  const w=document.getElementById('onbAlarms'); if(!w) return;
+  const pre=notifPrefs.imsak.offset||0;
+  w.innerHTML = ALARM_ROWS.map(k=>{ const p=notifPrefs[k];
+    const sub = p.on ? [p.sound==='ezan' ? t('mel_'+(p.mel||1)) : p.sound==='sessiz' ? t('soundSilent') : t('soundNotif'), p.offset>0 ? t('minutesBefore').replace('%N%', p.offset) : ''].filter(Boolean).join(' · ') : t('offWord');
+    return `<div class="oa-row"><div class="oa-ic">${svgIcon(ALARM_ICONS[k])}</div><div class="oa-tx"><b>${escHtml(k==='gunes' ? t('gunesAlarmTitle') : t('vakit_'+k))}</b><span>${escHtml(sub)}</span></div><div class="switch${p.on?' on':''}" onclick="notifPrefs['${k}'].on=!notifPrefs['${k}'].on; renderOnbAlarms()"><i></i></div></div>`; }).join('')
+    + `<div class="oa-pre"><span>${escHtml(t('onb8_pre'))}</span><div class="ez-ch">${[0,10,15,30,45].map(m=>`<button type="button" class="tchip${pre===m?' on':''}" onclick="FARDH.forEach(k=>notifPrefs[k].offset=${m}); renderOnbAlarms()">${m?m+' '+escHtml(t('minShort')):escHtml(t('offWord'))}</button>`).join('')}</div></div>
+    <div class="oa-note">${escHtml(t('onb8_note'))}</div>`;
+}
+
+/* ---- App Store rating: Apple's own prompt, only after a good moment, for people who use the app ----
+   (iOS itself shows it at most 3 times a year; we ask at most every 60 days, after 5+ launches over 3+ days) */
+function reviewCountLaunch(){ const st=lsJSON('vakitler_rv', null) || { n:0, first:Date.now(), last:0 }; st.n=(st.n||0)+1; lsPut('vakitler_rv', st); }
+function maybeAskReview(){
+  try{
+    const st=lsJSON('vakitler_rv', null); if(!st) return;
+    if(st.n<5 || Date.now()-st.first < 3*DAY_MS || Date.now()-(st.last||0) < 60*DAY_MS) return;
+    if(myRating && myRating<=3) return; // they told us something is wrong: no store prompt
+    const R = window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() && window.Capacitor.Plugins && window.Capacitor.Plugins.InAppReview;
+    if(!R || !R.requestReview) return;
+    st.last=Date.now(); lsPut('vakitler_rv', st);
+    setTimeout(()=>{ try{ R.requestReview().catch(()=>{}); }catch(e){} }, 1500);
+  }catch(e){}
+}
+
+/* ---- lock screen / Control Centre: what is playing, with previous / next ---- */
+function nowPlayingUpdate(){
+  try{
+    const ms=navigator.mediaSession; if(!ms){ setAudioExclusive(!!recitePlaying); return; }
+    setAudioExclusive(!!recitePlaying);
+    if(!recitePlaying || !reciteCurKey){ ms.playbackState='none'; return; }
+    let idx, n;
+    if(reciteCurKey[0]==='j'){ const q=juzSeq[+reciteCurKey.slice(1)]; if(q){ idx=q[0]; n=q[1]; } }
+    else { const m=reciteCurKey.slice(1).split(':'); idx=+m[0]; n=+m[1]; }
+    if(idx==null) return;
+    const rec=reciterById(reciterId);
+    if(window.MediaMetadata) ms.metadata=new MediaMetadata({ title: surahName(idx)+' · '+t('ayahNum').replace('%N%', n), artist: rec ? rec[1] : 'Noorday', album: juzMode ? juzMode+'. '+t('juzWord') : 'Noorday',
+      artwork:[{ src:'img/np-art.png', sizes:'512x512', type:'image/png' }] });
+    ms.playbackState='playing';
+    if(!nowPlayingUpdate._wired){
+      nowPlayingUpdate._wired=true;
+      const set=(a,f)=>{ try{ ms.setActionHandler(a,f); }catch(e){} };
+      set('play', ()=>{ if(!recitePlaying){ if(document.getElementById('screen-ezber').classList.contains('active')) ezToggle(); else listenAyahs(); } });
+      set('pause', ()=>{ if(ezPlaying) ezStop(); else stopRecitation(); });
+      set('stop', ()=>{ if(ezPlaying) ezStop(); else stopRecitation(); });
+      set('previoustrack', ()=>{ if(ezPlaying) ezStep(-1); else prevAyah(); });
+      set('nexttrack', ()=>{ if(ezPlaying) ezStep(1); else nextAyah(); });
+      set('seekbackward', null); set('seekforward', null);
+    }
+  }catch(e){}
+}
+/* While a recitation plays the app holds the audio for itself (so the lock screen shows it and it keeps
+   playing when the phone locks); when it stops, other apps' sound may mix in again. */
+let audioModeExclusive=false, audioModeTimer=null;
+function setAudioExclusive(on){
+  clearTimeout(audioModeTimer);
+  if(!on && audioModeExclusive){ audioModeTimer=setTimeout(()=>{ if(!recitePlaying) setAudioModeNow(false); }, 2500); return; }
+  setAudioModeNow(on);
+}
+function setAudioModeNow(on){
+  if(audioModeExclusive===on) return; audioModeExclusive=on;
+  try{
+    const C=window.Capacitor; if(!(C && C.isNativePlatform && C.isNativePlatform() && C.registerPlugin)) return;
+    const P=setAudioExclusive._p || (setAudioExclusive._p=C.registerPlugin('AudioMode'));
+    P.set({ exclusive:on }).catch(()=>{});
+  }catch(e){}
 }
 
 /* =========================================================
@@ -7864,6 +8497,25 @@ function renderQiblaMap(){
   document.getElementById('qMapInfo').textContent = t('qiblaMapInfo').replace('%DEG%', Math.round(qBearing)).replace('%KM%', Math.round(haversineKm(me.lat,me.lng,KAABA.lat,KAABA.lng)).toLocaleString(appLang==='ar'?'ar':appLang));
 }
 
+/* live layer over the dial: how close you are (a ring that grows toward the top mark), which way
+   to turn and how far, and a soft glow once the phone points at the Kaaba */
+function qiblaLive(live, diff, rawDiff, aligned){
+  const arc=document.getElementById('qProxArc'), c=document.getElementById('qCenter'); if(!arc||!c) return;
+  const wrap=document.querySelector('.compass-wrap'); if(wrap) wrap.classList.toggle('live', !!live);
+  c.hidden=!live;
+  if(!live){ arc.style.strokeDasharray='0 1000'; return; }
+  const C=2*Math.PI*146, close=Math.max(0, 1-diff/180), len=C*close;
+  arc.style.strokeDasharray=len.toFixed(1)+' '+C.toFixed(1);
+  arc.style.transform=`rotate(${(-90-close*180).toFixed(1)}deg)`;
+  arc.style.stroke = aligned ? 'var(--teal)' : diff<30 ? 'var(--primary)' : 'var(--accent)';
+  const right = rawDiff<=180;
+  const ic=aligned ? 'check' : (right ? 'r' : 'l');
+  const icEl=document.getElementById('qCenterIc');
+  if(icEl.dataset.k!==ic){ icEl.dataset.k=ic; icEl.innerHTML = ic==='check' ? svgIcon('check') : `<svg viewBox="0 0 24 24" width="22" height="22"><path d="${ic==='r'?'M5 12a7 7 0 0 1 12.3-4.6M18 3.5v4.4h-4.4':'M19 12a7 7 0 0 0-12.3-4.6M6 3.5v4.4h4.4'}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`; }
+  const txt = aligned ? t('qiblaHere') : Math.round(diff)+'°';
+  const d=document.getElementById('qCenterDeg'); if(d.textContent!==txt) d.textContent=txt;
+  c.classList.toggle('ok', aligned);
+}
 function renderQibla(){
   qBearing=qiblaBearing(userLoc.lat,userLoc.lng,KAABA.lat,KAABA.lng);
   document.getElementById('kDegAlt').textContent=Math.round(qBearing)+'°';
@@ -7900,6 +8552,7 @@ function updateCompassVisual(){
   if(alignedNow && !lastAlignedState){ qiblaHaptic(); }
   lastAlignedState = alignedNow;
   const wrap=document.querySelector('.compass-wrap'); if(wrap) wrap.classList.toggle('aligned', alignedNow);
+  qiblaLive(compassEnabled && deviceHeading!=null, diff, rawDiff, alignedNow);
   const banner=document.getElementById('qStatus'); const aligned=compassEnabled && diff<8;
   banner.classList.toggle('off', !aligned);
   document.getElementById('qStatusTitle').textContent = compassEnabled ? (aligned?t('qiblaAligned'):t('qiblaRotate')) : t('qiblaCalculated');
@@ -8249,9 +8902,9 @@ function openLangModal(){
   document.getElementById('langModal').classList.add('show');
 }
 function closeLangModal(){ document.getElementById('langModal').classList.remove('show'); }
-function openMethodModal(){
+function openMethodModal(after){
   const wrap=document.getElementById('methodOpts'); wrap.innerHTML='';
-  const backToSettings=()=>openSub('ayarlar', t('settings_title'), ()=>showScreen('menu'));
+  const backToSettings = typeof after==='function' ? after : ()=>openSub('ayarlar', t('settings_title'), ()=>showScreen('menu'));
   const autoRow=document.createElement('div'); autoRow.className='list-row';
   autoRow.innerHTML = `<div class="ic4">${svgIcon('sparkle')}</div><div class="lt">${t('methodAuto')}<div class="ls">${methodLabel(CALC_METHODS[autoMethodKey()])}</div></div>${calcMethodPref==='auto'?`<div class="sel-mark">${svgIcon('check')}</div>`:''}`;
   autoRow.onclick=()=>{ setCalcMethod('auto'); closeMethodModal(); backToSettings(); };
@@ -8306,7 +8959,7 @@ function selectLocation(name,lat,lng,source,extra){
   const onbEl=document.getElementById('onboarding');
   if(onbEl && onbEl.style.display!=='none'){
     document.getElementById('onbStatus').textContent = t('locSelected').replace('%NAME%', name.split(',')[0]);
-    setTimeout(()=>onbGoto(5), 400);
+    setTimeout(onbShowLoc, 400);
     return;
   }
   const crs=document.getElementById('cityRowSub'); if(crs) crs.textContent = name.split(',')[0];
@@ -9010,7 +9663,7 @@ const SUB_RENDERERS = {
         <div class="list-row" onclick="replayOnboarding()"><div class="ic4" data-icon="sparkle"></div><div class="lt">${t('replayIntro')}<div class="ls">${t('replayIntroSub')}</div></div><div class="chev">›</div></div>
         <div class="list-row" id="wipeRow" onclick="wipeMyData(this)"><div class="ic4" data-icon="trash"></div><div class="lt danger">${t('wipeData')}<div class="ls">${t('wipeDataSub')}</div></div></div>
       </div></div>
-      <div class="disclaimer">Noorday · ${t('versionLabel')} 1.0.4</div>`;
+      <div class="disclaimer">Noorday · ${t('versionLabel')} 1.0.5</div>`;
     document.getElementById('themeSwitch').classList.toggle('on', darkMode);
   },
   istatistik(body){ renderStats(body); },
@@ -9465,11 +10118,12 @@ function renderOrucTakibi(body){
    NOTIFICATIONS / THEME / TESBIH (used by Ayarlar & Zikir sub-screens)
 ========================================================= */
 const ALARM_NAMES=new Proxy({}, { get:(o,k)=>t('vakit_'+String(k)) });
-const ALARM_ICONS={imsak:'p_imsak',ogle:'p_ogle',ikindi:'p_ikindi',aksam:'p_aksam',yatsi:'p_yatsi'};
+const ALARM_ICONS={imsak:'p_imsak',gunes:'p_gunes',ogle:'p_ogle',ikindi:'p_ikindi',aksam:'p_aksam',yatsi:'p_yatsi'};
+const PRE_OFFSETS=[0,5,10,15,20,30,45,60];
 const SOUND_OPTS_KEYS=[['ezan','soundEzan'],['bildirim','soundNotif'],['sessiz','soundSilent']];
 const MELODY_FILES={1:'vakit.wav',2:'melodi2.wav',3:'melodi3.wav',4:'melodi4.wav'};
 function melodyFile(pref){ return MELODY_FILES[(pref && pref.mel) || 1] || 'vakit.wav'; }
-function currentMelody(){ return (notifPrefs.imsak && notifPrefs.imsak.mel) || 1; }
+function currentMelody(){ const ms=FARDH.map(k=>(notifPrefs[k]&&notifPrefs[k].mel)||1); return ms.every(m=>m===ms[0]) ? ms[0] : 0; }
 function renderMelChips(){
   const w=document.getElementById('melChips'); if(!w) return; const cur=currentMelody();
   w.innerHTML=[1,2,3,4].map(m=>`<button type="button" class="mel-chip${m===cur?' on':''}" data-melall="${m}">${svgIcon(m===cur?'check':'speaker')}<span>${escHtml(t('mel_'+m))}</span></button>`).join('');
@@ -9479,30 +10133,39 @@ function renderNotifList(){ renderAlarmList('notifList'); } // legacy alias, use
 function renderAlarmList(targetId){
   const wrap=document.getElementById(targetId||'alarmList'); if(!wrap) return;
   wrap.innerHTML='';
-  FARDH.forEach(k=>{
-    const pref=notifPrefs[k];
+  ALARM_ROWS.forEach(k=>{
+    const pref=notifPrefs[k]; if(!pref) return;
+    const mel = pref.mel || 1;
     const row=document.createElement('div'); row.className='alarm-row';
+    const sub = !pref.on ? t('offWord') : [pref.sound==='ezan' ? t('mel_'+mel) : pref.sound==='sessiz' ? t('soundSilent') : t('soundNotif'), pref.offset>0 ? t('minutesBefore').replace('%N%', pref.offset) : ''].filter(Boolean).join(' · ');
     row.innerHTML = `
       <div class="arow-top">
         <div class="ic4">${svgIcon(ALARM_ICONS[k])}</div>
-        <div class="lt">${t('alarmOf').replace('%NAME%', ALARM_NAMES[k])}<div class="ls">${pref.on ? (pref.offset>0? t('alarmBeforeAndAt').replace('%N%', pref.offset) : t('alarmAt')) : t('offWord')}</div></div>
+        <div class="lt">${k==='gunes' ? escHtml(t('gunesAlarmTitle')) : t('alarmOf').replace('%NAME%', ALARM_NAMES[k])}<div class="ls">${escHtml(sub)}</div></div>
         <div class="switch ${pref.on?'on':''}" data-sw="${k}"><i></i></div>
       </div>
       ${pref.on?`
+      ${k==='gunes'?`<div class="ls" style="margin:6px 0 0 44px; font-size:12px; line-height:1.45">${escHtml(t('gunesAlarmSub'))}</div>`:''}
+      <div class="alarm-sub-h">${escHtml(t('atTimeSound'))}</div>
       <div class="alarm-detail" data-detail="${k}">
         ${SOUND_OPTS_KEYS.map(o=>`<div class="alarm-sound-chip ${pref.sound===o[0]?'on':''}" data-sound="${k}|${o[0]}">${t(o[1])}</div>`).join('')}
       </div>
+      ${pref.sound==='ezan'?`<div class="alarm-offset"><span>${t('melodyLabel')}</span><select data-mel="${k}">${[1,2,3,4].map(m=>`<option value="${m}" ${mel===m?'selected':''}>${escHtml(t('mel_'+m))}</option>`).join('')}</select></div>`:''}
       <div class="alarm-offset"><span>${t('preReminder')}</span><select data-offset="${k}">
-        ${[0,5,10,15,20].map(m=>`<option value="${m}" ${pref.offset===m?'selected':''}>${m===0?t('offWord'):t('minutesBefore').replace('%N%',m)}</option>`).join('')}
+        ${PRE_OFFSETS.map(m=>`<option value="${m}" ${pref.offset===m?'selected':''}>${m===0?t('offWord'):t('minutesBefore').replace('%N%',m)}</option>`).join('')}
       </select></div>
+      ${pref.offset>0?`<div class="alarm-offset"><span>${t('preSound')}</span><select data-psnd="${k}">
+        <option value="0" ${!(pref.psnd>0)?'selected':''}>${escHtml(t('soundNotif'))}</option>${[1,2,3,4].map(m=>`<option value="${m}" ${pref.psnd===m?'selected':''}>${escHtml(t('mel_'+m))}</option>`).join('')}
+      </select></div>`:''}
       <div class="alarm-test" data-test="${k}">${svgIcon('speaker')}<span>${t('listenSound')}</span></div>`:''}
     `;
     wrap.appendChild(row);
   });
   wrap.querySelectorAll('[data-sw]').forEach(el=>el.onclick=()=>{ const k=el.dataset.sw; notifPrefs[k].on=!notifPrefs[k].on; if(navigator.vibrate) navigator.vibrate(15); renderAlarmList(targetId); scheduleNotificationsSoon(true); });
   wrap.querySelectorAll('[data-sound]').forEach(el=>el.onclick=()=>{ const [k,s]=el.dataset.sound.split('|'); notifPrefs[k].sound=s; renderAlarmList(targetId); playChime(s, notifPrefs[k].mel); scheduleNotificationsSoon(true); });
-
+  wrap.querySelectorAll('[data-mel]').forEach(el=>el.onchange=()=>{ const k=el.dataset.mel; notifPrefs[k].mel=parseInt(el.value)||1; renderAlarmList(targetId); renderMelChips(); playChime('ezan', notifPrefs[k].mel); scheduleNotificationsSoon(true); });
   wrap.querySelectorAll('[data-offset]').forEach(el=>el.onchange=()=>{ const k=el.dataset.offset; notifPrefs[k].offset=parseInt(el.value); renderAlarmList(targetId); scheduleNotificationsSoon(true); });
+  wrap.querySelectorAll('[data-psnd]').forEach(el=>el.onchange=()=>{ const k=el.dataset.psnd; const v=parseInt(el.value)||0; notifPrefs[k].psnd=v; if(v) playChime('ezan', v); else playChime('bildirim'); scheduleNotificationsSoon(true); });
   wrap.querySelectorAll('[data-test]').forEach(el=>el.onclick=()=>{ const k=el.dataset.test; playChime(notifPrefs[k].sound, notifPrefs[k].mel); showToast(t('alarmPlaying').replace('%NAME%', ALARM_NAMES[k])); });
 }
 function toggleAlarmsMaster(){
@@ -9536,7 +10199,7 @@ function tesbihMainTap(){
   if(!tesbihDoneNow()){ tapTesbih(); return; }
   const i=TESBIH_OPTS.indexOf(tesbihLabel);
   if(i<0 || i>=TESBIH_OPTS.length-1){
-    showToast(t('tesbihAllDone'));
+    showToast(t('tesbihAllDone')); maybeAskReview();
     tesbihLabel=TESBIH_OPTS[0];
   } else {
     tesbihLabel=TESBIH_OPTS[i+1];
@@ -9767,6 +10430,8 @@ function boot2(){
   updateGreeting();
   initAdMob();
   halkaInitLinks();
+  ezUpdateBadge();
+  reviewCountLaunch();
 
   renderDaily();
   document.getElementById('contName').textContent=surahName(lastRead.index)+(appLang==='tr'?' Suresi':'');
@@ -9821,34 +10486,44 @@ function scheduleCloudBackup(k){
   clearTimeout(cloudTimer); cloudTimer = setTimeout(cloudFlush, 3000);
 }
 document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='hidden'){ clearTimeout(cloudTimer); cloudFlush(); } });
+// the phone was locked in the middle of an ayah played through Web Audio: if iOS pauses that, go on with the plain player
+document.addEventListener('visibilitychange', ()=>{
+  if(document.visibilityState!=='hidden' || !recitePlaying || !waSrc || !lastAyahCall) return;
+  const call=lastAyahCall, tok=reciteToken;
+  setTimeout(()=>{
+    if(!recitePlaying || reciteToken!==tok || !waSrc || !waCtx) return;
+    if(waCtx.state!=='running'){ waStop(); reciteToken++; startAyahAudioHtml(call.srcs, call.nextSrc, call.onEnded); }
+  }, 1200);
+});
 // fresh install (welcome flow not done): look for a backup in iCloud and bring it back
 async function cloudRestoreIfFresh(){
-  const P = cloudPlugin(); if(!P || !P.load) return false;
-  if(lsGet('vakitler_onboarded')==='1') return false;
+  const reveal = ()=>{ document.documentElement.classList.remove('onb-wait'); return false; };
+  const P = cloudPlugin(); if(!P || !P.load) return reveal();
+  if(lsGet('vakitler_onboarded')==='1') return reveal();
   try{
     const r = await P.load({ wait: 5 });
     const o = r && r.json ? JSON.parse(r.json) : null;
-    if(!o || !o.d || o.d.vakitler_onboarded!=='1') return false;
-    if(lsGet('vakitler_onboarded')==='1') return false; // user finished the welcome flow meanwhile
+    if(!o || !o.d || o.d.vakitler_onboarded!=='1') return reveal();
+    if(lsGet('vakitler_onboarded')==='1') return reveal(); // user finished the welcome flow meanwhile
     Object.keys(o.d).forEach(k=>{ try{ localStorage.setItem(k, o.d[k]); }catch(e){} });
     try{ localStorage.setItem('vakitler_restored','1'); }catch(e){}
     location.reload();
     return true;
-  }catch(e){ return false; }
+  }catch(e){ return reveal(); }
 }
 
 /* =========================================================
    UPDATE PROMPT — when the App Store has a newer version, offer to update
    (asks again at most every 2 days if the user taps "Later").
 ========================================================= */
-const APP_VERSION = '1.0.4';
+const APP_VERSION = '1.0.5';
 const APP_STORE_URL = 'https://apps.apple.com/app/id6840728147';
 const UPD_STR = {
-  tr:{ title:'Yeni sürüm hazır', body:'Noorday %V yayında. Güncellediğinde ayarların, notların ve kaldığın yerler olduğu gibi kalır.', now:'Güncelle', later:'Sonra' },
-  en:{ title:'A new version is ready', body:'Noorday %V is available. Your settings, notes and reading progress stay as they are when you update.', now:'Update', later:'Later' },
-  ar:{ title:'إصدار جديد متاح', body:'الإصدار %V من Noorday متاح. تبقى إعداداتك وملاحظاتك وموضع قراءتك كما هي بعد التحديث.', now:'تحديث', later:'لاحقًا' },
-  de:{ title:'Neue Version verfügbar', body:'Noorday %V ist da. Deine Einstellungen, Notizen und dein Lesefortschritt bleiben beim Update erhalten.', now:'Aktualisieren', later:'Später' },
-  fr:{ title:'Nouvelle version disponible', body:'Noorday %V est disponible. Tes réglages, notes et ta progression de lecture sont conservés lors de la mise à jour.', now:'Mettre à jour', later:'Plus tard' }
+  tr:{ title:'Yeni sürüm hazır', body:'Noorday %V yayında. Yeni özellikleri keşfetmek için hemen güncelle.', now:'Güncelle', later:'Sonra' },
+  en:{ title:'A new version is ready', body:'Noorday %V is here. Update now to discover what’s new.', now:'Update', later:'Later' },
+  ar:{ title:'إصدار جديد متاح', body:'الإصدار %V من Noorday متاح الآن. حدّث التطبيق لتكتشف الميزات الجديدة.', now:'تحديث', later:'لاحقًا' },
+  de:{ title:'Neue Version verfügbar', body:'Noorday %V ist da. Jetzt aktualisieren und die Neuerungen entdecken.', now:'Aktualisieren', later:'Später' },
+  fr:{ title:'Nouvelle version disponible', body:'Noorday %V est disponible. Mets à jour pour découvrir les nouveautés.', now:'Mettre à jour', later:'Plus tard' }
 };
 function verNewer(a, b){
   const x=String(a).split('.').map(n=>parseInt(n,10)||0), y=String(b).split('.').map(n=>parseInt(n,10)||0);
@@ -9869,8 +10544,8 @@ async function checkForUpdate(){
     <div class="upd-body">${escHtml(S.body.replace('%V', ver))}</div>
     <div class="upd-actions"><button class="btn ghost" id="updLater">${escHtml(S.later)}</button><button class="btn primary" id="updNow">${escHtml(S.now)}</button></div>
   </div>`;
-  document.body.appendChild(el);
-  const close = ()=>{ lsSet('vakitler_upd_ask', String(Date.now())); el.remove(); };
+  document.body.appendChild(el); adHold(true);
+  const close = ()=>{ lsSet('vakitler_upd_ask', String(Date.now())); el.remove(); adHold(false); };
   el.querySelector('#updLater').onclick = close;
   el.querySelector('#updNow').onclick = ()=>{ close(); window.open(APP_STORE_URL, '_blank'); };
 }
