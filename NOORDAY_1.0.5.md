@@ -6,7 +6,9 @@
 - [x] Sürüm 1.0.6 (index.html 4 yer + pbxproj)
 - [x] Ana sayfada akış içi reklam: "Bugünün hedefleri" kartının altında, kartlar gibi kayan yerel (native) reklam. AdMob eklentisinin kendi NativeAdFeed özelliği (8.4.2), Swift kodu yok. Sayfa/pencere/menü açıkken veya üstü kapanınca gizlenir. Reklam gelmezse kart kapanır, 3 dk sonra tekrar dener. Tema değişince renkleri yenilenir.
   - www/js/capacitor-core.js ve www/js/admob-native.js: @capacitor/core 8.5.0 ve @capacitor-community/admob 8.4.2'nin tarayıcı paketleri. AdMob eklentisi güncellenirse admob-native.js de aynı sürümden yeniden kopyalanmalı.
-  - [ ] ŞU AN TEST REKLAMI (NATIVE_TESTING: true). Yayından önce: AdMob'da "Yerel reklam (Native advanced)" birimi aç, kimliğini NATIVE_ID'ye yaz, NATIVE_TESTING: false yap.
+  - [x] AdMob'da "Noorday Akis" yerel gelişmiş birimi açıldı (13 Aralık), kimliği NATIVE_ID'de
+  - [x] TestFlight'ta denendi (13 Aralık, build 28): Google'ın denetleyicisi sorun bulmadı. Gerçek reklama geçildi (NATIVE_TESTING: false)
+  - [ ] 1.0.6'yı incelemeye gönder (What's New 5 dil)
 - [x] Ramazan boyunca iftar/sahur sayacı ana sayfada vakitlerin hemen altında (Ramazan dışında eski yerinde)
 - [x] Oruç serisi: bugün henüz işaretlenmediyse dünkü seriyi sıfır göstermiyor
 
