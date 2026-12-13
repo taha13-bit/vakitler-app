@@ -664,7 +664,8 @@
   .rt-star.on svg{ fill:#F2B33D; } .rt-star:active svg{ transform:scale(.88); }
   .rt-label{ font-size:14px; font-weight:500; color:var(--ink2); min-height:20px; }
   .rt-send{ width:100%; } .rt-send[disabled]{ opacity:.45; }
-  .goals{ margin:14px 16px 0; background:var(--surface); border-radius:18px; box-shadow:0 0 0 1px var(--line); padding:14px; }
+  .home-ad{ margin:14px 16px 0; height:320px; border-radius:18px; background:var(--surface); box-shadow:0 0 0 1px var(--line); }
+.goals{ margin:14px 16px 0; background:var(--surface); border-radius:18px; box-shadow:0 0 0 1px var(--line); padding:14px; }
   .goals:empty{ display:none; }
   .gl-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
   .gl-head b{ display:block; font-size:16px; font-weight:600; color:var(--ink); } .gl-head small{ font-size:12.5px; color:var(--muted); }
@@ -749,6 +750,7 @@
   .st-two small{ font-size:11.5px; color:var(--muted); } .st-two small.up{ color:var(--teal); } .st-two small.down{ color:var(--accent); }
   .block-meta{ font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums; }
   .ramadan{ border-radius:18px; margin-bottom:12px; }
+  #screen-vakitler > .ramadan{ margin:16px 12px 0; }
   .ramadan.pre{ display:flex; gap:12px; align-items:center; padding:14px 16px; background:var(--tint); color:var(--ink); }
   .ramadan.pre .rm-ic{ width:36px; height:36px; border-radius:10px; background:var(--surface); color:var(--primary); display:flex; align-items:center; justify-content:center; flex:0 0 auto; }
   .ramadan.pre .rm-ic svg{ width:20px; height:20px; }
@@ -2091,7 +2093,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       <div class="consent-links"><span onclick="onbShowLegal('gizlilik', t('onb5_privacy'))" data-i18n="onb5_privacy">Gizlilik Politikası</span><span onclick="onbShowLegal('sartlar', t('onb5_terms'))" data-i18n="onb5_terms">Kullanım Şartları</span></div>
       <div class="consent-check" onclick="toggleConsent()"><div class="cb" id="consentCb"></div><span data-i18n="onb5_consent">Uygulamayı kullanarak <b>Gizlilik Politikası</b>'nı ve <b>Kullanım Şartları</b>'nı okuduğumu ve kabul ettiğimi onaylıyorum.</span></div>
       <button class="obtn p" id="consentBtn" onclick="onbFinish()" disabled data-i18n="onb5_btn">Kabul Et ve Devam Et</button>
-      <div class="ostatus">Noorday · Sürüm 1.0.5</div>
+      <div class="ostatus">Noorday · Sürüm 1.0.6</div>
     </div>
 
     <!-- STEP 6 — celebration / ready -->
@@ -2163,6 +2165,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 
       <button type="button" class="travel-card" id="travelCard" hidden onclick="showToast(t('travelInfo'))"></button>
       <section class="goals" id="goalsCard"></section>
+      <div class="home-ad" id="homeAdSlot" hidden></div>
 
       <section class="block">
         <h2 class="block-h" data-i18n="todayTitle">Bugün</h2>
@@ -2518,7 +2521,9 @@ const ADMOB_CONFIG = {
   APP_ID: 'ca-app-pub-5985830125381013~1352528856',       // Vakitler real App ID (iOS)
   BANNER_ID: 'ca-app-pub-5985830125381013/5554949009',    // Vakitler real banner ad unit ID (iOS)
   INTERSTITIAL_ID: 'ca-app-pub-5985830125381013/3783251077', // Vakitler real interstitial ad unit ID (iOS)
-  APP_OPEN_ID: 'ca-app-pub-5985830125381013/4782204643' // Noorday Acilis app open ad unit ID (iOS)
+  APP_OPEN_ID: 'ca-app-pub-5985830125381013/4782204643', // Noorday Acilis app open ad unit ID (iOS)
+  NATIVE_ID: '',          // 1.0.6: native ad unit ID for the card between the home cards (AdMob > Native advanced)
+  NATIVE_TESTING: true    // true = Google's test native ad (TestFlight trial). Put the real NATIVE_ID and set false before release.
 };
 const NO_AD_SCREENS = new Set(['kuran','reading']); // never show ads while reading/browsing the Qur'an
 let admobReady = false;
@@ -2574,6 +2579,7 @@ async function initAdMob(){
     admobReady = true;
     prepareInterstitialAd();
     initAppOpenAd(true);
+    initNativeFeed();
     const active = document.querySelector('.screen.active');
     updateAdsForScreen(active ? active.id.replace('screen-','') : 'vakitler');
   }catch(e){ admobReady = false; }
@@ -2596,6 +2602,7 @@ async function showMainBanner(){
 let adHoldN = 0;
 function adHold(on){
   adHoldN = Math.max(0, adHoldN + (on ? 1 : -1));
+  nativeFeedSync();
   if(adHoldN>0){ hideMainBanner(); return; }
   const active=document.querySelector('.screen.active');
   updateAdsForScreen(active ? active.id.replace('screen-','') : 'vakitler');
@@ -2697,6 +2704,109 @@ async function maybeShowInterstitial(subId){
 function updateAdsForScreen(name){
   if(NO_AD_SCREENS.has(name) || (name==='sub' && isSacredSub(currentSubId))) hideMainBanner();
   else showMainBanner();
+}
+/* ---------- 1.0.6: native ad card between the home cards ----------
+   Rendered by the AdMob plugin's own native view (Medium template, Google's "Ad" badge and AdChoices included)
+   and moved natively together with the home screen's scroll container, so it scrolls exactly like a card.
+   It is hidden whenever the home screen is not in front, a sheet/dialog is open, or anything covers it. */
+const NATIVE_FEED_ID = 'home-feed', NATIVE_SLOT_KEY = 'home-after-goals';
+let nativeFeed = null, nativeFeedStarting = false, nativePaused = false, nativeRetryTimer = null;
+function loadScriptOnce(src){
+  return new Promise((res,rej)=>{
+    if(document.querySelector('script[data-src="'+src+'"]')) return res();
+    const sc=document.createElement('script'); sc.src=src; sc.dataset.src=src;
+    sc.onload=()=>res(); sc.onerror=()=>rej(new Error('load '+src)); document.head.appendChild(sc);
+  });
+}
+async function loadNativeAdLib(){
+  if(window.__noorNativeAds) return window.__noorNativeAds;
+  const cap = window.Capacitor; if(!cap) throw new Error('no Capacitor');
+  // the helper scripts may swap a few Capacitor members; put back everything the app already uses, untouched
+  const keepCap = {}; Object.keys(cap).forEach(k=>{ if(k!=='Plugins') keepCap[k]=cap[k]; });
+  const keepPlugins = Object.assign({}, cap.Plugins||{});
+  try{
+    if(typeof window.capacitorExports==='undefined') await loadScriptOnce('js/capacitor-core.js');
+    await loadScriptOnce('js/admob-native.js');
+  } finally {
+    Object.keys(keepCap).forEach(k=>{ cap[k]=keepCap[k]; });
+    if(cap.Plugins) Object.keys(keepPlugins).forEach(k=>{ cap.Plugins[k]=keepPlugins[k]; });
+  }
+  const lib = window.capacitorStripe; // the plugin's browser bundle publishes its exports under this global name
+  if(!lib || !lib.NativeAdFeed) throw new Error('NativeAdFeed missing');
+  window.__noorNativeAds = lib; return lib;
+}
+function nativeAdStyle(){
+  return darkMode
+    ? { backgroundColor:'#121B33', borderColor:'#232E4B', borderWidth:1, cornerRadius:18, headlineColor:'#E6EBF5', bodyColor:'#8B96AE', callToActionBackgroundColor:'#6283E0', callToActionTextColor:'#FFFFFF' }
+    : { backgroundColor:'#FFFFFF', borderColor:'#E1E5EC', borderWidth:1, cornerRadius:18, headlineColor:'#15223B', bodyColor:'#68738C', callToActionBackgroundColor:'#24439B', callToActionTextColor:'#FFFFFF' };
+}
+async function initNativeFeed(){
+  if(nativeFeed || nativeFeedStarting || !admobReady) return;
+  if(!ADMOB_CONFIG.NATIVE_TESTING && !ADMOB_CONFIG.NATIVE_ID) return;
+  const slot=document.getElementById('homeAdSlot'), scroller=document.getElementById('screen-vakitler');
+  if(!slot || !scroller) return;
+  nativeFeedStarting=true;
+  try{
+    const lib = await loadNativeAdLib();
+    const opts = { feedId:NATIVE_FEED_ID, template:'medium', style:nativeAdStyle(), scrollElement:scroller };
+    if(ADMOB_CONFIG.NATIVE_TESTING) opts.isTesting = true; else opts.adId = ADMOB_CONFIG.NATIVE_ID;
+    const feed = await lib.NativeAdFeed.create(opts);
+    nativeFeed = feed; nativePaused = false;
+    await feed.addListener('nativeAdLoaded', ()=>{ slot.classList.add('loaded'); });
+    await feed.addListener('nativeAdFailedToLoad', ()=>{ slot.hidden=true; slot.classList.remove('loaded'); scheduleNativeRetry(); });
+    slot.hidden=false;
+    feed.attach(NATIVE_SLOT_KEY, slot);
+    startNativeCoverWatch();
+    nativeFeedSync();
+  }catch(e){ slot.hidden=true; nativeFeed=null; }
+  nativeFeedStarting=false;
+}
+// no ad to show: the card folds away and we quietly ask again a few minutes later
+function scheduleNativeRetry(){
+  clearTimeout(nativeRetryTimer);
+  nativeRetryTimer=setTimeout(()=>{
+    const slot=document.getElementById('homeAdSlot'); if(!nativeFeed || !slot) return;
+    slot.hidden=false;
+    nativeFeed.reload(NATIVE_SLOT_KEY).catch(()=>{ slot.hidden=true; scheduleNativeRetry(); });
+  }, 3*60*1000);
+}
+async function rebuildNativeFeed(){ // theme changed: new colors need a new feed
+  if(!nativeFeed) return;
+  const f=nativeFeed; nativeFeed=null; nativePaused=false;
+  const slot=document.getElementById('homeAdSlot'); if(slot){ slot.classList.remove('loaded'); }
+  try{ await f.destroy(); }catch(e){}
+  initNativeFeed();
+}
+// is any other element (sheet, dialog, mini player, toast...) on top of the visible part of the ad card?
+function nativeCovered(){
+  const slot=document.getElementById('homeAdSlot'), scroller=document.getElementById('screen-vakitler');
+  if(!slot || slot.hidden || !scroller) return false;
+  const r=slot.getBoundingClientRect(), sr=scroller.getBoundingClientRect();
+  const top=Math.max(r.top, sr.top), bot=Math.min(r.bottom, sr.bottom);
+  if(bot-top < 4) return false; // scrolled out of view: nothing to cover
+  const xs=[r.left+14, (r.left+r.right)/2, r.right-14], ys=[top+3, (top+bot)/2, bot-3];
+  for(const x of xs) for(const y of ys){
+    const el=document.elementFromPoint(x, y);
+    if(el && el!==slot && !slot.contains(el)) return true;
+  }
+  return false;
+}
+function nativeFeedSync(){
+  if(!nativeFeed) return;
+  const active=document.querySelector('.screen.active');
+  const want = !!active && active.id==='screen-vakitler' && adHoldN===0 && !document.hidden && !nativeCovered();
+  try{
+    if(want && nativePaused){ nativePaused=false; nativeFeed.resume(); }
+    else if(!want && !nativePaused){ nativePaused=true; nativeFeed.pause().catch(()=>{}); }
+  }catch(e){}
+}
+function startNativeCoverWatch(){
+  if(startNativeCoverWatch.on) return; startNativeCoverWatch.on=true;
+  let raf=0; const kick=()=>{ if(raf) return; raf=requestAnimationFrame(()=>{ raf=0; nativeFeedSync(); }); };
+  try{ new MutationObserver(kick).observe(document.body, { subtree:true, childList:true, attributes:true, attributeFilter:['class','style','hidden','open'] }); }catch(e){}
+  const sc=document.getElementById('screen-vakitler'); if(sc) sc.addEventListener('scroll', kick, { passive:true });
+  document.addEventListener('visibilitychange', kick);
+  window.addEventListener('resize', kick);
 }
 function setCalcMethod(id){
   if(id!=='auto' && !CALC_METHODS[id]) return;
@@ -5522,6 +5632,7 @@ function renderRamadan(){
   if(h.month!==9 && (before<0 || before>30)){ card.hidden=true; ramadanSig=''; return; }
   card.hidden=false;
   if(h.month!==9){
+    ramadanPlaceTop(false);
     const sig='pre|'+before+'|'+appLang;
     if(sig!==ramadanSig){ ramadanSig=sig;
       card.className='ramadan pre';
@@ -5529,6 +5640,7 @@ function renderRamadan(){
     }
     return;
   }
+  ramadanPlaceTop(true);
   const nm=nowMinutes(); const get=k=>vakitData.find(v=>v.key===k).t.total;
   const imsak=get('imsak'), aksam=get('aksam');
   let mode, secs;
@@ -5545,6 +5657,13 @@ function renderRamadan(){
       <div class="rm-times"><span>${escHtml(t('suhoorLabel'))} <b>${fmt(vakitData.find(v=>v.key==='imsak').t)}</b></span><span>${escHtml(t('iftarLabel'))} <b>${fmt(vakitData.find(v=>v.key==='aksam').t)}</b></span></div>`;
   }
   const c=document.getElementById('rmCount'); if(c) c.textContent=fmtHMS(secs);
+}
+// 1.0.6: during Ramadan the iftar/suhoor countdown sits right under the prayer times, the first thing seen on opening
+function ramadanPlaceTop(top){
+  const card=document.getElementById('ramadanCard'), quick=document.getElementById('quickRow'), verse=document.getElementById('verseCard');
+  if(!card || !quick || !verse) return;
+  if(top && card.nextElementSibling!==quick){ quick.parentNode.insertBefore(card, quick); }
+  else if(!top && card.nextElementSibling!==verse){ verse.parentNode.insertBefore(card, verse); }
 }
 function toggleTodayFast(){
   const key=dateKey(new Date()); fastingState[key]=!fastingState[key];
@@ -6807,7 +6926,7 @@ function renderAbout(body){
         <circle cx="250" cy="74" r="40" fill="url(#abs)"/><circle cx="250" cy="74" r="13" fill="#FFF3D6"/>
         <path d="M0 200 L0 182 Q40 170 70 182 L70 160 Q80 140 90 160 L90 182 Q120 165 150 176 L150 150 A22 22 0 0 1 194 150 L194 176 Q230 164 262 180 L262 158 Q270 140 278 158 L278 182 Q320 170 360 184 L360 200 Z" fill="#0B1433" opacity=".9"/>
       </svg>
-      <div class="ab-id"><div class="ab-icon">${svgIcon('sunHorizon')}</div><h3>Noorday</h3><span>${escHtml(t('versionLabel'))} 1.0.5 · ${escHtml(t('aboutTagline'))}</span></div>
+      <div class="ab-id"><div class="ab-icon">${svgIcon('sunHorizon')}</div><h3>Noorday</h3><span>${escHtml(t('versionLabel'))} 1.0.6 · ${escHtml(t('aboutTagline'))}</span></div>
     </section>
     <div class="ab-stats">${ABOUT_STATS.map(([n,k])=>[k==='statHadith' && appLang!=='ar' ? '2.500+' : n, k]).map(([n,k])=>`<div><b>${n}</b><small>${escHtml(t(k))}</small></div>`).join('')}</div>
     <p class="ab-text">${escHtml(t('aboutText'))}</p>
@@ -9667,7 +9786,7 @@ const SUB_RENDERERS = {
         <div class="list-row" onclick="replayOnboarding()"><div class="ic4" data-icon="sparkle"></div><div class="lt">${t('replayIntro')}<div class="ls">${t('replayIntroSub')}</div></div><div class="chev">›</div></div>
         <div class="list-row" id="wipeRow" onclick="wipeMyData(this)"><div class="ic4" data-icon="trash"></div><div class="lt danger">${t('wipeData')}<div class="ls">${t('wipeDataSub')}</div></div></div>
       </div></div>
-      <div class="disclaimer">Noorday · ${t('versionLabel')} 1.0.5</div>`;
+      <div class="disclaimer">Noorday · ${t('versionLabel')} 1.0.6</div>`;
     document.getElementById('themeSwitch').classList.toggle('on', darkMode);
   },
   istatistik(body){ renderStats(body); },
@@ -10068,6 +10187,8 @@ function renderHatim(){
 ========================================================= */
 function fastingStreak(){
   let streak=0; const d=new Date();
+  // 1.0.6: today not marked yet (the day is still going) must not break the run of earlier days
+  if(!fastingState[dateKey(d)]) d.setDate(d.getDate()-1);
   while(true){
     const key=dateKey(d);
     if(fastingState[key]){ streak++; d.setDate(d.getDate()-1); } else break;
@@ -10182,6 +10303,7 @@ function toggleAlarmsMaster(){
 function toggleTheme(){
   darkMode=!darkMode;
   document.getElementById('phoneRoot').setAttribute('data-theme', darkMode?'dark':'light');
+  try{ rebuildNativeFeed(); }catch(e){}
   document.body.style.background = '';
   const sw=document.getElementById('themeSwitch'); if(sw) sw.classList.toggle('on', darkMode);
 }
@@ -10520,7 +10642,7 @@ async function cloudRestoreIfFresh(){
    UPDATE PROMPT — when the App Store has a newer version, offer to update
    (asks again at most every 2 days if the user taps "Later").
 ========================================================= */
-const APP_VERSION = '1.0.5';
+const APP_VERSION = '1.0.6';
 const APP_STORE_URL = 'https://apps.apple.com/app/id6840728147';
 const UPD_STR = {
   tr:{ title:'Yeni sürüm hazır', body:'Noorday %V yayında. Yeni özellikleri keşfetmek için hemen güncelle.', now:'Güncelle', later:'Sonra' },
