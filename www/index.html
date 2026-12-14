@@ -2579,13 +2579,14 @@ async function initAdMob(){
         if(bannerShownNow) setAdSpace(bannerHeight);
       });
       // no ad available right now: drop this banner and ask again in a minute (the SDK does not retry a failed banner by itself)
-      try{ AdMob.addListener('bannerAdLoaded', ()=>adLog('banner: loaded')); }catch(e){}
+      try{ AdMob.addListener('bannerAdLoaded', ()=>{ adLog('banner: loaded'); bannerFails = 0; bannerNextTryAt = 0; }); }catch(e){}
       AdMob.addListener('bannerAdFailedToLoad', (info)=>{
         adLog('banner: FAILED '+(info&&info.code!==undefined?info.code:'')+' '+(info&&info.message||''));
+        bannerFails = Math.min(bannerFails+1, 6); const wait = Math.min(120000, 20000*bannerFails); bannerNextTryAt = Date.now() + wait;
         bannerHeight = 0; setAdSpace(0); bannerVisible = false; bannerShownNow = false;
         try{ AdMob.removeBanner(); }catch(e){}
         clearTimeout(bannerRetryTimer);
-        bannerRetryTimer = setTimeout(()=>{ const act=document.querySelector('.screen.active'); updateAdsForScreen(act ? act.id.replace('screen-','') : 'vakitler'); }, 20000);
+        bannerRetryTimer = setTimeout(()=>{ const act=document.querySelector('.screen.active'); updateAdsForScreen(act ? act.id.replace('screen-','') : 'vakitler'); }, wait + 200);
       });
     }
     // 'General' = only ads rated for all audiences (Google's strictest level); sensitive categories are blocked in the AdMob console too
@@ -2609,8 +2610,10 @@ async function initAdMob(){
     updateAdsForScreen(active ? active.id.replace('screen-','') : 'vakitler');
   }catch(e){ admobReady = false; adLog('init: error '+(e&&e.message||e)); }
 }
+let bannerNextTryAt = 0, bannerFails = 0; // 1.0.7: after "no ad", wait before asking Google again (20 s, 40 s ... up to 2 min)
 async function showMainBanner(){
   const AdMob = getAdMob(); if(!AdMob || !admobReady || adHoldN>0) return;
+  if(!bannerVisible && Date.now() < bannerNextTryAt) return; // the retry timer will ask again
   if(!bannerVisible) adLog('banner: request');
   try{
     if(bannerVisible){
@@ -2750,7 +2753,7 @@ function homeSacredNearBanner(){
   }catch(e){ return false; }
 }
 function updateAdsForScreen(name){
-  if(name==='vakitler') homeSacredNear = homeSacredNearBanner();
+  homeSacredNear = (name==='vakitler') ? homeSacredNearBanner() : false;
   if(NO_AD_SCREENS.has(name) || (name==='sub' && isSacredSub(currentSubId)) || sacredAudioOn() || (name==='vakitler' && homeSacredNear)) hideMainBanner();
   else showMainBanner();
 }
@@ -2758,7 +2761,8 @@ function updateAdsForScreen(name){
   let lastAudio=false;
   setInterval(()=>{
     const a=sacredAudioOn();
-    const homeChanged = adHoldN===0 && homeSacredNearBanner()!==homeSacredNear; // the page may have grown/moved without a scroll
+    const onHome = !!document.querySelector('#screen-vakitler.active');
+    const homeChanged = onHome && adHoldN===0 && homeSacredNearBanner()!==homeSacredNear; // the page may have grown/moved without a scroll
     if(a!==lastAudio || homeChanged){
       lastAudio=a;
       try{ const act=document.querySelector('.screen.active'); updateAdsForScreen(act ? act.id.replace('screen-','') : 'vakitler'); }catch(e){}
