@@ -2547,6 +2547,28 @@ async function openAdPrivacy(){
   const AdMob = getAdMob(); if(!AdMob) return;
   try{ await AdMob.showPrivacyOptionsForm(); }catch(e){}
 }
+// 1.0.7: small ad diary for troubleshooting (About page: tap the version line 5 times). Only records, changes nothing.
+const adLogList = [];
+function adLog(msg){ try{ const d=new Date(); adLogList.push(String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+':'+String(d.getSeconds()).padStart(2,'0')+' '+msg); if(adLogList.length>40) adLogList.shift(); }catch(e){} }
+let adLogTaps=0, adLogTapT=0;
+function adLogTap(){ const n=Date.now(); adLogTaps = (n-adLogTapT<1500) ? adLogTaps+1 : 1; adLogTapT=n; if(adLogTaps>=5){ adLogTaps=0; showAdLog(); } }
+function showAdLog(){
+  if(document.getElementById('adLogBox')) return;
+  let st='';
+  try{
+    const act=document.querySelector('.screen.active'); const slot=document.getElementById('homeAdSlot');
+    st = 'ready='+admobReady+' bannerVisible='+bannerVisible+' shown='+bannerShownNow+' h='+bannerHeight+' hold='+adHoldN
+      +'\naudio='+sacredAudioOn()+' nearVerse='+homeSacredNear+' screen='+(act?act.id:'-')+' sub='+(typeof currentSubId!=='undefined'?currentSubId:'-')
+      +'\nnative='+(!!nativeFeed)+' paused='+nativePaused+' slotHidden='+(slot?slot.hidden:'-')+' loaded='+(slot?slot.classList.contains('loaded'):'-')+' test='+ADMOB_CONFIG.NATIVE_TESTING;
+  }catch(e){ st='state error: '+e.message; }
+  const box=document.createElement('div'); box.id='adLogBox';
+  box.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:18px';
+  const txt=st+'\n\n'+adLogList.join('\n');
+  box.innerHTML='<div style="background:#fff;color:#111;border-radius:16px;padding:16px;max-height:80vh;overflow:auto;width:100%;font:12px/1.45 ui-monospace,Menlo,monospace;white-space:pre-wrap"></div>';
+  box.firstChild.textContent=txt;
+  box.onclick=()=>{ box.remove(); adHold(false); };
+  adHold(true); document.body.appendChild(box);
+}
 async function initAdMob(){
   const AdMob = getAdMob(); if(!AdMob) return; // no-op in browser preview / web
   try{
@@ -2557,7 +2579,9 @@ async function initAdMob(){
         if(bannerShownNow) setAdSpace(bannerHeight);
       });
       // no ad available right now: drop this banner and ask again in a minute (the SDK does not retry a failed banner by itself)
-      AdMob.addListener('bannerAdFailedToLoad', ()=>{
+      try{ AdMob.addListener('bannerAdLoaded', ()=>adLog('banner: loaded')); }catch(e){}
+      AdMob.addListener('bannerAdFailedToLoad', (info)=>{
+        adLog('banner: FAILED '+(info&&info.code!==undefined?info.code:'')+' '+(info&&info.message||''));
         bannerHeight = 0; setAdSpace(0); bannerVisible = false; bannerShownNow = false;
         try{ AdMob.removeBanner(); }catch(e){}
         clearTimeout(bannerRetryTimer);
@@ -2575,6 +2599,7 @@ async function initAdMob(){
       if(ci && ci.canRequestAds===false) canAds = false;
     }catch(e){ /* no consent message configured or offline: continue, Google decides what can be served */ }
     try{ await AdMob.requestTrackingAuthorization(); }catch(e){ /* user may decline ATT; ads still show non-personalized */ }
+    adLog('init: canAds='+canAds);
     if(!canAds) return;
     admobReady = true;
     prepareInterstitialAd();
@@ -2582,10 +2607,11 @@ async function initAdMob(){
     initNativeFeed();
     const active = document.querySelector('.screen.active');
     updateAdsForScreen(active ? active.id.replace('screen-','') : 'vakitler');
-  }catch(e){ admobReady = false; }
+  }catch(e){ admobReady = false; adLog('init: error '+(e&&e.message||e)); }
 }
 async function showMainBanner(){
   const AdMob = getAdMob(); if(!AdMob || !admobReady || adHoldN>0) return;
+  if(!bannerVisible) adLog('banner: request');
   try{
     if(bannerVisible){
       await AdMob.resumeBanner();
@@ -2609,7 +2635,7 @@ function adHold(on){
 }
 async function hideMainBanner(){
   const AdMob = getAdMob(); if(!AdMob || !bannerVisible) return;
-  bannerShownNow = false; setAdSpace(0);
+  bannerShownNow = false; setAdSpace(0); adLog('banner: hide');
   try{ await AdMob.hideBanner(); }catch(e){}
 }
 /* ---------- App open ad: when the app is opened or brought back ----------
@@ -2791,14 +2817,15 @@ async function initNativeFeed(){
     if(ADMOB_CONFIG.NATIVE_TESTING) opts.isTesting = true; else opts.adId = ADMOB_CONFIG.NATIVE_ID;
     const feed = await lib.NativeAdFeed.create(opts);
     nativeFeed = feed; nativePaused = false;
-    await feed.addListener('nativeAdLoaded', ()=>{ nativeOnLoaded(); });
-    await feed.addListener('nativeAdFailedToLoad', ()=>{ nativeCollapse(); });
+    await feed.addListener('nativeAdLoaded', ()=>{ adLog('card: loaded'); nativeOnLoaded(); });
+    await feed.addListener('nativeAdFailedToLoad', (e)=>{ adLog('card: FAILED '+(e&&e.code!==undefined?e.code:'')+' '+(e&&e.message||'')); nativeCollapse(); });
+    adLog('card: feed ready');
     nativeSetHidden(false); slot.classList.remove('loaded');
     feed.attach(NATIVE_SLOT_KEY, slot);
     nativeWatchSlot(slot);
     startNativeCoverWatch();
     nativeFeedSync();
-  }catch(e){ slot.hidden=true; nativeFeed=null; }
+  }catch(e){ slot.hidden=true; nativeFeed=null; adLog('card: setup error '+(e&&e.message||e)); }
   nativeFeedStarting=false;
 }
 // 1.0.6: an ad that has not arrived 10 s after its card came into view must not leave an empty card on the page
@@ -2809,7 +2836,14 @@ function nativeWatchSlot(slot){
     nativeWatchSlot.io = new IntersectionObserver(entries=>{
       entries.forEach(en=>{
         if(en.isIntersecting && !slot.hidden && !slot.classList.contains('loaded') && !nativeWaitTimer){
-          nativeWaitTimer=setTimeout(()=>{ nativeWaitTimer=null; if(!slot.classList.contains('loaded')) nativeCollapse(true); }, 10000);
+          adLog('card: in view, waiting');
+          const arm=()=>{ nativeWaitTimer=setTimeout(()=>{
+            nativeWaitTimer=null;
+            if(slot.classList.contains('loaded') || slot.hidden) return;
+            if(nativePaused || document.hidden){ arm(); return; } // covered (opening ad, sheet...): the wait only counts while it can load
+            adLog('card: no answer in 15 s, folded'); nativeCollapse(true);
+          }, 15000); };
+          arm();
         }
       });
     });
@@ -2817,11 +2851,11 @@ function nativeWatchSlot(slot){
   }catch(e){}
 }
 // open/close the card without moving what the person is looking at
-function nativeSlotSpotInView(){ // is the card's place on screen right now?
+function nativeSlotSpotInView(){ // would opening the card push what is being looked at? (its place in the upper part of the screen)
   const sc=document.getElementById('screen-vakitler'), g=document.getElementById('goalsCard');
   if(!sc || !g || !sc.classList.contains('active')) return false;
   const sr=sc.getBoundingClientRect(), gr=g.getBoundingClientRect();
-  return gr.top > sr.top+1 && gr.top < sr.bottom;
+  return gr.top > sr.top+1 && gr.top < sr.bottom - sr.height*0.25;
 }
 function nativeSetHidden(h){
   const slot=document.getElementById('homeAdSlot'), sc=document.getElementById('screen-vakitler');
@@ -7018,7 +7052,7 @@ function renderAbout(body){
         <circle cx="250" cy="74" r="40" fill="url(#abs)"/><circle cx="250" cy="74" r="13" fill="#FFF3D6"/>
         <path d="M0 200 L0 182 Q40 170 70 182 L70 160 Q80 140 90 160 L90 182 Q120 165 150 176 L150 150 A22 22 0 0 1 194 150 L194 176 Q230 164 262 180 L262 158 Q270 140 278 158 L278 182 Q320 170 360 184 L360 200 Z" fill="#0B1433" opacity=".9"/>
       </svg>
-      <div class="ab-id"><div class="ab-icon">${svgIcon('sunHorizon')}</div><h3>Noorday</h3><span>${escHtml(t('versionLabel'))} 1.0.7 · ${escHtml(t('aboutTagline'))}</span></div>
+      <div class="ab-id"><div class="ab-icon">${svgIcon('sunHorizon')}</div><h3>Noorday</h3><span onclick="adLogTap()">${escHtml(t('versionLabel'))} 1.0.7 · ${escHtml(t('aboutTagline'))}</span></div>
     </section>
     <div class="ab-stats">${ABOUT_STATS.map(([n,k])=>[k==='statHadith' && appLang!=='ar' ? '2.500+' : n, k]).map(([n,k])=>`<div><b>${n}</b><small>${escHtml(t(k))}</small></div>`).join('')}</div>
     <p class="ab-text">${escHtml(t('aboutText'))}</p>
