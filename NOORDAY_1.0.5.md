@@ -1,3 +1,13 @@
+# Noorday 1.0.8 — sade reklam (19 Aralık 2026)
+
+1.0.7 onaylandı (14 Aralık). Taha'nın kararı (19 Aralık): açılış (app open) reklamı tamamen kaldırıldı; ana sayfa reklam kartı küçültüldü (Medium 320 px → Small 120 px, banner gibi). Banner ve seyrek geçiş reklamı aynen.
+- [x] APP_OPEN_ID boş (kimlik yorum satırında duruyor); kart template 'small', yükseklik 120 px
+- [x] Sürüm 1.0.8 (index.html 4 yer + pbxproj)
+- [ ] Push, TestFlight'ta bak, 1.0.8 incelemeye
+- [ ] Ocak ortası: 1.0.9 ile Ramazan ekran görüntüleri + tanıtım metni + In-App Event
+
+---
+
 # Noorday 1.0.7 — reklam kuralları (14 Aralık 2026)
 
 1.0.6 onaylandı (14 Aralık).
@@ -11,7 +21,8 @@ IslamHouse (QuranEnc / HadeethEnc) izni, 14 Aralık 2026, Abdullah Radman: rekla
 - [x] Ana sayfa reklam kartı "Bugünün hedefleri"nin üstüne taşındı (ayetle arasında hedefler kartı var)
 - [x] Reklam 10 sn içinde gelmezse boş kart kapanıyor, geç gelirse okunan yer kaymadan açılıyor, 3 dk sonra yeniden deneniyor
 - [x] Kart her ne olursa olsun banner'ı engelleyemez (try/catch)
-- [ ] Push, TestFlight'ta dene, 1.0.7 incelemeye
+- [x] TestFlight reklam günlüğü (Hakkında'da sürüm yazısına 5 dokunuş): kod doğru, Google o cihaza "No ad to show" diyordu. Banner'ın 2 sn'de bir istek atma hatası bulundu ve düzeltildi (20 sn → 2 dk bekleme)
+- [x] 1.0.7 (build 32) incelemeye gönderildi: 14 Aralık 2026, 10:38. İnceleme sürerken push yok.
 
 ---
 

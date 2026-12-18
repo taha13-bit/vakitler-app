@@ -664,7 +664,7 @@
   .rt-star.on svg{ fill:#F2B33D; } .rt-star:active svg{ transform:scale(.88); }
   .rt-label{ font-size:14px; font-weight:500; color:var(--ink2); min-height:20px; }
   .rt-send{ width:100%; } .rt-send[disabled]{ opacity:.45; }
-  .home-ad{ margin:14px 16px 0; height:320px; border-radius:18px; background:var(--surface); box-shadow:0 0 0 1px var(--line); }
+  .home-ad{ margin:14px 16px 0; height:120px; border-radius:18px; background:var(--surface); box-shadow:0 0 0 1px var(--line); }
 .goals{ margin:14px 16px 0; background:var(--surface); border-radius:18px; box-shadow:0 0 0 1px var(--line); padding:14px; }
   .goals:empty{ display:none; }
   .gl-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
@@ -2093,7 +2093,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       <div class="consent-links"><span onclick="onbShowLegal('gizlilik', t('onb5_privacy'))" data-i18n="onb5_privacy">Gizlilik Politikası</span><span onclick="onbShowLegal('sartlar', t('onb5_terms'))" data-i18n="onb5_terms">Kullanım Şartları</span></div>
       <div class="consent-check" onclick="toggleConsent()"><div class="cb" id="consentCb"></div><span data-i18n="onb5_consent">Uygulamayı kullanarak <b>Gizlilik Politikası</b>'nı ve <b>Kullanım Şartları</b>'nı okuduğumu ve kabul ettiğimi onaylıyorum.</span></div>
       <button class="obtn p" id="consentBtn" onclick="onbFinish()" disabled data-i18n="onb5_btn">Kabul Et ve Devam Et</button>
-      <div class="ostatus">Noorday · Sürüm 1.0.7</div>
+      <div class="ostatus">Noorday · Sürüm 1.0.8</div>
     </div>
 
     <!-- STEP 6 — celebration / ready -->
@@ -2521,8 +2521,8 @@ const ADMOB_CONFIG = {
   APP_ID: 'ca-app-pub-5985830125381013~1352528856',       // Vakitler real App ID (iOS)
   BANNER_ID: 'ca-app-pub-5985830125381013/5554949009',    // Vakitler real banner ad unit ID (iOS)
   INTERSTITIAL_ID: 'ca-app-pub-5985830125381013/3783251077', // Vakitler real interstitial ad unit ID (iOS)
-  APP_OPEN_ID: 'ca-app-pub-5985830125381013/4782204643', // Noorday Acilis app open ad unit ID (iOS)
-  NATIVE_ID: 'ca-app-pub-5985830125381013/7466029538', // 1.0.6: Noorday Akis, native ad unit for the card between the home cards
+  APP_OPEN_ID: '',        // 1.0.8: opening ad turned off at Taha's request (unit kept: ca-app-pub-5985830125381013/4782204643)
+  NATIVE_ID: 'ca-app-pub-5985830125381013/7466029538', // Noorday Akis: home card (1.0.8: small, banner-like)
   NATIVE_TESTING: false   // real ads (tested on TestFlight 13 Dec 2026: Google's validator found no issues)
 };
 const NO_AD_SCREENS = new Set(['kuran','reading','ezber']); // never show ads while reading/browsing/memorizing the Qur'an
@@ -2817,7 +2817,7 @@ async function initNativeFeed(){
   nativeFeedStarting=true;
   try{
     const lib = await loadNativeAdLib();
-    const opts = { feedId:NATIVE_FEED_ID, template:'medium', style:nativeAdStyle(), scrollElement:scroller };
+    const opts = { feedId:NATIVE_FEED_ID, template:'small', style:nativeAdStyle(), scrollElement:scroller }; // 1.0.8: small card (was medium)
     if(ADMOB_CONFIG.NATIVE_TESTING) opts.isTesting = true; else opts.adId = ADMOB_CONFIG.NATIVE_ID;
     const feed = await lib.NativeAdFeed.create(opts);
     nativeFeed = feed; nativePaused = false;
@@ -2868,7 +2868,7 @@ function nativeSetHidden(h){
   if(sc && sc.classList.contains('active')){
     const sr=sc.getBoundingClientRect();
     if(h){ const r=slot.getBoundingClientRect(); if(r.bottom <= sr.top+1) shift = -(r.height + 14); }
-    else { const g=document.getElementById('goalsCard'); const gr=g && g.getBoundingClientRect(); if(gr && gr.top <= sr.top+1) shift = 320 + 14; }
+    else { const g=document.getElementById('goalsCard'); const gr=g && g.getBoundingClientRect(); if(gr && gr.top <= sr.top+1) shift = 120 + 14; }
   }
   slot.hidden=h;
   if(shift) sc.scrollTop += shift; // the card was above what is being read: keep the reading spot still
@@ -7056,7 +7056,7 @@ function renderAbout(body){
         <circle cx="250" cy="74" r="40" fill="url(#abs)"/><circle cx="250" cy="74" r="13" fill="#FFF3D6"/>
         <path d="M0 200 L0 182 Q40 170 70 182 L70 160 Q80 140 90 160 L90 182 Q120 165 150 176 L150 150 A22 22 0 0 1 194 150 L194 176 Q230 164 262 180 L262 158 Q270 140 278 158 L278 182 Q320 170 360 184 L360 200 Z" fill="#0B1433" opacity=".9"/>
       </svg>
-      <div class="ab-id"><div class="ab-icon">${svgIcon('sunHorizon')}</div><h3>Noorday</h3><span onclick="adLogTap()">${escHtml(t('versionLabel'))} 1.0.7 · ${escHtml(t('aboutTagline'))}</span></div>
+      <div class="ab-id"><div class="ab-icon">${svgIcon('sunHorizon')}</div><h3>Noorday</h3><span onclick="adLogTap()">${escHtml(t('versionLabel'))} 1.0.8 · ${escHtml(t('aboutTagline'))}</span></div>
     </section>
     <div class="ab-stats">${ABOUT_STATS.map(([n,k])=>[k==='statHadith' && appLang!=='ar' ? '2.500+' : n, k]).map(([n,k])=>`<div><b>${n}</b><small>${escHtml(t(k))}</small></div>`).join('')}</div>
     <p class="ab-text">${escHtml(t('aboutText'))}</p>
@@ -9916,7 +9916,7 @@ const SUB_RENDERERS = {
         <div class="list-row" onclick="replayOnboarding()"><div class="ic4" data-icon="sparkle"></div><div class="lt">${t('replayIntro')}<div class="ls">${t('replayIntroSub')}</div></div><div class="chev">›</div></div>
         <div class="list-row" id="wipeRow" onclick="wipeMyData(this)"><div class="ic4" data-icon="trash"></div><div class="lt danger">${t('wipeData')}<div class="ls">${t('wipeDataSub')}</div></div></div>
       </div></div>
-      <div class="disclaimer">Noorday · ${t('versionLabel')} 1.0.7</div>`;
+      <div class="disclaimer">Noorday · ${t('versionLabel')} 1.0.8</div>`;
     document.getElementById('themeSwitch').classList.toggle('on', darkMode);
   },
   istatistik(body){ renderStats(body); },
@@ -10772,7 +10772,7 @@ async function cloudRestoreIfFresh(){
    UPDATE PROMPT — when the App Store has a newer version, offer to update
    (asks again at most every 2 days if the user taps "Later").
 ========================================================= */
-const APP_VERSION = '1.0.7';
+const APP_VERSION = '1.0.8';
 const APP_STORE_URL = 'https://apps.apple.com/app/id6840728147';
 const UPD_STR = {
   tr:{ title:'Yeni sürüm hazır', body:'Noorday %V yayında. Yeni özellikleri keşfetmek için hemen güncelle.', now:'Güncelle', later:'Sonra' },
